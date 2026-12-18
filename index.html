@@ -150,7 +150,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <div class="card"><h3 class="gh" style="margin-top:0">Sportarten <span id="spT"></span></h3><div id="sp"></div></div>
 <div class="card"><h2 class="sec">Essen</h2>
 <div class="fs"><input type="text" id="fQ" placeholder="Lebensmittel suchen" autocomplete="off" enterkeyhint="search" aria-label="Lebensmittel suchen"><button class="btn ghost" id="fScan" aria-label="Barcode scannen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button><button class="btn" id="fNew" aria-label="Neues Lebensmittel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-<div class="scan" id="fScanBox" hidden><video id="fVid" playsinline muted></video><button class="lnk" id="fScanX">Abbrechen</button></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <div id="fRes"></div>
 <div class="fpan" id="fPan" hidden>
 <div class="pf"><label class="fl fn">Name<input type="text" id="fpN"></label><label class="fl">Portion g<input type="number" id="fpG" inputmode="decimal"></label></div>
@@ -536,8 +536,6 @@ body[data-tab="training"] .wrap{max-width:1120px}
 .fpan .mnote{margin:var(--g2) 0 var(--g1)}
 .fpb{margin-top:var(--g2)}
 .fpb .ago{flex:1 1 12em;font-variant-numeric:tabular-nums}
-.scan{margin-top:var(--g2)}
-.scan video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;border-radius:6px}
 .food{grid-template-columns:minmax(0,1fr) auto auto auto 44px}
 .exn{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;text-decoration:underline dotted var(--mut);text-underline-offset:4px}
 dialog{border:1px solid var(--line);border-radius:8px;padding:16px;width:min(520px,calc(100vw - 32px));color:var(--ink)}
@@ -693,18 +691,18 @@ $("#fpAdd").addEventListener("click",()=>{const n=$("#fpN").value.trim();if(!n){
   if(!old||NK.concat("n","g").some(k=>old[k]!==f[k])){FOODS=FOODS.filter(x=>x.id!==id).concat([{...f,id}]);put(id,f)}
   const x=day(DAY),e={id:"f"+Date.now(),t:n,fid:id,g};NK.forEach(k=>e[k]=r1(f[k]*g/100));
   x.food=(x.food||[]).concat([e]);DAYS[DAY]=x;fClose();$("#fQ").value="";fOff=null;renderFRes();saveDay(DAY)});
-// Barcode: BarcodeDetector, wo vorhanden, sonst ZXing (iOS Safari)
-let scanStop=null;
+// Barcode aus Foto der iPhone-Kamera: BarcodeDetector, wo vorhanden, sonst ZXing (nur EAN/UPC)
 const loadZx=()=>window.ZXingBrowser?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement("script");t.src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js";t.onload=ok;t.onerror=no;document.head.appendChild(t)});
-async function scan(){const box=$("#fScanBox"),v=$("#fVid");let done=false;const hit=c=>{if(done)return;done=true;scanStop&&scanStop();fByCode(c)};
-  fClose();box.hidden=false;
-  try{if("BarcodeDetector"in window){const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});v.srcObject=st;await v.play();
-      const bd=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});scanStop=()=>{done=true;st.getTracks().forEach(t=>t.stop());v.srcObject=null;box.hidden=true;scanStop=null};
-      const loop=async()=>{if(done)return;try{const r=await bd.detect(v);if(r[0])return hit(r[0].rawValue)}catch(e){}setTimeout(loop,200)};loop()}
-    else{await loadZx();const c=await new ZXingBrowser.BrowserMultiFormatReader().decodeFromConstraints({video:{facingMode:"environment"},audio:false},v,r=>{if(r)hit(r.getText())});scanStop=()=>{done=true;c.stop();box.hidden=true;scanStop=null};if(done)scanStop()}}
-  catch(e){box.hidden=true;scanStop=null;fMsg("Kamera nicht verfügbar")}}
-$("#fScan").addEventListener("click",scan);
-$("#fScanX").addEventListener("click",()=>scanStop&&scanStop());
+async function scanImg(f){fClose();fMsg("Barcode wird gelesen…");
+  try{const img=await createImageBitmap(f);
+    if("BarcodeDetector"in window){try{const r=await new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]}).detect(img);if(r[0])return fByCode(r[0].rawValue)}catch(e){}}
+    await loadZx();const Z=ZXingBrowser,B=Z.BarcodeFormat,rd=new Z.BrowserMultiFormatOneDReader(new Map([[2,[B.EAN_13,B.EAN_8,B.UPC_A,B.UPC_E]],[3,true]]));
+    for(const m of[1600,1000,2400]){const k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      try{return fByCode(rd.decodeFromCanvas(c).getText())}catch(e){}}
+    fMsg("Kein Barcode erkannt, näher und gerade fotografieren")}
+  catch(e){fMsg("Foto konnte nicht gelesen werden")}}
+$("#fScan").addEventListener("click",()=>$("#fCam").click());
+$("#fCam").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)scanImg(f)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ad]");if(!b)return;const d=b.dataset.dd,x=day(d);x.acts=(x.acts||[]).filter(a=>a.id!==b.dataset.ad);DAYS[d]=x;saveDay(d)});
 
 /* ---------- Ausdauer ---------- */
