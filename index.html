@@ -586,7 +586,7 @@ function best(ex){let w=0,e=0,r=0;for(const s of all())for(const it of s.items)i
 const setTxt=ss=>ss.map(x=>x.w?x.r+"×"+fmt(x.w):x.r).join(" · ");
 const exNames=()=>{const s=new Set(plan().map(p=>p.n));all().forEach(x=>x.items.forEach(i=>s.add(i.ex)));return[...s].sort((a,b)=>a.localeCompare(b,"de"))};
 const day=d=>DAYS[d]||{kind:"day",date:d,steps:null,food:[],acts:[]};
-function acts(){const m=[];for(const d of Object.values(DAYS))for(const a of d.acts||[])m.push({...a,date:d.date,src:"hand"});const U=IMP.w.map(w=>({...w,src:"uhr"})),ids=new Set(U.map(w=>w.id));for(const w of HL.w||[]){const type=typeDe(w.t),id="w"+w.d+w.hm+type;if(ids.has(id))continue;ids.add(id);U.push({id,date:w.d,type,km:w.km?Math.round(w.km*100)/100:null,min:w.min||null,hr:w.hr?Math.round(w.hr):null,kcal:w.kcal?Math.round(w.kcal):null,src:"uhr"})}
+function acts(){const m=[];for(const d of Object.values(DAYS))for(const a of d.acts||[])m.push({...a,date:d.date,src:"hand"});const U=IMP.w.map(w=>({...w,src:"uhr"})),ids=new Set(U.map(w=>w.id));let S;for(const w of HL.w||[]){let type=typeDe(w.t);if(w.t==="Training"){S=S||all();const L=S.filter(s=>s.date===w.d);type=L.some(s=>s.typ!=="core")?"Kraft":L.length?"Core":"Sonstiges"}const id="w"+w.d+w.hm+type;if(ids.has(id))continue;ids.add(id);U.push({id,date:w.d,type,km:w.km?Math.round(w.km*100)/100:null,min:w.min||null,hr:w.hr?Math.round(w.hr):null,kcal:w.kcal?Math.round(w.kcal):null,src:"uhr"})}
   return m.concat(U).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
 const CARDIO=/Lauf|Gehen|Rad|HIIT|Volleyball|Sonstiges|Schwimmen|Wandern/;
 
