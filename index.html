@@ -39,7 +39,7 @@ header #st{color:var(--mut)}
 #st{font-size:13px;color:var(--mut);text-align:right}
 nav{display:flex;gap:2px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:1 0 auto;text-align:center;padding:10px 10px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
-@media(max-width:560px){nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:6px}nav a{padding:8px 2px;min-height:40px;font-size:14px;margin-bottom:0;border-bottom-width:3px}.top{padding-top:10px}.top h1{font-size:32px}}
+@media(max-width:560px){nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:6px}nav a{padding:8px 0;min-height:40px;font-size:13px;letter-spacing:-.01em;margin-bottom:0;border-bottom-width:3px}.top{padding-top:10px}.top h1{font-size:32px}}
 nav a[aria-current]{color:var(--ink);border-color:var(--red)}
 nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 section{display:none;padding-bottom:110px}
@@ -78,7 +78,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </style>
 <header><div class="wrap">
 <div class="top"><h1>Fitness<span style="color:var(--red)">.</span></h1><div id="st">Lade…</div></div>
-<nav aria-label="Bereiche"><a href="#heute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Übersicht</span></a><a href="#training"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>Kraft</span></a><a href="#ausdauer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Ausdauer</span></a><a href="#verlauf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/></svg><span>Verlauf</span></a><a href="#uebungen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Plan</span></a></nav>
+<nav aria-label="Bereiche"><a href="#heute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Heute</span></a><a href="#essen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span>Essen</span></a><a href="#training"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>Kraft</span></a><a href="#ausdauer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Ausdauer</span></a><a href="#verlauf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/></svg><span>Statistik</span></a><a href="#uebungen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Plan</span></a></nav>
 </div></header>
 <main class="wrap">
 
@@ -93,7 +93,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 .lbl{color:var(--mut);font-size:15px}
 .meter{position:relative;height:14px;background:var(--pan);border-radius:7px;margin:8px 0 4px;overflow:hidden}
 .meter i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
-.meter i.over{background:var(--red)} .meter i.ok{background:var(--green)} .meter i.mid{background:var(--orange)} .shoe{padding:12px 0;border-bottom:1px solid var(--line)} .shoe .split b{color:var(--ink);font-size:16px} .shoe .n{font-variant-numeric:tabular-nums} .t-ok{color:var(--green)} .tg{font:inherit;font-size:12px;cursor:pointer;min-height:24px} .t-mid{color:var(--orange)} .t-over{color:var(--red);font-weight:600}
+.meter i.over{background:var(--red)} .meter i.ok{background:var(--green)} .meter i.mid{background:var(--orange)} .shoe{padding:12px 0;border-bottom:1px solid var(--line)} .shoe .split b{color:var(--ink);font-size:16px} .shoe .n{font-variant-numeric:tabular-nums} .t-ok{color:var(--green)} .tg{font:inherit;font-size:12px;cursor:pointer;min-height:24px} #newEx,#alFrom,#alTo{flex-basis:100%} @media(min-width:700px){#newEx{flex-basis:12em}#alFrom,#alTo{flex-basis:8em}} .t-mid{color:var(--orange)} .t-over{color:var(--red);font-weight:600}
 .split{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chip{background:var(--pan);border:0;border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
@@ -135,29 +135,12 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 .rc span{font-size:13px;color:var(--mut)}
 </style>
 <section id="heute">
-<h1 class="pt">Übersicht</h1>
+<h1 class="pt">Heute</h1>
 <div class="card" style="margin-top:16px"><h3 class="gh">Diese Woche <span id="wkT"></span><span id="wkS" style="margin-left:auto"></span></h3><div class="wkb" id="wk"></div></div>
-<div class="card"><h3 class="gh" style="margin-top:0">Deine Bilanz</h3><div id="mot" class="motg"></div></div>
-<div class="card"><h3 class="gh">Verbrauch</h3><div class="dnav" style="margin:0 0 12px"><button class="ib" id="dPrev" aria-label="Tag zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><input type="date" id="dDay" aria-label="Tag"><button class="ib" id="dNext" aria-label="Tag vor"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
-<div class="hero">
-<div><div class="lbl">Geschätzt</div><div class="big" id="kBurn">–</div><div class="lbl" id="kGoalL" style="margin-top:10px">Ziel zum Essen</div><div class="big" id="kGoal" style="font-size:clamp(34px,8vw,48px)">–</div></div>
-<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--pan)" stroke-width="12"/><circle id="kRing" cx="60" cy="60" r="50" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 314" transform="rotate(-90 60 60)"/></svg><div class="rc"><b id="kRest">–</b><span id="kRestL">übrig</span></div></div>
-</div>
-<div class="split" style="margin-top:12px"><span id="kEat"></span></div>
-<div class="chips" id="chips"></div>
-<div class="row" style="margin-top:12px"><label class="fl" style="flex:0 1 12em">Schritte<input type="number" id="steps" inputmode="numeric" placeholder="z. B. 8000"></label><span class="ago" id="stepsSrc" style="align-self:end;padding-bottom:12px">händisch</span></div>
-<details style="margin-top:12px"><summary class="lnk" style="display:inline">So ist der Verbrauch gerechnet</summary><table id="kTab"></table><p class="mnote">Mifflin-St Jeor + 15 %, Schritte ca. 0,5 kcal pro 1.000 Schritte und kg, Training laut Uhr oder geschätzt.</p></details></div>
-<div class="card"><h3 class="gh" style="margin-top:0">Sportarten <span id="spT"></span></h3><div id="sp"></div></div>
-<div class="card"><h2 class="sec">Essen</h2>
-<div class="fs"><input type="text" id="fQ" placeholder="Lebensmittel suchen" autocomplete="off" enterkeyhint="search" aria-label="Lebensmittel suchen"><button class="btn ghost" id="fScan" aria-label="Barcode scannen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button><button class="btn" id="fNew" aria-label="Neues Lebensmittel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
-<div id="fRes"></div>
-<div class="fpan" id="fPan" hidden>
-<div class="pf"><label class="fl fn">Name<input type="text" id="fpN"></label><label class="fl">Portion g<input type="number" id="fpG" inputmode="decimal"></label></div>
-<p class="mnote">pro 100 g</p>
-<div class="pf fv"><label class="fl">kcal<input type="number" id="fpk" inputmode="decimal"></label><label class="fl">Eiweiß g<input type="number" id="fpp" inputmode="decimal"></label><label class="fl">KH g<input type="number" id="fpc" inputmode="decimal"></label><label class="fl">Zucker g<input type="number" id="fps" inputmode="decimal"></label><label class="fl">Fett g<input type="number" id="fpf" inputmode="decimal"></label><label class="fl">Ballaststoffe g<input type="number" id="fpfi" inputmode="decimal"></label></div>
-<div class="row fpb"><span class="ago" id="fpSum"></span><button class="btn ghost" id="fpX">Abbrechen</button><button class="btn" id="fpAdd">Hinzufügen</button></div></div>
-<div id="foods"></div></div>
+<div class="card"><h3 class="gh" style="margin-top:0">Jahresbilanz</h3><div id="mot" class="motg"></div></div>
+
+
+
 <div hidden><div id="dActs"></div></div>
 <div class="kpi" id="oK" style="display:none"></div>
 </section>
@@ -201,13 +184,36 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 #save{margin-left:auto;background:var(--red);border-color:var(--red);color:#fff}
 #msg{min-height:24px;margin:10px 0 0;font-weight:600;color:var(--red)}
 </style>
+<section id="essen">
+<h1 class="pt">Essen</h1>
+<div class="card"><h3 class="gh" style="margin-top:0">Kalorien</h3><div class="dnav" style="margin:0 0 12px"><button class="ib" id="dPrev" aria-label="Tag zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><input type="date" id="dDay" aria-label="Tag"><button class="ib" id="dNext" aria-label="Tag vor"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+<div class="hero">
+<div><div class="lbl">Geschätzt</div><div class="big" id="kBurn">–</div><div class="lbl" id="kGoalL" style="margin-top:10px">Ziel zum Essen</div><div class="big" id="kGoal" style="font-size:clamp(34px,8vw,48px)">–</div></div>
+<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--pan)" stroke-width="12"/><circle id="kRing" cx="60" cy="60" r="50" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 314" transform="rotate(-90 60 60)"/></svg><div class="rc"><b id="kRest">–</b><span id="kRestL">übrig</span></div></div>
+</div>
+<div class="split" style="margin-top:12px"><span id="kEat"></span></div>
+<div class="chips" id="chips"></div>
+<div class="row" style="margin-top:12px"><label class="fl" style="flex:0 1 12em">Schritte<input type="number" id="steps" inputmode="numeric" placeholder="z. B. 8000"></label><span class="ago" id="stepsSrc" style="align-self:end;padding-bottom:12px">händisch</span></div>
+<details style="margin-top:12px"><summary class="lnk" style="display:inline">So ist der Verbrauch gerechnet</summary><table id="kTab"></table><p class="mnote">Mifflin-St Jeor + 15 %, Schritte ca. 0,5 kcal pro 1.000 Schritte und kg, Training laut Uhr oder geschätzt.</p></details></div>
+<div class="card"><h2 class="sec">Gegessen</h2>
+<div class="fs"><input type="text" id="fQ" placeholder="Lebensmittel" autocomplete="off" enterkeyhint="search" aria-label="Lebensmittel suchen"><button class="btn ghost" id="fScan" aria-label="Barcode scannen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button><button class="btn" id="fNew" aria-label="Neues Lebensmittel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<div id="fRes"></div>
+<div class="fpan" id="fPan" hidden>
+<div class="pf"><label class="fl fn">Name<input type="text" id="fpN"></label><label class="fl">Portion g<input type="number" id="fpG" inputmode="decimal"></label></div>
+<p class="mnote">pro 100 g</p>
+<div class="pf fv"><label class="fl">kcal<input type="number" id="fpk" inputmode="decimal"></label><label class="fl">Eiweiß g<input type="number" id="fpp" inputmode="decimal"></label><label class="fl">KH g<input type="number" id="fpc" inputmode="decimal"></label><label class="fl">Zucker g<input type="number" id="fps" inputmode="decimal"></label><label class="fl">Fett g<input type="number" id="fpf" inputmode="decimal"></label><label class="fl">Ballaststoffe g<input type="number" id="fpfi" inputmode="decimal"></label></div>
+<div class="row fpb"><span class="ago" id="fpSum"></span><button class="btn ghost" id="fpX">Abbrechen</button><button class="btn" id="fpAdd">Hinzufügen</button></div></div>
+<div id="foods"></div></div>
+</section>
+
 <section id="training">
 <h1 class="pt">Kraft</h1>
 <div class="seg" role="group" aria-label="Art der Einheit"><button data-t="kraft">Krafteinheit</button><button data-t="core">Core &amp; Ergänzung</button></div>
 <div class="card" id="sugC" style="display:none"><h3 class="gh" style="margin-top:0" id="sugH">Vorschlag für heute</h3><div id="sug"></div></div>
 <div class="meta"><label for="dt">Datum</label><input type="date" id="dt"><span class="ago" id="ago"></span></div>
 <div id="exs"></div>
-<div class="add"><select id="addSel" aria-label="Übung hinzufügen"></select><button class="btn ghost" id="addBtn">Übung hinzufügen</button></div>
+<div class="add"><select id="addSel" aria-label="Übung hinzufügen"></select><button class="btn ghost" id="addBtn">Hinzufügen</button></div>
 <p id="msg" role="status"></p>
 <button class="lnk" id="reset">Einheit verwerfen und neu aus Plan laden</button>
 </section>
@@ -235,8 +241,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <div class="pf"><label class="fl">Datum<input type="date" id="aD"></label><label class="fl">Art<select id="aT"><option>Lauf</option><option>Gehen</option><option>Gehen indoor</option><option>Rad</option><option>HIIT</option><option>Volleyball</option><option>Sonstiges</option></select></label></div>
 <div class="pf"><label class="fl">km<input type="number" id="aKm" inputmode="decimal" step="0.01"></label><label class="fl">Dauer min<input type="number" id="aMin" inputmode="decimal"></label><label class="fl">ø HF<input type="number" id="aHr" inputmode="numeric"></label><label class="fl">kcal (Uhr)<input type="number" id="aKc" inputmode="numeric" placeholder="optional"></label></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="aAdd">Speichern</button><span class="ago" id="aMsg"></span></div></div>
-<div class="box"><h3>Apple-Health-Import</h3><p>Health-App → Profilbild → Alle Gesundheitsdaten exportieren. Zip in „Dateien“ entpacken, dann hier „Export.xml“ wählen.</p>
-<label class="btn" style="display:inline-flex;align-items:center" for="impF">Export.xml auswählen</label><input type="file" id="impF" accept=".xml,text/xml,application/xml" style="position:absolute;width:1px;height:1px;opacity:0"><p class="ago" id="impSt" role="status" style="margin-top:10px"></p><p class="mnote" id="hlSt"></p></div>
+
 <div class="card"><h2 class="sec">Alle Aktivitäten</h2>
 <div class="scroll"><table id="aTab"></table></div></div>
 </section>
@@ -309,7 +314,8 @@ details.ses summary::-webkit-details-marker{display:none}
 @media(max-width:700px){.mus{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="verlauf">
-<h1 class="pt">Verlauf</h1>
+<h1 class="pt">Statistik</h1>
+<div class="card"><h3 class="gh" style="margin-top:0">Sportarten <span id="spT"></span></h3><div id="sp"></div></div>
 <div class="card"><h2 class="sec">Muskelgruppen</h2>
 <div class="seg seg3" id="mSeg" role="group" aria-label="Zeitraum" style="margin:8px 0"><button data-p="28">4 Wochen</button><button data-p="84">12 Wochen</button><button data-p="plan">Laut Plan</button></div><input type="hidden" id="mPer" value="28"><div class="goal" style="margin:0"><span id="tgW" style="display:flex;gap:8px;align-items:center"><label for="tg">Krafteinheiten</label><select id="tg"><option value="1">1 Einheit pro Woche</option><option value="2">2 Einheiten pro Woche</option><option value="3">3 Einheiten pro Woche</option><option value="4">4 Einheiten pro Woche</option></select></span></div>
 <p class="mnote" id="mHead"></p><p class="mnote" id="mRunTxt"></p>
@@ -341,23 +347,28 @@ details.ses summary::-webkit-details-marker{display:none}
 </style>
 <section id="uebungen">
 <h1 class="pt">Plan</h1>
-<div class="box"><h3>Google-Tabelle</h3>
-<div class="pf"><label class="fl" style="grid-column:1/-1">Web-App-Adresse<input type="url" id="gsUrl" placeholder="https://script.google.com/…" autocomplete="off"></label><label class="fl">Zugangscode<input type="password" id="gsCode" autocomplete="off"></label><label class="fl" style="align-self:end"><button class="btn" id="gsGo" type="button">Verbinden</button></label></div>
-<p class="mnote" id="gsMsg"></p></div>
-<div class="box"><h3>Profil für den Kalorienrechner</h3>
-<div class="pf"><label class="fl">Geburtsdatum<input type="date" id="pDob"></label><label class="fl">Geschlecht<select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label></div>
-<div class="pf"><label class="fl">Größe cm<input type="number" id="pCm" inputmode="decimal"></label><label class="fl">Gewicht kg<input type="number" id="pKg" inputmode="decimal" step="0.1"></label><label class="fl">Zone-2 bis bpm<input type="number" id="pZ2" inputmode="numeric"></label><label class="fl">Eiweiß g pro kg<input type="number" id="pProt" inputmode="decimal" step="0.1"></label></div>
-<div class="pf"><label class="fl" style="grid-column:1/-1">Ziel<select id="pGoal"><option value="0">Gewicht halten</option><option value="-300">Leichtes Defizit (−300 kcal)</option><option value="-500">Defizit (−500 kcal)</option><option value="250">Aufbau (+250 kcal)</option></select></label></div>
-<p class="mnote" id="pWt"></p></div>
-<div class="card"><h2 class="sec">Schuhe</h2><div id="shoes"></div>
-<div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></div>
+
+
+
 <div class="card"><h2 class="sec">Wochenplan</h2><div class="pf" id="wplan" style="grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr))"></div></div>
 <div class="card"><h2 class="sec">Trainingsplan</h2>
 
 <div id="plan"></div></div>
-<div class="box"><h3>Übung zum Plan hinzufügen</h3><div class="row"><input type="text" id="newEx" placeholder="z. B. Copenhagen Plank" list="allEx"><select id="newG" aria-label="Zu welcher Einheit"><option value="kraft">Krafteinheit</option><option value="core">Core &amp; Ergänzung</option></select><button class="btn" id="newBtn">Hinzufügen</button></div><datalist id="allEx"></datalist></div>
+<div class="box"><h3>Übung zum Plan hinzufügen</h3><div class="row"><input type="text" id="newEx" placeholder="Übung" list="allEx"><select id="newG" aria-label="Zu welcher Einheit"><option value="kraft">Krafteinheit</option><option value="core">Core &amp; Ergänzung</option></select><button class="btn" id="newBtn">Hinzufügen</button></div><datalist id="allEx"></datalist></div>
 <div class="box"><h3>Übungen zusammenführen</h3><p>Alter Name → neuer Name, Verlauf zählt dann gemeinsam.</p>
 <div class="row"><select id="alFrom" aria-label="Alter Name"></select><select id="alTo" aria-label="Neuer Name"></select><button class="btn" id="alBtn">Zuordnen</button></div><div id="alList"></div></div>
+<div class="card"><h2 class="sec">Schuhe</h2><div id="shoes"></div>
+<div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></div>
+<div class="box"><h3>Profil</h3>
+<div class="pf"><label class="fl">Geburtsdatum<input type="date" id="pDob"></label><label class="fl">Geschlecht<select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label></div>
+<div class="pf"><label class="fl">Größe cm<input type="number" id="pCm" inputmode="decimal"></label><label class="fl">Gewicht kg<input type="number" id="pKg" inputmode="decimal" step="0.1"></label><label class="fl">Zone-2 bis bpm<input type="number" id="pZ2" inputmode="numeric"></label><label class="fl">Eiweiß g pro kg<input type="number" id="pProt" inputmode="decimal" step="0.1"></label></div>
+<div class="pf"><label class="fl" style="grid-column:1/-1">Ziel<select id="pGoal"><option value="0">Gewicht halten</option><option value="-300">Leichtes Defizit (−300 kcal)</option><option value="-500">Defizit (−500 kcal)</option><option value="250">Aufbau (+250 kcal)</option></select></label></div>
+<p class="mnote" id="pWt"></p></div>
+<div class="box"><h3>Apple-Health-Import</h3><p>Health-App → Profilbild → Alle Gesundheitsdaten exportieren. Zip in „Dateien“ entpacken, dann hier „Export.xml“ wählen.</p>
+<label class="btn" style="display:inline-flex;align-items:center" for="impF">Export.xml auswählen</label><input type="file" id="impF" accept=".xml,text/xml,application/xml" style="position:absolute;width:1px;height:1px;opacity:0"><p class="ago" id="impSt" role="status" style="margin-top:10px"></p><p class="mnote" id="hlSt"></p></div>
+<div class="box"><h3>Google-Tabelle</h3>
+<div class="pf"><label class="fl" style="grid-column:1/-1">Web-App-Adresse<input type="url" id="gsUrl" placeholder="https://script.google.com/…" autocomplete="off"></label><label class="fl">Zugangscode<input type="password" id="gsCode" autocomplete="off"></label><label class="fl" style="align-self:end"><button class="btn" id="gsGo" type="button">Verbinden</button></label></div>
+<p class="mnote" id="gsMsg"></p></div>
 </section>
 </main>
 
@@ -567,7 +578,7 @@ const int=x=>x==null||isNaN(x)?"–":Math.round(x).toLocaleString("de-AT");
 const pace=(min,km)=>{if(!min||!km)return"–";const p=min/km,m=Math.floor(p),s=Math.round((p-m)*60);return m+"'"+String(s===60?59:s).padStart(2,"0")+'"'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let HIST=[],OWN=[],DAYS={},PLAN=null,ALIAS={},TARGET=null,PROF=null,IMP={w:[],steps:{},kg:null,at:null},HL=ls.get("kt.hl",{days:{},w:[],kg:null,at:null}),SHOES=null,SHIO={},FOODS=[],db=null,col=null,mode="load",draft=null,rest=ls.get("kt.rest",90),tEnd=0,DAY=today();
+let HIST=[],OWN=[],DAYS={},PLAN=null,ALIAS={},TARGET=null,PROF=null,IMP={w:[],steps:{},kg:null,at:null},HL=ls.get("kt.hl",{days:{},w:[],kg:null,at:null}),SHOES=null,SHIO={},SHSEL={},HIDE=[],FOODS=[],db=null,col=null,mode="load",draft=null,rest=ls.get("kt.rest",90),tEnd=0,DAY=today();
 const plan=()=>(PLAN||DEF).map(p=>/^(farmer|suitcase)/i.test(p.n)?{...p,n:"Seitstütz",u:"Sek",g:"core"}:/^copenhagen/i.test(p.n)&&!p.uSet?{...p,u:"Wdh"}:p);
 const CORE_RE=/dead ?bug|glute|bridge|farmer|carry|suitcase|copenhagen|plank|russian|twist|seitstütz|hollow|bird|superman|unterarmstütz|y-t-w|handtuch|tibialis/i;
 const grp=q=>q.g||(CORE_RE.test(q.n)?"core":"kraft");
@@ -586,8 +597,9 @@ function best(ex){let w=0,e=0,r=0;for(const s of all())for(const it of s.items)i
 const setTxt=ss=>ss.map(x=>x.w?x.r+"×"+fmt(x.w):x.r).join(" · ");
 const exNames=()=>{const s=new Set(plan().map(p=>p.n));all().forEach(x=>x.items.forEach(i=>s.add(i.ex)));return[...s].sort((a,b)=>a.localeCompare(b,"de"))};
 const day=d=>DAYS[d]||{kind:"day",date:d,steps:null,food:[],acts:[]};
-function acts(){const m=[];for(const d of Object.values(DAYS))for(const a of d.acts||[])m.push({...a,date:d.date,src:"hand"});const U=IMP.w.map(w=>({...w,src:"uhr"})),ids=new Set(U.map(w=>w.id));let S;for(const w of HL.w||[]){let type=typeDe(w.t);if(w.t==="Training"){S=S||all();const L=S.filter(s=>s.date===w.d);type=L.some(s=>s.typ!=="core")?"Kraft":L.length?"Core":"Sonstiges"}const id="w"+w.d+w.hm+type;if(ids.has(id))continue;ids.add(id);U.push({id,date:w.d,type,io:w.io||null,km:w.km?Math.round(w.km*100)/100:null,min:w.min||null,hr:w.hr?Math.round(w.hr):null,kcal:w.kcal?Math.round(w.kcal):null,src:"uhr"})}
-  return m.concat(U).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
+const hm2m=x=>{const m=String(x||"").match(/(\d{1,2}):?(\d{2})/);return m?+m[1]*60+ +m[2]:null};
+function acts(){const m=[];for(const d of Object.values(DAYS))for(const a of d.acts||[])m.push({...a,date:d.date,src:"hand"});const U=IMP.w.map(w=>({...w,src:"uhr"})),ids=new Set(U.map(w=>w.id));const st={};for(const w of IMP.w){const t=hm2m(w.id.slice(11,16));if(t!=null)(st[w.date]=st[w.date]||[]).push(t)}let S;for(const w of HL.w||[]){const t=hm2m(w.hm);if(t!=null&&(st[w.d]||[]).some(x=>Math.abs(x-t)<=10))continue;let type=typeDe(w.t);if(w.t==="Training"){S=S||all();const L=S.filter(s=>s.date===w.d);type=L.some(s=>s.typ!=="core")?"Kraft":L.length?"Core":"Sonstiges"}const id="w"+w.d+w.hm+type;if(ids.has(id))continue;ids.add(id);U.push({id,date:w.d,type,io:w.io||null,km:w.km?Math.round(w.km*100)/100:null,min:w.min||null,hr:w.hr?Math.round(w.hr):null,kcal:w.kcal?Math.round(w.kcal):null,src:"uhr"})}
+  const hid=new Set(HIDE);return m.concat(U).filter(a=>!hid.has(a.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
 const CARDIO=/Lauf|Gehen|Rad|HIIT|Volleyball|Sonstiges|Schwimmen|Wandern/;
 
 /* ---------- Speicher ---------- */
@@ -609,7 +621,7 @@ async function put(id,doc){queue(id,{doc})}
 async function del(id){queue(id,{del:true})}
 async function saveDay(d){const x=day(d);x.saved=Date.now();DAYS[d]=x;renderAll();try{await put("d_"+d,x)}catch(e){}}
 async function savePlan(){renderAll();try{await put("plan",{kind:"plan",items:plan(),alias:ALIAS,target:target(),prof:prof(),week:week(),saved:Date.now()})}catch(e){}}
-function absorb(docs){OWN=[];DAYS={};FOODS=[];for(const[id,d]of docs){if(!d)continue;if(d.kind==="food"){FOODS.push({...d,id});continue}if(id==="imp_w"){IMP={...IMP,w:d.list||[],at:d.at};continue}if(id==="imp_s"){IMP={...IMP,steps:d.map||{},kg:d.kg||null};continue}if(id==="shoes"){SHOES=Array.isArray(d.list)?d.list:null;SHIO=d.io||{};continue}if(id==="plan"){if(Array.isArray(d.items))PLAN=d.items;ALIAS=d.alias||{};if(d.target)TARGET=d.target;if(d.prof)PROF=d.prof;if(Array.isArray(d.week))WEEK=d.week;continue}if(d.kind==="session")OWN.push({...d,id});if(d.kind==="day"&&d.date)DAYS[d.date]={...d,food:d.food||[],acts:d.acts||[]}}}
+function absorb(docs){OWN=[];DAYS={};FOODS=[];for(const[id,d]of docs){if(!d)continue;if(d.kind==="food"){FOODS.push({...d,id});continue}if(id==="imp_w"){IMP={...IMP,w:d.list||[],at:d.at};continue}if(id==="imp_s"){IMP={...IMP,steps:d.map||{},kg:d.kg||null};continue}if(id==="shoes"){SHOES=Array.isArray(d.list)?d.list:null;SHIO=d.io||{};SHSEL=d.sel||{};HIDE=d.hide||[];continue}if(id==="plan"){if(Array.isArray(d.items))PLAN=d.items;ALIAS=d.alias||{};if(d.target)TARGET=d.target;if(d.prof)PROF=d.prof;if(Array.isArray(d.week))WEEK=d.week;continue}if(d.kind==="session")OWN.push({...d,id});if(d.kind==="day"&&d.date)DAYS[d.date]={...d,food:d.food||[],acts:d.acts||[]}}}
 function status(){const n=Object.keys(ls.get("kt.q",{})).length;$("#st").textContent=mode==="db"?(n?"Speichert…":"Synchronisiert"):mode==="off"?"Offline, "+(n?n+" offen":"gespeichert"):mode==="code"?"Zugangscode falsch":mode==="local"?"Nur lokal":"Lade…"}
 
 /* ---------- Kalorien ---------- */
@@ -718,7 +730,7 @@ function renderA(){
   const mx=Math.max(1,...W.map(w=>w.km));
   $("#aWk").innerHTML=W.map(w=>`<div><span>${w.run?Math.round(w.run):""}</span><i class="wg" style="height:${w.walk/mx*85}%"></i><i style="height:${w.run/mx*85}%;border-radius:${w.walk?"0":"3px 3px 0 0"}"></i></div>`).join("");
   $("#aWkl").innerHTML=W.map(w=>`<span>${esc(w.l)}</span>`).join("");
-  $("#aTab").innerHTML=A.length?"<thead><tr><th>Datum</th><th>Art</th><th style='text-align:right'>km</th><th style='text-align:right'>Pace</th><th style='text-align:right'>ø HF</th><th></th></tr></thead><tbody>"+A.slice(0,150).map(a=>`<tr><td style="white-space:nowrap">${esc(fd(a.date))}</td><td>${esc(a.type)}${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${(sh=>sh?`<span class="src">${esc(sh.n.split(" ").slice(0,2).join(" "))}</span>`:"")(shoeFor(a))}</td><td class="n">${a.km?fmt(a.km):"–"}</td><td class="n">${a.type==="Lauf"?pace(a.min,a.km):a.min?int(a.min)+" min":"–"}</td><td class="n">${a.hr?int(a.hr):"–"}</td><td>${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:""}</td></tr>`).join("")+"</tbody>":'<tbody><tr><td class="ago">Noch keine Aktivitäten. Trag oben eine ein oder importiere deinen Apple-Health-Export.</td></tr></tbody>';
+  $("#aTab").innerHTML=A.length?"<thead><tr><th>Datum</th><th>Art</th><th style='text-align:right'>km</th><th style='text-align:right'>Pace</th><th style='text-align:right'>ø HF</th><th></th></tr></thead><tbody>"+A.slice(0,150).map(a=>`<tr><td style="white-space:nowrap">${esc(fd(a.date))}</td><td>${esc(a.type)}${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${(sh=>sh?`<button class="src tg" data-sw="${esc(a.id)}">${esc(sh.n.split(" ").slice(0,2).join(" "))}</button>`:"")(shoeFor(a))}</td><td class="n">${a.km?fmt(a.km):"–"}</td><td class="n">${a.type==="Lauf"?pace(a.min,a.km):a.min?int(a.min)+" min":"–"}</td><td class="n">${a.hr?int(a.hr):"–"}</td><td>${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:`<button class="lnk" data-ah="${esc(a.id)}">löschen</button>`}</td></tr>`).join("")+"</tbody>":'<tbody><tr><td class="ago">Noch keine Aktivitäten. Trag oben eine ein oder importiere deinen Apple-Health-Export.</td></tr></tbody>';
   if(!$("#aD").value)$("#aD").value=today();
 }
 $("#aAdd").addEventListener("click",()=>{const d=$("#aD").value||today(),n=v=>{const x=+String(v).replace(",",".");return x>0?x:null};
@@ -1064,19 +1076,25 @@ $("#alList").addEventListener("click",e=>{const b=e.target.closest("[data-al]");
 const DEFSHOES=[{id:"s1",n:"Hoka Challenger 8",t:"Gehen outdoor",ab:"2026-07-17",bis:"2026-11-25",lim:1000,km0:0},{id:"s2",n:"Brooks Ghost 17",t:"Lauf",ab:"2026-06-01",bis:"",lim:700,km0:0},{id:"s3",n:"Adidas Terrex Free Hiker SL GTX",t:"Gehen outdoor",ab:"2026-11-26",bis:"",lim:1000,km0:0},{id:"s4",n:"Salomon Sense Ride 5",t:"Gehen indoor",ab:"2025-12-19",bis:"",lim:1000,km0:0}];
 const shoeList=()=>(SHOES||DEFSHOES).map(s=>s.t==="Gehen"?{...s,t:"Gehen outdoor"}:s);
 const ioOf=a=>SHIO[a.id]||a.io||"out";
-// Zuordnung über Zeitraum: jüngster passender Schuh der Art
-function shoeFor(a){const k=a.type==="Lauf"?"Lauf":a.type==="Wandern"?"Gehen outdoor":a.type==="Gehen"?(ioOf(a)==="in"?"Gehen indoor":"Gehen outdoor"):null;if(!k)return null;
-  return shoeList().filter(s=>s.t===k&&s.ab<=a.date&&(!s.bis||a.date<=s.bis)).sort((x,y)=>x.ab<y.ab?1:-1)[0]||null}
-function saveShoes(L,io=SHIO){SHOES=L;SHIO=io;renderAll();put("shoes",{kind:"shoes",list:L,io,saved:Date.now()})}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-io]");if(!b)return;const id=b.dataset.io,a=acts().find(x=>x.id===id);if(a)saveShoes(shoeList(),{...SHIO,[id]:ioOf(a)==="in"?"out":"in"})});
+const kindOf=a=>a.type==="Lauf"?"Lauf":a.type==="Wandern"?"Gehen outdoor":a.type==="Gehen"?(ioOf(a)==="in"?"Gehen indoor":"Gehen outdoor"):null;
+// passende Schuhe am Datum, Vorrang: jüngstes Startdatum bzw. "Standard seit"
+function shoesAt(k,d){const key=s=>s.sd&&s.sd<=d&&s.sd>s.ab?s.sd:s.ab;return shoeList().filter(s=>s.t===k&&s.ab<=d&&(!s.bis||d<=s.bis)).sort((x,y)=>key(x)<key(y)?1:-1)}
+function shoeFor(a){const k=kindOf(a);if(!k)return null;const L=shoesAt(k,a.date),sel=SHSEL[a.id];return L.find(s=>s.id===sel)||L[0]||null}
+function saveShoes(L,o={}){SHOES=L;if(o.io)SHIO=o.io;if(o.sel)SHSEL=o.sel;if(o.hide)HIDE=o.hide;renderAll();put("shoes",{kind:"shoes",list:L,io:SHIO,sel:SHSEL,hide:HIDE,saved:Date.now()})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-io],[data-sw],[data-ah]");if(!b)return;
+  if(b.dataset.ah){if(!b.classList.contains("warn")){b.classList.add("warn");b.textContent="Wirklich?";return}return saveShoes(shoeList(),{hide:[...HIDE,b.dataset.ah]})}
+  const id=b.dataset.io||b.dataset.sw,a=acts().find(x=>x.id===id);if(!a)return;
+  if(b.dataset.io)return saveShoes(shoeList(),{io:{...SHIO,[id]:ioOf(a)==="in"?"out":"in"}});
+  const L=shoesAt(kindOf(a),a.date);if(L.length<2)return;const i=L.findIndex(s=>s.id===shoeFor(a).id);saveShoes(shoeList(),{sel:{...SHSEL,[id]:L[(i+1)%L.length].id}})});
 function renderShoes(){const A=acts().filter(a=>a.km),t=today(),w8=addD(t,-56);
   $("#shoes").innerHTML=shoeList().slice().sort((x,y)=>(!!x.bis-!!y.bis)||(x.ab<y.ab?1:-1)).map(s=>{const L=A.filter(a=>shoeFor(a)?.id===s.id),km=(+s.km0||0)+L.reduce((x,a)=>x+ +a.km,0),lim=+s.lim||700,q=km/lim;
     const wk=L.filter(a=>a.date>=w8).reduce((x,a)=>x+ +a.km,0)/8,rest=Math.max(0,lim-km);let eta="";
     if(!s.bis&&q<1&&wk>0){const d=pd(addD(t,Math.round(rest/wk*7)));eta=", ca. "+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
-    const c=q>=1?"over":q>=.7?"mid":"ok",st=s.bis?"ausgemustert":q>=1?"tauschen":q>=.7?"bald tauschen, noch "+int(rest)+" km"+eta:"gut, noch "+int(rest)+" km"+eta;
-    return`<div class="shoe"><div class="split"><b>${esc(s.n)}</b><span>${esc(s.t)}, ${esc(fd(s.ab))}${s.bis?"–"+esc(fd(s.bis)):""}</span></div><div class="meter"><i class="${s.bis?"":c}" style="width:${Math.min(100,q*100)}%"></i></div><div class="split"><span class="n">${fmt(Math.round(km*10)/10)} / ${int(lim)} km</span><span class="${s.bis?"":"t-"+c}">${esc(st)}</span></div><div class="row" style="justify-content:flex-end">${s.bis?"":`<button class="lnk" data-sho="${esc(s.id)}">ausmustern</button>`}<button class="lnk" data-shd="${esc(s.id)}">löschen</button></div></div>`}).join("")||'<p class="ago">Noch keine Schuhe.</p>';
+    const std=!s.bis&&shoesAt(s.t,t)[0]?.id===s.id,c=q>=1?"over":q>=.7?"mid":"ok",st=s.bis?"ausgemustert":q>=1?"tauschen":q>=.7?"bald tauschen, noch "+int(rest)+" km"+eta:"gut, noch "+int(rest)+" km"+eta;
+    return`<div class="shoe"><div class="split"><b>${esc(s.n)}${std?'<span class="src">Standard</span>':""}</b><span>${esc(s.t)}, ${esc(fd(s.ab))}${s.bis?"–"+esc(fd(s.bis)):""}</span></div><div class="meter"><i class="${s.bis?"":c}" style="width:${Math.min(100,q*100)}%"></i></div><div class="split"><span class="n">${fmt(Math.round(km*10)/10)} / ${int(lim)} km</span><span class="${s.bis?"":"t-"+c}">${esc(st)}</span></div><div class="row" style="justify-content:flex-end">${s.bis||std?"":`<button class="lnk" data-shs="${esc(s.id)}">als Standard</button>`}${s.bis?"":`<button class="lnk" data-sho="${esc(s.id)}">ausmustern</button>`}<button class="lnk" data-shd="${esc(s.id)}">löschen</button></div></div>`}).join("")||'<p class="ago">Noch keine Schuhe.</p>';
   if(!$("#shAb").value)$("#shAb").value=t}
-$("#shoes").addEventListener("click",e=>{const o=e.target.closest("[data-sho]"),d=e.target.closest("[data-shd]");
+$("#shoes").addEventListener("click",e=>{const o=e.target.closest("[data-sho]"),d=e.target.closest("[data-shd]"),sd=e.target.closest("[data-shs]");
+  if(sd)return saveShoes(shoeList().map(s=>s.id===sd.dataset.shs?{...s,sd:today()}:s));
   if(o)return saveShoes(shoeList().map(s=>s.id===o.dataset.sho?{...s,bis:addD(today(),-1)}:s));
   if(d){if(!d.classList.contains("warn")){d.classList.add("warn");d.textContent="Wirklich löschen?";return}saveShoes(shoeList().filter(s=>s.id!==d.dataset.shd))}});
 $("#shAdd").addEventListener("click",()=>{const n=$("#shN").value.trim();if(!n)return $("#shN").focus();const t=$("#shT").value,v=x=>+String(x).replace(",",".")||0;
@@ -1128,7 +1146,7 @@ async function importHealth(file){
 $("#impF").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importHealth(f);e.target.value=""});
 
 /* ---------- Routing & Start ---------- */
-const views=["heute","training","ausdauer","verlauf","uebungen"];
+const views=["heute","essen","training","ausdauer","verlauf","uebungen"];
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"heute";document.body.dataset.tab=v;
   views.forEach(x=>$("#"+x).classList.toggle("on",x===v));document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   $(".bar").style.display=v==="training"?"":"none";window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
