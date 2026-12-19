@@ -93,7 +93,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 .lbl{color:var(--mut);font-size:15px}
 .meter{position:relative;height:14px;background:var(--pan);border-radius:7px;margin:8px 0 4px;overflow:hidden}
 .meter i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
-.meter i.over{background:var(--red)}
+.meter i.over{background:var(--red)} .meter i.ok{background:var(--green)} .meter i.mid{background:var(--orange)} .shoe{padding:12px 0;border-bottom:1px solid var(--line)} .shoe .split b{color:var(--ink);font-size:16px} .shoe .n{font-variant-numeric:tabular-nums} .t-ok{color:var(--green)} .tg{font:inherit;font-size:12px;cursor:pointer;min-height:24px} .t-mid{color:var(--orange)} .t-over{color:var(--red);font-weight:600}
 .split{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chip{background:var(--pan);border:0;border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
@@ -232,7 +232,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <div class="card"><h3 class="gh">Zone-2-Pace <span id="z2h"></span></h3><div class="fig2"><svg id="z2c" role="img" aria-label="Pace bei Zone-2-Puls über die Zeit"></svg></div><p class="mnote">Läufe mit ø Puls bis zur Zone-2-Grenze. Linie = Monatsschnitt, höher ist langsamer.</p></div>
 
 <div class="box"><h3>Aktivität eintragen</h3>
-<div class="pf"><label class="fl">Datum<input type="date" id="aD"></label><label class="fl">Art<select id="aT"><option>Lauf</option><option>Gehen</option><option>Rad</option><option>HIIT</option><option>Volleyball</option><option>Sonstiges</option></select></label></div>
+<div class="pf"><label class="fl">Datum<input type="date" id="aD"></label><label class="fl">Art<select id="aT"><option>Lauf</option><option>Gehen</option><option>Gehen indoor</option><option>Rad</option><option>HIIT</option><option>Volleyball</option><option>Sonstiges</option></select></label></div>
 <div class="pf"><label class="fl">km<input type="number" id="aKm" inputmode="decimal" step="0.01"></label><label class="fl">Dauer min<input type="number" id="aMin" inputmode="decimal"></label><label class="fl">ø HF<input type="number" id="aHr" inputmode="numeric"></label><label class="fl">kcal (Uhr)<input type="number" id="aKc" inputmode="numeric" placeholder="optional"></label></div>
 <div class="row" style="margin-top:10px"><button class="btn" id="aAdd">Speichern</button><span class="ago" id="aMsg"></span></div></div>
 <div class="box"><h3>Apple-Health-Import</h3><p>Health-App → Profilbild → Alle Gesundheitsdaten exportieren. Zip in „Dateien“ entpacken, dann hier „Export.xml“ wählen.</p>
@@ -349,6 +349,8 @@ details.ses summary::-webkit-details-marker{display:none}
 <div class="pf"><label class="fl">Größe cm<input type="number" id="pCm" inputmode="decimal"></label><label class="fl">Gewicht kg<input type="number" id="pKg" inputmode="decimal" step="0.1"></label><label class="fl">Zone-2 bis bpm<input type="number" id="pZ2" inputmode="numeric"></label><label class="fl">Eiweiß g pro kg<input type="number" id="pProt" inputmode="decimal" step="0.1"></label></div>
 <div class="pf"><label class="fl" style="grid-column:1/-1">Ziel<select id="pGoal"><option value="0">Gewicht halten</option><option value="-300">Leichtes Defizit (−300 kcal)</option><option value="-500">Defizit (−500 kcal)</option><option value="250">Aufbau (+250 kcal)</option></select></label></div>
 <p class="mnote" id="pWt"></p></div>
+<div class="card"><h2 class="sec">Schuhe</h2><div id="shoes"></div>
+<div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></div>
 <div class="card"><h2 class="sec">Wochenplan</h2><div class="pf" id="wplan" style="grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr))"></div></div>
 <div class="card"><h2 class="sec">Trainingsplan</h2>
 
@@ -565,7 +567,7 @@ const int=x=>x==null||isNaN(x)?"–":Math.round(x).toLocaleString("de-AT");
 const pace=(min,km)=>{if(!min||!km)return"–";const p=min/km,m=Math.floor(p),s=Math.round((p-m)*60);return m+"'"+String(s===60?59:s).padStart(2,"0")+'"'};
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let HIST=[],OWN=[],DAYS={},PLAN=null,ALIAS={},TARGET=null,PROF=null,IMP={w:[],steps:{},kg:null,at:null},HL=ls.get("kt.hl",{days:{},w:[],kg:null,at:null}),FOODS=[],db=null,col=null,mode="load",draft=null,rest=ls.get("kt.rest",90),tEnd=0,DAY=today();
+let HIST=[],OWN=[],DAYS={},PLAN=null,ALIAS={},TARGET=null,PROF=null,IMP={w:[],steps:{},kg:null,at:null},HL=ls.get("kt.hl",{days:{},w:[],kg:null,at:null}),SHOES=null,SHIO={},FOODS=[],db=null,col=null,mode="load",draft=null,rest=ls.get("kt.rest",90),tEnd=0,DAY=today();
 const plan=()=>(PLAN||DEF).map(p=>/^(farmer|suitcase)/i.test(p.n)?{...p,n:"Seitstütz",u:"Sek",g:"core"}:/^copenhagen/i.test(p.n)&&!p.uSet?{...p,u:"Wdh"}:p);
 const CORE_RE=/dead ?bug|glute|bridge|farmer|carry|suitcase|copenhagen|plank|russian|twist|seitstütz|hollow|bird|superman|unterarmstütz|y-t-w|handtuch|tibialis/i;
 const grp=q=>q.g||(CORE_RE.test(q.n)?"core":"kraft");
@@ -584,7 +586,7 @@ function best(ex){let w=0,e=0,r=0;for(const s of all())for(const it of s.items)i
 const setTxt=ss=>ss.map(x=>x.w?x.r+"×"+fmt(x.w):x.r).join(" · ");
 const exNames=()=>{const s=new Set(plan().map(p=>p.n));all().forEach(x=>x.items.forEach(i=>s.add(i.ex)));return[...s].sort((a,b)=>a.localeCompare(b,"de"))};
 const day=d=>DAYS[d]||{kind:"day",date:d,steps:null,food:[],acts:[]};
-function acts(){const m=[];for(const d of Object.values(DAYS))for(const a of d.acts||[])m.push({...a,date:d.date,src:"hand"});const U=IMP.w.map(w=>({...w,src:"uhr"})),ids=new Set(U.map(w=>w.id));let S;for(const w of HL.w||[]){let type=typeDe(w.t);if(w.t==="Training"){S=S||all();const L=S.filter(s=>s.date===w.d);type=L.some(s=>s.typ!=="core")?"Kraft":L.length?"Core":"Sonstiges"}const id="w"+w.d+w.hm+type;if(ids.has(id))continue;ids.add(id);U.push({id,date:w.d,type,km:w.km?Math.round(w.km*100)/100:null,min:w.min||null,hr:w.hr?Math.round(w.hr):null,kcal:w.kcal?Math.round(w.kcal):null,src:"uhr"})}
+function acts(){const m=[];for(const d of Object.values(DAYS))for(const a of d.acts||[])m.push({...a,date:d.date,src:"hand"});const U=IMP.w.map(w=>({...w,src:"uhr"})),ids=new Set(U.map(w=>w.id));let S;for(const w of HL.w||[]){let type=typeDe(w.t);if(w.t==="Training"){S=S||all();const L=S.filter(s=>s.date===w.d);type=L.some(s=>s.typ!=="core")?"Kraft":L.length?"Core":"Sonstiges"}const id="w"+w.d+w.hm+type;if(ids.has(id))continue;ids.add(id);U.push({id,date:w.d,type,io:w.io||null,km:w.km?Math.round(w.km*100)/100:null,min:w.min||null,hr:w.hr?Math.round(w.hr):null,kcal:w.kcal?Math.round(w.kcal):null,src:"uhr"})}
   return m.concat(U).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
 const CARDIO=/Lauf|Gehen|Rad|HIIT|Volleyball|Sonstiges|Schwimmen|Wandern/;
 
@@ -607,7 +609,7 @@ async function put(id,doc){queue(id,{doc})}
 async function del(id){queue(id,{del:true})}
 async function saveDay(d){const x=day(d);x.saved=Date.now();DAYS[d]=x;renderAll();try{await put("d_"+d,x)}catch(e){}}
 async function savePlan(){renderAll();try{await put("plan",{kind:"plan",items:plan(),alias:ALIAS,target:target(),prof:prof(),week:week(),saved:Date.now()})}catch(e){}}
-function absorb(docs){OWN=[];DAYS={};FOODS=[];for(const[id,d]of docs){if(!d)continue;if(d.kind==="food"){FOODS.push({...d,id});continue}if(id==="imp_w"){IMP={...IMP,w:d.list||[],at:d.at};continue}if(id==="imp_s"){IMP={...IMP,steps:d.map||{},kg:d.kg||null};continue}if(id==="plan"){if(Array.isArray(d.items))PLAN=d.items;ALIAS=d.alias||{};if(d.target)TARGET=d.target;if(d.prof)PROF=d.prof;if(Array.isArray(d.week))WEEK=d.week;continue}if(d.kind==="session")OWN.push({...d,id});if(d.kind==="day"&&d.date)DAYS[d.date]={...d,food:d.food||[],acts:d.acts||[]}}}
+function absorb(docs){OWN=[];DAYS={};FOODS=[];for(const[id,d]of docs){if(!d)continue;if(d.kind==="food"){FOODS.push({...d,id});continue}if(id==="imp_w"){IMP={...IMP,w:d.list||[],at:d.at};continue}if(id==="imp_s"){IMP={...IMP,steps:d.map||{},kg:d.kg||null};continue}if(id==="shoes"){SHOES=Array.isArray(d.list)?d.list:null;SHIO=d.io||{};continue}if(id==="plan"){if(Array.isArray(d.items))PLAN=d.items;ALIAS=d.alias||{};if(d.target)TARGET=d.target;if(d.prof)PROF=d.prof;if(Array.isArray(d.week))WEEK=d.week;continue}if(d.kind==="session")OWN.push({...d,id});if(d.kind==="day"&&d.date)DAYS[d.date]={...d,food:d.food||[],acts:d.acts||[]}}}
 function status(){const n=Object.keys(ls.get("kt.q",{})).length;$("#st").textContent=mode==="db"?(n?"Speichert…":"Synchronisiert"):mode==="off"?"Offline, "+(n?n+" offen":"gespeichert"):mode==="code"?"Zugangscode falsch":mode==="local"?"Nur lokal":"Lade…"}
 
 /* ---------- Kalorien ---------- */
@@ -716,11 +718,11 @@ function renderA(){
   const mx=Math.max(1,...W.map(w=>w.km));
   $("#aWk").innerHTML=W.map(w=>`<div><span>${w.run?Math.round(w.run):""}</span><i class="wg" style="height:${w.walk/mx*85}%"></i><i style="height:${w.run/mx*85}%;border-radius:${w.walk?"0":"3px 3px 0 0"}"></i></div>`).join("");
   $("#aWkl").innerHTML=W.map(w=>`<span>${esc(w.l)}</span>`).join("");
-  $("#aTab").innerHTML=A.length?"<thead><tr><th>Datum</th><th>Art</th><th style='text-align:right'>km</th><th style='text-align:right'>Pace</th><th style='text-align:right'>ø HF</th><th></th></tr></thead><tbody>"+A.slice(0,150).map(a=>`<tr><td style="white-space:nowrap">${esc(fd(a.date))}</td><td>${esc(a.type)}${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}</td><td class="n">${a.km?fmt(a.km):"–"}</td><td class="n">${a.type==="Lauf"?pace(a.min,a.km):a.min?int(a.min)+" min":"–"}</td><td class="n">${a.hr?int(a.hr):"–"}</td><td>${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:""}</td></tr>`).join("")+"</tbody>":'<tbody><tr><td class="ago">Noch keine Aktivitäten. Trag oben eine ein oder importiere deinen Apple-Health-Export.</td></tr></tbody>';
+  $("#aTab").innerHTML=A.length?"<thead><tr><th>Datum</th><th>Art</th><th style='text-align:right'>km</th><th style='text-align:right'>Pace</th><th style='text-align:right'>ø HF</th><th></th></tr></thead><tbody>"+A.slice(0,150).map(a=>`<tr><td style="white-space:nowrap">${esc(fd(a.date))}</td><td>${esc(a.type)}${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${(sh=>sh?`<span class="src">${esc(sh.n.split(" ").slice(0,2).join(" "))}</span>`:"")(shoeFor(a))}</td><td class="n">${a.km?fmt(a.km):"–"}</td><td class="n">${a.type==="Lauf"?pace(a.min,a.km):a.min?int(a.min)+" min":"–"}</td><td class="n">${a.hr?int(a.hr):"–"}</td><td>${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:""}</td></tr>`).join("")+"</tbody>":'<tbody><tr><td class="ago">Noch keine Aktivitäten. Trag oben eine ein oder importiere deinen Apple-Health-Export.</td></tr></tbody>';
   if(!$("#aD").value)$("#aD").value=today();
 }
 $("#aAdd").addEventListener("click",()=>{const d=$("#aD").value||today(),n=v=>{const x=+String(v).replace(",",".");return x>0?x:null};
-  const a={id:"a"+Date.now(),type:$("#aT").value,km:n($("#aKm").value),min:n($("#aMin").value),hr:n($("#aHr").value),kcal:n($("#aKc").value)};
+  const ty=$("#aT").value,a={id:"a"+Date.now(),type:ty.split(" ")[0],io:/indoor/.test(ty)?"in":null,km:n($("#aKm").value),min:n($("#aMin").value),hr:n($("#aHr").value),kcal:n($("#aKc").value)};
   if(!a.km&&!a.min){$("#aMsg").textContent="Bitte km oder Dauer eintragen.";return}
   const x=day(d);x.acts=(x.acts||[]).concat([a]);DAYS[d]=x;["#aKm","#aMin","#aHr","#aKc"].forEach(s=>$(s).value="");$("#aMsg").textContent="Gespeichert für "+fdl(d)+".";saveDay(d)});
 
@@ -1058,6 +1060,29 @@ $("#newBtn").addEventListener("click",()=>{const n=$("#newEx").value.trim();if(!
 $("#alBtn").addEventListener("click",()=>{const a=$("#alFrom").value,b=$("#alTo").value;if(!a||!b||a===b)return;ALIAS={...ALIAS,[a]:b};PLAN=plan();savePlan()});
 $("#alList").addEventListener("click",e=>{const b=e.target.closest("[data-al]");if(!b)return;const n={...ALIAS};delete n[b.dataset.al];ALIAS=n;PLAN=plan();savePlan()});
 
+/* ---------- Schuhe ---------- */
+const DEFSHOES=[{id:"s1",n:"Hoka Challenger 8",t:"Gehen outdoor",ab:"2026-07-17",bis:"2026-11-25",lim:1000,km0:0},{id:"s2",n:"Brooks Ghost 17",t:"Lauf",ab:"2026-06-01",bis:"",lim:700,km0:0},{id:"s3",n:"Adidas Terrex Free Hiker SL GTX",t:"Gehen outdoor",ab:"2026-11-26",bis:"",lim:1000,km0:0},{id:"s4",n:"Salomon Sense Ride 5",t:"Gehen indoor",ab:"2025-12-19",bis:"",lim:1000,km0:0}];
+const shoeList=()=>(SHOES||DEFSHOES).map(s=>s.t==="Gehen"?{...s,t:"Gehen outdoor"}:s);
+const ioOf=a=>SHIO[a.id]||a.io||"out";
+// Zuordnung über Zeitraum: jüngster passender Schuh der Art
+function shoeFor(a){const k=a.type==="Lauf"?"Lauf":a.type==="Wandern"?"Gehen outdoor":a.type==="Gehen"?(ioOf(a)==="in"?"Gehen indoor":"Gehen outdoor"):null;if(!k)return null;
+  return shoeList().filter(s=>s.t===k&&s.ab<=a.date&&(!s.bis||a.date<=s.bis)).sort((x,y)=>x.ab<y.ab?1:-1)[0]||null}
+function saveShoes(L,io=SHIO){SHOES=L;SHIO=io;renderAll();put("shoes",{kind:"shoes",list:L,io,saved:Date.now()})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-io]");if(!b)return;const id=b.dataset.io,a=acts().find(x=>x.id===id);if(a)saveShoes(shoeList(),{...SHIO,[id]:ioOf(a)==="in"?"out":"in"})});
+function renderShoes(){const A=acts().filter(a=>a.km),t=today(),w8=addD(t,-56);
+  $("#shoes").innerHTML=shoeList().slice().sort((x,y)=>(!!x.bis-!!y.bis)||(x.ab<y.ab?1:-1)).map(s=>{const L=A.filter(a=>shoeFor(a)?.id===s.id),km=(+s.km0||0)+L.reduce((x,a)=>x+ +a.km,0),lim=+s.lim||700,q=km/lim;
+    const wk=L.filter(a=>a.date>=w8).reduce((x,a)=>x+ +a.km,0)/8,rest=Math.max(0,lim-km);let eta="";
+    if(!s.bis&&q<1&&wk>0){const d=pd(addD(t,Math.round(rest/wk*7)));eta=", ca. "+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
+    const c=q>=1?"over":q>=.7?"mid":"ok",st=s.bis?"ausgemustert":q>=1?"tauschen":q>=.7?"bald tauschen, noch "+int(rest)+" km"+eta:"gut, noch "+int(rest)+" km"+eta;
+    return`<div class="shoe"><div class="split"><b>${esc(s.n)}</b><span>${esc(s.t)}, ${esc(fd(s.ab))}${s.bis?"–"+esc(fd(s.bis)):""}</span></div><div class="meter"><i class="${s.bis?"":c}" style="width:${Math.min(100,q*100)}%"></i></div><div class="split"><span class="n">${fmt(Math.round(km*10)/10)} / ${int(lim)} km</span><span class="${s.bis?"":"t-"+c}">${esc(st)}</span></div><div class="row" style="justify-content:flex-end">${s.bis?"":`<button class="lnk" data-sho="${esc(s.id)}">ausmustern</button>`}<button class="lnk" data-shd="${esc(s.id)}">löschen</button></div></div>`}).join("")||'<p class="ago">Noch keine Schuhe.</p>';
+  if(!$("#shAb").value)$("#shAb").value=t}
+$("#shoes").addEventListener("click",e=>{const o=e.target.closest("[data-sho]"),d=e.target.closest("[data-shd]");
+  if(o)return saveShoes(shoeList().map(s=>s.id===o.dataset.sho?{...s,bis:addD(today(),-1)}:s));
+  if(d){if(!d.classList.contains("warn")){d.classList.add("warn");d.textContent="Wirklich löschen?";return}saveShoes(shoeList().filter(s=>s.id!==d.dataset.shd))}});
+$("#shAdd").addEventListener("click",()=>{const n=$("#shN").value.trim();if(!n)return $("#shN").focus();const t=$("#shT").value,v=x=>+String(x).replace(",",".")||0;
+  saveShoes([...shoeList(),{id:"s"+Date.now(),n,t,ab:$("#shAb").value||today(),bis:"",lim:v($("#shLim").value)||(t==="Lauf"?700:1000),km0:v($("#shK0").value)}]);$("#shN").value=$("#shLim").value=$("#shK0").value=""});
+$("#shT").addEventListener("change",()=>$("#shLim").placeholder=$("#shT").value==="Lauf"?"700":"1000");
+
 /* ---------- Apple-Health-Import ---------- */
 function typeDe(t){t=String(t||"");return/strength|kraft/i.test(t)?"Kraft":/core/i.test(t)?"Core":/running|lauf/i.test(t)?"Lauf":/walking|hiking|gehen|wandern/i.test(t)?"Gehen":/cycling|\brad/i.test(t)?"Rad":/interval|hiit|cross|intervall/i.test(t)?"HIIT":/volley/i.test(t)?"Volleyball":/swim|schwimm/i.test(t)?"Schwimmen":"Sonstiges"}
 const attr=(s,n)=>{const m=s.match(new RegExp("\\b"+n+'="([^"]*)"'));return m?m[1]:null};
@@ -1073,7 +1098,7 @@ function parseWorkout(head,body){
     else if(/ActiveEnergyBurned/.test(t)){const v=+attr(a,"sum");if(v)kcal=attr(a,"unit")==="kJ"?v/4.184:v}
     else if(/Distance/.test(t)){let v=+attr(a,"sum");if(v){const u=attr(a,"unit");if(u==="m")v/=1000;if(u==="mi")v*=1.609;km=v}}}
   const typ=typeDe(attr(head,"workoutActivityType"));
-  return{id:"w"+date+(attr(head,"startDate")||"").slice(11,16)+typ,date,type:typ,km:km?Math.round(km*100)/100:null,min:min?Math.round(min):null,hr:hr?Math.round(hr):null,kcal:kcal?Math.round(kcal):null}
+  return{id:"w"+date+(attr(head,"startDate")||"").slice(11,16)+typ,date,type:typ,io:/HKIndoorWorkout" value="1"/.test(body||"")?"in":null,km:km?Math.round(km*100)/100:null,min:min?Math.round(min):null,hr:hr?Math.round(hr):null,kcal:kcal?Math.round(kcal):null}
 }
 async function importHealth(file){
   const st=$("#impSt"),from=addD(today(),-366),W=[],S={},CH=8*1024*1024;let kg=null,carry="",pos=0;
@@ -1108,7 +1133,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
   views.forEach(x=>$("#"+x).classList.toggle("on",x===v));document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   $(".bar").style.display=v==="training"?"":"none";window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 addEventListener("hashchange",route);
-function renderAll(){$("#hlSt").textContent=HL.at?"Kurzbefehl zuletzt "+new Date(HL.at).toLocaleString("de-AT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";renderH();renderO();renderMot();renderSp();renderT();renderA();renderZ();renderV();renderP();renderWP()}
+function renderAll(){$("#hlSt").textContent=HL.at?"Kurzbefehl zuletzt "+new Date(HL.at).toLocaleString("de-AT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";renderH();renderO();renderMot();renderSp();renderT();renderA();renderZ();renderV();renderP();renderWP();renderShoes()}
 function local(){mode="local";absorb(Object.entries(ls.get("kt.own",{})));fresh();status();renderAll()}
 
 draft=ls.get("kt.draft",null);
