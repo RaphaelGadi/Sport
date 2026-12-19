@@ -557,7 +557,7 @@ section>h2.sec+.kpi{margin-top:var(--g2)}
 .ar1 b{font-weight:600}
 .ar1 .src,.ar1 .z2,.ar2 .src{margin-left:0}
 .akm{margin-left:auto;font-weight:600}
-.ar2{margin-top:4px;padding-left:calc(6.2ch + 6px);font-size:14px;color:var(--mut)}
+.ar2{margin-top:4px;font-size:13px;color:var(--mut)}
 .ar2 .lnk{margin-left:auto;min-height:32px;padding:4px 2px;font-size:13px}
 .cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
 .cal b{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:3px}
@@ -569,7 +569,14 @@ section>h2.sec+.kpi{margin-top:var(--g2)}
 .ck{background:var(--red)!important}.cl{background:var(--blue)!important}.cg{background:color-mix(in srgb,var(--blue) 40%,var(--pan))!important}.co{background:color-mix(in srgb,var(--mut) 45%,var(--pan))!important}.cm{background:var(--ink)!important}
 @media(min-width:701px){.cal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--page);z-index:9}}
-.shs{appearance:none;-webkit-appearance:none;font:inherit;font-size:12px;min-height:24px;padding:1px 8px;min-width:9ch;max-width:16ch;text-overflow:ellipsis}
+.ar2 select.shs{appearance:none;-webkit-appearance:none;display:inline-block;font:inherit;font-size:12px;height:auto;min-height:24px;line-height:1.5;padding:1px 8px;width:auto;min-width:9ch;max-width:18ch;border:0;border-radius:4px;background:var(--pan);color:var(--mut);text-overflow:ellipsis}
+input[type=date]{line-height:44px;padding-top:0;padding-bottom:0}
+input[type=date]::-webkit-date-and-time-value{margin:0;line-height:44px}
+.dnav input[type=date]::-webkit-date-and-time-value{text-align:center}
+.dnav input[type=date]{text-align:center}
+.spr{grid-template-columns:7.5em minmax(0,1fr) 3.2em;row-gap:2px}
+.spx{grid-column:2/-1;text-align:left}
+.spx:empty{display:none}
 .pdet{margin-top:var(--g3)}
 .pdet>summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;color:var(--mut)}
 </style>
