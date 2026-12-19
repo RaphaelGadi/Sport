@@ -209,7 +209,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 
 <section id="training">
 <h1 class="pt">Kraft</h1>
-<div class="seg" role="group" aria-label="Art der Einheit"><button data-t="kraft">Krafteinheit</button><button data-t="core">Core &amp; Ergänzung</button></div>
+<div class="seg" id="tSeg" role="group" aria-label="Art der Einheit"><button data-t="kraft">Krafteinheit</button><button data-t="core">Core &amp; Ergänzung</button></div>
 <div class="card" id="sugC" style="display:none"><h3 class="gh" style="margin-top:0" id="sugH">Vorschlag für heute</h3><div id="sug"></div></div>
 <div class="meta"><label for="dt">Datum</label><input type="date" id="dt"><span class="ago" id="ago"></span></div>
 <div id="exs"></div>
@@ -785,7 +785,7 @@ function keep(){ls.set("kt.draft",draft)}
 const fresh=()=>{if(!draft.id&&draft.items.every(i=>i.sets.every(s=>!s.d)))newDraft()};
 function renderT(){
   $("#dt").value=draft.date;
-  draft.t=draft.t||"kraft";document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===draft.t));
+  draft.t=draft.t||"kraft";document.querySelectorAll("#tSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===draft.t));
   const a=all().filter(s=>s.id!==draft.id&&s.date<draft.date&&s.typ===draft.t);const lp=a[a.length-1];
   $("#ago").textContent=lp?"Letzte "+(draft.t==="core"?"Core-Einheit":"Krafteinheit")+": "+fdl(lp.date)+" ("+Math.round((pd(draft.date)-pd(lp.date))/864e5)+(Math.round((pd(draft.date)-pd(lp.date))/864e5)===1?" Tag davor)":" Tage davor)"):"";
   $("#exs").innerHTML=draft.items.map((it,i)=>{const l=lastOf(it.ex,draft.id),b=best(it.ex),u=unit(it.ex);
@@ -805,7 +805,7 @@ $("#exs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   if(b.dataset.a==="del")it.sets.pop();
   if(b.dataset.a==="rm")draft.items.splice(i,1);
   keep();renderT()});
-document.querySelector(".seg").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||b.dataset.t===draft.t)return;if(draft.items.some(i=>i.sets.some(x=>x.d))&&!draft.id){draft.t=b.dataset.t;keep();renderT();return}const id=draft.id,dt=draft.date;newDraft(b.dataset.t);if(id){draft.id=id;draft.date=dt}keep();renderT()});
+$("#tSeg").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||b.dataset.t===draft.t)return;if(draft.items.some(i=>i.sets.some(x=>x.d))&&!draft.id){draft.t=b.dataset.t;keep();renderT();return}const id=draft.id,dt=draft.date;newDraft(b.dataset.t);if(id){draft.id=id;draft.date=dt}keep();renderT()});
 $("#dt").addEventListener("change",e=>{draft.date=e.target.value||today();keep();renderT()});
 $("#addBtn").addEventListener("click",()=>{const n=$("#addSel").value;if(!n)return;draft.items.push(mk(n));keep();renderT()});
 let rs=0;$("#reset").addEventListener("click",e=>{if(!rs){rs=1;e.target.textContent="Sicher? Nochmal tippen zum Verwerfen";setTimeout(()=>{rs=0;e.target.textContent="Einheit verwerfen und neu aus Plan laden"},4000);return}rs=0;e.target.textContent="Einheit verwerfen und neu aus Plan laden";newDraft();renderT();say("")});
