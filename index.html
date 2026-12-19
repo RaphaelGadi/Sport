@@ -78,7 +78,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </style>
 <header><div class="wrap">
 <div class="top"><h1>Fitness<span style="color:var(--red)">.</span></h1><div id="st">Lade…</div></div>
-<nav aria-label="Bereiche"><a href="#heute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Heute</span></a><a href="#essen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span>Essen</span></a><a href="#training"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>Kraft</span></a><a href="#ausdauer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Ausdauer</span></a><a href="#verlauf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/></svg><span>Statistik</span></a><a href="#uebungen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Plan</span></a></nav>
+<nav aria-label="Bereiche"><a href="#heute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Übersicht</span></a><a href="#essen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span>Essen</span></a><a href="#training"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>Kraft</span></a><a href="#ausdauer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Ausdauer</span></a><a href="#verlauf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/></svg><span>Statistik</span></a><a href="#uebungen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Plan</span></a></nav>
 </div></header>
 <main class="wrap">
 
@@ -87,8 +87,6 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 .dnav .ib{flex:0 0 44px}
 .dnav input{flex:1}
 .ib{min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:end;margin-top:14px}
-.big{font-family:var(--cond);font-weight:700;font-size:clamp(40px,11vw,80px);line-height:.95;white-space:nowrap}
 .big small{font-size:.35em;color:var(--mut);margin-left:6px}
 .lbl{color:var(--mut);font-size:15px}
 .meter{position:relative;height:14px;background:var(--pan);border-radius:7px;margin:8px 0 4px;overflow:hidden}
@@ -126,7 +124,6 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 .wd.now{outline:2.5px solid var(--red);outline-offset:-2.5px}
 .conn{font-size:14px;margin:10px 0;padding:10px 12px;border-radius:6px;background:var(--pan)}
 .conn button{margin-top:6px}
-.hero{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .ring{position:relative;width:clamp(104px,28vw,170px);aspect-ratio:1}
 .ring svg{width:100%;height:100%}
 #kRing{transition:stroke-dasharray .5s}
@@ -135,7 +132,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 .rc span{font-size:13px;color:var(--mut)}
 </style>
 <section id="heute">
-<h1 class="pt">Heute</h1>
+<h1 class="pt">Übersicht</h1>
 <div class="card" style="margin-top:16px"><h3 class="gh">Diese Woche <span id="wkT"></span><span id="wkS" style="margin-left:auto"></span></h3><div class="wkb" id="wk"></div></div>
 <div class="card"><h3 class="gh" style="margin-top:0">Jahresbilanz</h3><div id="mot" class="motg"></div></div>
 <div class="card"><h2 class="sec">Muskelgruppen</h2>
@@ -149,6 +146,8 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 
 
 
+<div class="card"><h3 class="gh">Aktivtage <span id="calT"></span></h3><div class="cal" id="cal"></div>
+<div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
 <div hidden><div id="dActs"></div></div>
 <div class="kpi" id="oK" style="display:none"></div>
 </section>
@@ -188,11 +187,11 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <section id="essen">
 <h1 class="pt">Essen</h1>
 <div class="card"><h3 class="gh" style="margin-top:0">Kalorien</h3><div class="dnav" style="margin:0 0 12px"><button class="ib" id="dPrev" aria-label="Tag zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><input type="date" id="dDay" aria-label="Tag"><button class="ib" id="dNext" aria-label="Tag vor"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
-<div class="hero">
-<div><div class="lbl">Geschätzt</div><div class="big" id="kBurn">–</div><div class="lbl" id="kGoalL" style="margin-top:10px">Ziel zum Essen</div><div class="big" id="kGoal" style="font-size:clamp(34px,8vw,48px)">–</div></div>
-<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--pan)" stroke-width="12"/><circle id="kRing" cx="60" cy="60" r="50" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 314" transform="rotate(-90 60 60)"/></svg><div class="rc"><b id="kRest">–</b><span id="kRestL">übrig</span></div></div>
+<div class="kh2">
+<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--pan)" stroke-width="10"/><circle id="kRing" cx="60" cy="60" r="52" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 327" transform="rotate(-90 60 60)"/></svg><div class="rc"><b id="kRest">–</b><span id="kRestL">übrig</span></div></div>
+<div class="kt"><div><span>Verbrauch</span><b id="kBurn">–</b></div><div><span id="kGoalL">Ziel</span><b id="kGoal">–</b></div><div><span>Gegessen</span><b id="kEatN">–</b></div></div>
 </div>
-<div class="split" style="margin-top:12px"><span id="kEat"></span></div>
+<div class="mac" id="kMac"></div>
 <div class="chips" id="chips"></div>
 <div class="row" style="margin-top:12px"><label class="fl" style="flex:0 1 12em">Schritte<input type="number" id="steps" inputmode="numeric" placeholder="z. B. 8000"></label><span class="ago" id="stepsSrc" style="align-self:end;padding-bottom:12px">händisch</span></div>
 <details style="margin-top:12px"><summary class="lnk" style="display:inline">So ist der Verbrauch gerechnet</summary><table id="kTab"></table><p class="mnote">Mifflin-St Jeor + 15 %, Schritte ca. 0,5 kcal pro 1.000 Schritte und kg, Training laut Uhr oder geschätzt.</p></details></div>
@@ -318,8 +317,7 @@ details.ses summary::-webkit-details-marker{display:none}
 <section id="verlauf">
 <h1 class="pt">Statistik</h1>
 <div class="card"><h3 class="gh" style="margin-top:0">Sportarten <span id="spT"></span></h3><div id="sp"></div></div>
-<div class="card"><h3 class="gh">Aktivtage <span id="calT"></span></h3><div class="cal" id="cal"></div>
-<div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
+
 <div class="seg seg3" id="gSeg" role="group" aria-label="Zeitraum"><button data-g="d">Tage</button><button data-g="w">Wochen</button><button data-g="m">Monate</button></div>
 <div class="card"><h3 class="gh">Kalorienverbrauch <span id="gK"></span></h3><div class="fig2"><svg id="gKc" role="img" aria-label="Kalorienverbrauch"></svg></div>
 <div class="leg" id="gKl"><span><i style="background:var(--red)"></i>Verbrauch</span><span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>gegessen</span></div></div>
@@ -347,7 +345,7 @@ details.ses summary::-webkit-details-marker{display:none}
 
 
 <div class="card"><h2 class="sec">Schuhe</h2><div id="shoes"></div>
-<div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></div>
+<div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="ck2"><input type="checkbox" id="shStd" checked>als Standard</label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></div>
 <div class="card"><h2 class="sec">Wochenplan</h2><div class="pf" id="wplan" style="grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr))"></div></div>
 <div class="box"><h3>Profil</h3>
 <div class="pf"><label class="fl">Geburtsdatum<input type="date" id="pDob"></label><label class="fl">Geschlecht<select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label></div>
@@ -391,7 +389,6 @@ nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
 h2.sec{font-size:20px;font-weight:700;margin:24px 0 8px}
 .gh{font-size:17px;font-weight:600}
 .pgh{font-size:16px;font-weight:600;color:var(--mut)}
-.big{font-family:var(--sans);font-weight:700;letter-spacing:-.03em;font-size:clamp(38px,10vw,64px)}
 .big small{font-weight:500}
 .rc b{font-family:var(--sans);font-weight:700}
 .mt b{font-family:var(--sans);color:var(--ink);font-weight:700;letter-spacing:-.02em;font-size:clamp(24px,6vw,32px)}
@@ -489,8 +486,6 @@ input[type=date],input[type=text],input[type=number],input[type=url],input[type=
 .kpi span,.mt span{font-size:var(--fl);margin-top:2px}
 .motg{gap:var(--g2) var(--g2)}
 .who{font-size:15px;margin-top:var(--g2)}
-.big{font-size:clamp(32px,8vw,44px)}
-#kGoal{font-size:clamp(26px,6vw,32px)!important}
 .rc b{font-size:22px}
 .lbl{font-size:var(--fl);font-weight:500}
 .exh h2{font-size:18px;font-weight:700}
@@ -570,8 +565,11 @@ section>h2.sec+.kpi{margin-top:var(--g2)}
 @media(min-width:701px){.cal{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--page);z-index:9}}
 .ar2 select.shs{appearance:none;-webkit-appearance:none;display:inline-block;font:inherit;font-size:12px;height:auto;min-height:24px;line-height:1.5;padding:1px 8px;width:auto;min-width:9ch;max-width:18ch;border:0;border-radius:4px;background:var(--pan);color:var(--mut);text-overflow:ellipsis}
-input[type=date]{line-height:44px;padding-top:0;padding-bottom:0}
-input[type=date]::-webkit-date-and-time-value{margin:0;line-height:44px}
+input[type=date]{height:auto;min-height:46px;padding-top:11px;padding-bottom:11px;line-height:1.3}
+input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-height:1.3}
+.ses table{width:100%;table-layout:fixed}
+.ses td{overflow-wrap:anywhere}
+.ses td.n{white-space:normal;text-align:right;width:52%}
 .dnav input[type=date]::-webkit-date-and-time-value{text-align:center}
 .dnav input[type=date]{text-align:center}
 .spr{grid-template-columns:7.5em minmax(0,1fr) 3.2em;row-gap:2px}
@@ -579,6 +577,24 @@ input[type=date]::-webkit-date-and-time-value{margin:0;line-height:44px}
 .spx:empty{display:none}
 .pdet{margin-top:var(--g3)}
 .pdet>summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;color:var(--mut)}
+.kh2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--g3);align-items:center;margin-top:var(--g1)}
+.kh2 .ring{width:clamp(130px,36vw,170px)}
+.kh2 .rc b{font-size:clamp(26px,7vw,34px);letter-spacing:-.02em}
+.kh2 .rc span{font-size:13px;color:var(--mut)}
+.kt{display:grid;gap:var(--g2)}
+.kt div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.kt div:last-child{border-bottom:0}
+.kt span{font-size:13px;color:var(--mut)}
+.kt b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.mac{display:grid;gap:8px;margin-top:var(--g3)}
+.mac>div{display:grid;grid-template-columns:4em minmax(0,1fr) 7.5em;gap:10px;align-items:center}
+.mac span{font-size:13px;color:var(--mut)}
+.mac .spb{height:8px}
+.mac b{text-align:right;font-size:15px}
+.mac small{font-weight:400;color:var(--mut)}
+.quote{grid-column:1/-1;margin:0;padding:12px 14px;border-radius:8px;background:var(--pan);font-weight:600;font-size:17px;line-height:1.35}
+.ck2{display:flex;align-items:center;gap:8px;align-self:end;min-height:46px;font-size:15px}
+.ck2 input{width:20px;height:20px;accent-color:var(--blue)}
 </style>
 <script>
 {
@@ -671,11 +687,11 @@ function calc(d){
 /* ---------- Heute ---------- */
 function renderH(){
   $("#dDay").value=DAY;const c=calc(DAY),x=day(DAY),p=prof();
-  $("#kBurn").innerHTML=int(c.burn)+"<small>kcal</small>";
-  $("#kGoal").innerHTML=int(c.goal)+"<small>kcal</small>";
-  $("#kGoalL").textContent="Ziel zum Essen"+(+p.goal?" ("+(p.goal>0?"+":"−")+Math.abs(p.goal)+")":"");
-  const r=c.goal?c.eat/c.goal:0;$("#kRing").setAttribute("stroke-dasharray",(Math.min(1,r)*314).toFixed(1)+" 314");$("#kRing").setAttribute("stroke",r>1?"var(--red)":"var(--ink)");$("#kRing").style.opacity=r>0?1:0;
-  $("#kEat").textContent="Gegessen "+int(c.eat)+" kcal · Eiweiß "+int(c.prot)+" / "+int(c.protT)+" g · KH "+int(c.carb)+" g · Fett "+int(c.fat)+" g";
+  $("#kBurn").textContent=int(c.burn);$("#kGoal").textContent=int(c.goal);$("#kEatN").textContent=int(c.eat);
+  $("#kGoalL").textContent="Ziel"+(+p.goal?" "+(p.goal>0?"+":"−")+Math.abs(p.goal):"");
+  const r=c.goal?c.eat/c.goal:0;$("#kRing").setAttribute("stroke-dasharray",(Math.min(1,r)*327).toFixed(1)+" 327");$("#kRing").setAttribute("stroke",r>1.05?"var(--red)":r>.9?"var(--orange)":"var(--green)");$("#kRing").style.opacity=r>0?1:0;
+  const fatT=c.goal*.28/9,carbT=Math.max(0,(c.goal-c.protT*4-fatT*9)/4);
+  $("#kMac").innerHTML=[["Eiweiß",c.prot,c.protT,"var(--blue)"],["KH",c.carb,carbT,"var(--orange)"],["Fett",c.fat,fatT,"color-mix(in srgb,var(--red) 70%,var(--pan))"]].map(([l,v,z,col])=>`<div><span>${l}</span><div class="spb"><i style="width:${Math.min(100,z?v/z*100:0)}%;background:${col}"></i></div><b class="n">${int(v)}<small> / ${int(z)} g</small></b></div>`).join("");
   $("#kRest").textContent=int(Math.abs(c.goal-c.eat));$("#kRestL").textContent=c.goal-c.eat>=0?"kcal übrig":"kcal drüber";
   $("#kTab").innerHTML="<tbody>"+[["Grundumsatz ("+fmt(c.kg)+" kg, "+c.age+" J.)",c.bmr],["Reserve (15 % vom Grundumsatz)",c.tef],["Schritte"+(c.st==null?" (noch nicht eingetragen)":" ("+int(c.st)+(c.sub>=1?", −"+int(c.sub)+" im Training":"")+")"),c.stK],["Training"+(c.kNote?" ("+c.kNote+")":""),c.tr],["Verbrauch",c.burn]].map(([l,v],i,a)=>`<tr${i===a.length-1?' style="font-weight:600"':""}><td>${esc(l)}</td><td class="n">${int(v)} kcal</td></tr>`).join("")+"</tbody>";
   const ch=[],kn=kgNow()||IMP.kg||HL.kg;if(kn)ch.push([fmt(kn.v)+" kg","Gewicht laut Health, "+fd(kn.d)]);
@@ -699,7 +715,7 @@ const NK=["k","p","c","s","f","fi"],r1=v=>Math.round(v*10)/10;
 const nv=v=>{v=parseFloat(String(v??"").replace(",","."));return isFinite(v)?v:0};
 const OFF="https://world.openfoodfacts.org",OFL="code,product_name,product_name_de,brands,nutriments,serving_quantity";
 let fHit=[],fOff=null,fSel=null;
-function offMap(p){const m=p.nutriments||{},o={id:"o"+p.code,kind:"food",n:[p.product_name_de||p.product_name||"Produkt",(p.brands||"").split(",")[0].trim()].filter(Boolean).join(", "),b:String(p.code||""),g:nv(p.serving_quantity)||100};
+function offMap(p){const m=p.nutriments||{},o={id:"o"+p.code,kind:"food",n:[p.product_name_de||p.product_name||"Produkt",(Array.isArray(p.brands)?p.brands.join(","):p.brands||"").split(",")[0].trim()].filter(Boolean).join(", "),b:String(p.code||""),g:nv(p.serving_quantity)||100};
   o.k=r1(nv(m["energy-kcal_100g"])||nv(m.energy_100g)/4.184);[["p","proteins"],["c","carbohydrates"],["s","sugars"],["f","fat"],["fi","fiber"]].forEach(([k,n])=>o[k]=r1(nv(m[n+"_100g"])));return o}
 function fMsg(t){$("#fRes").innerHTML=`<p class="ago">${esc(t)}</p>`}
 function renderFRes(){const q=$("#fQ").value.trim().toLowerCase();if(!q){$("#fRes").innerHTML="";return}
@@ -707,7 +723,9 @@ function renderFRes(){const q=$("#fQ").value.trim().toLowerCase();if(!q){$("#fRe
   fHit=own.concat((fOff||[]).filter(f=>!ob.has(f.b)));
   $("#fRes").innerHTML=fHit.map((f,i)=>`<button class="fi" data-fh="${i}"><b>${esc(f.n)}</b><span>${int(f.k)} kcal${f.id[0]==="o"&&!FOODS.some(x=>x.id===f.id)?" · OFF":""}</span></button>`).join("")+(fOff?fOff.length?"":'<p class="ago">Nichts gefunden</p>':'<button class="lnk" id="fOffB">In Open Food Facts suchen</button>')}
 async function offSearch(){const q=$("#fQ").value.trim();if(!q)return;fMsg("Suche…");
-  try{const j=await(await fetch(OFF+"/cgi/search.pl?search_simple=1&action=process&json=1&page_size=15&lc=de&fields="+OFL+"&search_terms="+encodeURIComponent(q))).json();fOff=(j.products||[]).map(offMap).filter(f=>f.k>0);renderFRes()}catch(e){fMsg("Keine Verbindung zu Open Food Facts")}}
+  const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+  try{let L;try{L=(await get("https://search.openfoodfacts.org/search?page_size=15&langs=de&fields="+OFL+"&q="+encodeURIComponent(q))).hits}catch(e){L=(await get(OFF+"/cgi/search.pl?search_simple=1&action=process&json=1&page_size=15&lc=de&fields="+OFL+"&search_terms="+encodeURIComponent(q))).products}
+    fOff=(L||[]).map(offMap).filter(f=>f.k>0);renderFRes()}catch(e){fMsg("Open Food Facts gerade nicht erreichbar, später nochmal probieren")}}
 async function fByCode(code){const own=FOODS.find(f=>f.b===code);if(own)return fOpen(own);fMsg("Suche "+code+"…");
   try{const j=await(await fetch(OFF+"/api/v2/product/"+encodeURIComponent(code)+".json?fields="+OFL)).json();if(j.status===1&&j.product)return $("#fRes").innerHTML="",fOpen(offMap({...j.product,code}));fMsg("Barcode "+code+" nicht gefunden");fOpen({id:"",n:"",b:code,g:100})}catch(e){fMsg("Keine Verbindung zu Open Food Facts")}}
 function fOpen(f){fSel=f;$("#fpN").value=f.n||"";$("#fpG").value=f.g||100;NK.forEach(k=>$("#fp"+k).value=f[k]??"");$("#fPan").hidden=false;fSum();(f.n?$("#fpG"):$("#fpN")).focus()}
@@ -1019,7 +1037,17 @@ function renderMot(){
   $("#mot").innerHTML=`<div class="mt"><b>${streak}</b><span>${streak===1?"Woche":"Wochen"} am Stück aktiv</span></div><div class="mt"><b>${days}</b><span>Trainingstage ${y}</span></div><div class="mt"><b>${int(km)}</b><span>km gelaufen ${y}</span></div><div class="mt"><b>${int(sets)}</b><span>Sätze ${y}</span></div><div class="mt"><b>${fmt(ton/1000)} t</b><span>Gewicht bewegt ${y}</span></div><div class="mt"><b>${int(kc)}</b><span>kcal durch Sport ${y}</span></div><div class="mt"><b>≈ ${fmt(kc/7700)} kg</b><span>Körperfett, wenn man es umrechnet</span></div>`
    +(hasAer?`<p class="who"><b>${wh} von ${wy} Wochen</b> hast du ${y} die Bewegungsempfehlung erfüllt (150 min Ausdauer, Laufen zählt doppelt, plus 2 Krafttage). Das schafft in Österreich nur etwa jeder Vierte.${cur.who?" Diese Woche schon erreicht.":""}</p>`:`<p class="who"><b>${ws} von ${wy} Wochen</b> hattest du ${y} mindestens 2 Krafttage. Das machen in Österreich nur 30 % der Erwachsenen.</p>`)
    +(pr.length?`<p class="who">Neue Bestwerte in den letzten 30 Tagen: ${esc(pr.join(", "))}</p>`:"")
-   +`<p class="mnote" style="margin:4px 0 0;grid-column:1/-1">Gewicht: Hantel × 2 × Wiederholungen, Pullups mit Körpergewicht. Fett: 7.700 kcal pro kg. Vergleichswerte: Statistik Austria, Gesundheitsbefragung 2019 (Ausdauer und Kraft 23,6 %, Kraft allein rund 30 %).</p>`;
+   ;
+  const nx=(v,s)=>Math.ceil((v+.01)/s)*s,Q=[];
+  if(streak>=2)Q.push(streak+" Wochen am Stück aktiv. Nicht abreißen lassen.");
+  if(cur.act<2)Q.push("Diese Woche "+(cur.act?"erst 1 aktiver Tag":"noch kein aktiver Tag")+". Heute ist ein guter Tag dafür.");
+  if(km)Q.push("Noch "+int(nx(km,50)-km)+" km bis "+nx(km,50)+" km gelaufen.");
+  if(days)Q.push("Noch "+(nx(days,25)-days)+" Trainingstage bis "+nx(days,25)+".");
+  if(pr.length)Q.push("Neuer Bestwert: "+pr[0]+". Stark.");
+  if(ton>3000)Q.push(fmt(ton/1000)+" t bewegt, das sind rund "+Math.round(ton/1500)+" Autos.");
+  if(kc>2000)Q.push(int(kc/540)+" Tafeln Schokolade durch Sport verbrannt.");
+  Q.push("Konstanz schlägt Intensität.","Der schwerste Satz ist der erste.","Kein Training bereut man so sehr wie das ausgelassene.");
+  $("#mot").insertAdjacentHTML("afterbegin",`<p class="quote">${esc(Q[Math.floor(Date.now()/864e5)%Q.length])}</p>`);
 }
 
 /* ---------- Übersicht: Wochenblatt, Woche, Zone 2 ---------- */
@@ -1104,7 +1132,7 @@ const shoeList=()=>(SHOES||DEFSHOES).map(s=>s.t==="Gehen"?{...s,t:"Gehen outdoor
 const ioOf=a=>SHIO[a.id]||a.io||"out";
 const kindOf=a=>a.type==="Lauf"?"Lauf":a.type==="Wandern"?"Gehen outdoor":a.type==="Gehen"?(ioOf(a)==="in"?"Gehen indoor":"Gehen outdoor"):null;
 // passende Schuhe am Datum, Vorrang: jüngstes Startdatum bzw. "Standard seit"
-function shoesAt(k,d){const key=s=>s.sd&&s.sd<=d&&s.sd>s.ab?s.sd:s.ab;return shoeList().filter(s=>s.t===k&&s.ab<=d&&(!s.bis||d<=s.bis)).sort((x,y)=>key(x)<key(y)?1:-1)}
+function shoesAt(k,d){const key=s=>s.sd&&s.sd<=d?s.sd:s.ab;return shoeList().filter(s=>s.t===k&&s.ab<=d&&(!s.bis||d<=s.bis)).sort((x,y)=>key(x)<key(y)?1:-1)}
 function shoeFor(a){const k=kindOf(a);if(!k)return null;const sel=SHSEL[a.id];if(sel==="-")return null;return shoeList().find(s=>s.id===sel)||shoesAt(k,a.date)[0]||null}
 function saveShoes(L,o={}){SHOES=L;if(o.io)SHIO=o.io;if(o.sel)SHSEL=o.sel;if(o.hide)HIDE=o.hide;renderAll();put("shoes",{kind:"shoes",list:L,io:SHIO,sel:SHSEL,hide:HIDE,saved:Date.now()})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-io],[data-ah]");if(!b)return;
@@ -1117,14 +1145,16 @@ function renderShoes(){const A=acts().filter(a=>a.km),t=today(),w8=addD(t,-56);
     const wk=L.filter(a=>a.date>=w8).reduce((x,a)=>x+ +a.km,0)/8,rest=Math.max(0,lim-km);let eta="";
     if(!s.bis&&q<1&&wk>0){const d=pd(addD(t,Math.round(rest/wk*7)));eta=", ca. "+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
     const std=!s.bis&&shoesAt(s.t,t)[0]?.id===s.id,c=q>=1?"over":q>=.7?"mid":"ok",st=s.bis?"ausgemustert":q>=1?"tauschen":q>=.7?"bald tauschen, noch "+int(rest)+" km"+eta:"gut, noch "+int(rest)+" km"+eta;
-    return`<div class="shoe"><div class="split"><b>${esc(s.n)}${std?'<span class="src">Standard</span>':""}</b><span>${esc(s.t)}, ${esc(fd(s.ab))}${s.bis?"–"+esc(fd(s.bis)):""}</span></div><div class="meter"><i class="${s.bis?"":c}" style="width:${Math.min(100,q*100)}%"></i></div><div class="split"><span class="n">${fmt(Math.round(km*10)/10)} / ${int(lim)} km</span><span class="${s.bis?"":"t-"+c}">${esc(st)}</span></div><div class="row" style="justify-content:flex-end">${s.bis||std?"":`<button class="lnk" data-shs="${esc(s.id)}">als Standard</button>`}${s.bis?"":`<button class="lnk" data-sho="${esc(s.id)}">ausmustern</button>`}<button class="lnk" data-shd="${esc(s.id)}">löschen</button></div></div>`}).join("")||'<p class="ago">Noch keine Schuhe.</p>';
+    return`<div class="shoe"><div class="split"><b>${esc(s.n)}${std?'<span class="src">Standard</span>':""}</b><span>${esc(s.t)}, ${esc(fd(s.ab))}${s.bis?"–"+esc(fd(s.bis)):""}</span></div><div class="meter"><i class="${s.bis?"":c}" style="width:${Math.min(100,q*100)}%"></i></div><div class="split"><span class="n">${fmt(Math.round(km*10)/10)} / ${int(lim)} km</span><span class="${s.bis?"":"t-"+c}">${esc(st)}</span></div><div class="row" style="justify-content:flex-end">${std?"":`<button class="lnk" data-shs="${esc(s.id)}">als Standard</button>`}${s.bis?"":`<button class="lnk" data-sho="${esc(s.id)}">ausmustern</button>`}<button class="lnk" data-shd="${esc(s.id)}">löschen</button></div></div>`}).join("")||'<p class="ago">Noch keine Schuhe.</p>';
   if(!$("#shAb").value)$("#shAb").value=t}
 $("#shoes").addEventListener("click",e=>{const o=e.target.closest("[data-sho]"),d=e.target.closest("[data-shd]"),sd=e.target.closest("[data-shs]");
-  if(sd)return saveShoes(shoeList().map(s=>s.id===sd.dataset.shs?{...s,sd:today()}:s));
+  if(sd)return saveShoes(shoeList().map(s=>s.id===sd.dataset.shs?{...s,sd:today(),bis:""}:s));
   if(o)return saveShoes(shoeList().map(s=>s.id===o.dataset.sho?{...s,bis:addD(today(),-1)}:s));
   if(d){if(!d.classList.contains("warn")){d.classList.add("warn");d.textContent="Wirklich löschen?";return}saveShoes(shoeList().filter(s=>s.id!==d.dataset.shd))}});
 $("#shAdd").addEventListener("click",()=>{const n=$("#shN").value.trim();if(!n)return $("#shN").focus();const t=$("#shT").value,v=x=>+String(x).replace(",",".")||0;
-  saveShoes([...shoeList(),{id:"s"+Date.now(),n,t,ab:$("#shAb").value||today(),bis:"",lim:v($("#shLim").value)||(t==="Lauf"?700:1000),km0:v($("#shK0").value)}]);$("#shN").value=$("#shLim").value=$("#shK0").value=""});
+  const ab=$("#shAb").value||today(),old=shoesAt(t,ab)[0],ns={id:"s"+Date.now(),n,t,ab,bis:"",lim:v($("#shLim").value)||(t==="Lauf"?700:1000),km0:v($("#shK0").value)};
+  if(!$("#shStd").checked&&old)ns.sd=addD(ab,-1);
+  saveShoes([...shoeList().map(s=>!ns.sd||s.id!==old?.id?s:{...s,sd:ab}),ns]);$("#shN").value=$("#shLim").value=$("#shK0").value=""});
 $("#shT").addEventListener("change",()=>$("#shLim").placeholder=$("#shT").value==="Lauf"?"700":"1000");
 
 /* ---------- Apple-Health-Import ---------- */
