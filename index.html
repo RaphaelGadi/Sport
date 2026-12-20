@@ -94,6 +94,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 .meter i.over{background:var(--red)} .meter i.ok{background:var(--green)} .meter i.mid{background:var(--orange)} .shoe{padding:12px 0;border-bottom:1px solid var(--line)} .shoe .split b{color:var(--ink);font-size:16px} .shoe .n{font-variant-numeric:tabular-nums} .t-ok{color:var(--green)} .tg{font:inherit;font-size:12px;cursor:pointer;min-height:24px} #newEx,#alFrom,#alTo{flex-basis:100%} @media(min-width:700px){#newEx{flex-basis:12em}#alFrom,#alTo{flex-basis:8em}} .t-mid{color:var(--orange)} .t-over{color:var(--red);font-weight:600}
 .split{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.m3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.amp{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}.old{color:var(--orange)}
 .chip{background:var(--pan);border:0;border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
 .chip b{font-family:var(--cond);font-size:18px;margin-right:4px}
 .act{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
@@ -134,6 +135,8 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <section id="heute">
 <h1 class="pt">Übersicht</h1>
 <div class="card" style="margin-top:16px"><h3 class="gh">Diese Woche <span id="wkT"></span><span id="wkS" style="margin-left:auto"></span></h3><div class="wkb" id="wk"></div></div>
+<div class="card" id="ercd" style="display:none"><h3 class="gh">Erholung <span id="erT"></span></h3><div class="motg m3" id="er"></div></div>
+<div class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span id="kgT"></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
 <div class="card"><h3 class="gh" style="margin-top:0">Jahresbilanz <span id="motY"></span></h3><div id="mot"></div>
 <h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
 <div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
@@ -239,6 +242,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <div class="kpi" id="aK"></div>
 <div class="card"><h3 class="gh">km pro Woche <span>dunkel Laufen · hell Gehen</span></h3>
 <div class="wk" id="aWk"></div><div class="wkl" id="aWkl"></div></div>
+<div class="card"><h3 class="gh">Bestzeiten <span>aus Ø Pace</span></h3><div class="motg m3" id="aBest"></div></div>
 <div class="card"><h3 class="gh">Zone-2-Pace <span id="z2h"></span></h3><div class="fig2"><svg id="z2c" role="img" aria-label="Pace bei Zone-2-Puls über die Zeit"></svg></div><p class="mnote">Läufe mit ø Puls bis zur Zone-2-Grenze. Linie = Monatsschnitt, höher ist langsamer.</p></div>
 
 
@@ -351,7 +355,7 @@ details.ses summary::-webkit-details-marker{display:none}
 <div class="pf"><label class="fl" style="grid-column:1/-1">Ziel<select id="pGoal"><option value="0">Gewicht halten</option><option value="-300">Leichtes Defizit (−300 kcal)</option><option value="-500">Defizit (−500 kcal)</option><option value="250">Aufbau (+250 kcal)</option></select></label></div>
 <p class="mnote" id="pWt"></p></div>
 <div class="box"><h3>Apple-Health-Import</h3><p>Health-App → Profilbild → Alle Gesundheitsdaten exportieren. Zip in „Dateien“ entpacken, dann hier „Export.xml“ wählen.</p>
-<label class="btn" style="display:inline-flex;align-items:center" for="impF">Export.xml auswählen</label><input type="file" id="impF" accept=".xml,text/xml,application/xml" style="position:absolute;width:1px;height:1px;opacity:0"><p class="ago" id="impSt" role="status" style="margin-top:10px"></p><p class="mnote" id="hlSt"></p></div>
+<label class="btn" style="display:inline-flex;align-items:center" for="impF">Export.xml auswählen</label><input type="file" id="impF" accept=".xml,text/xml,application/xml" style="position:absolute;width:1px;height:1px;opacity:0"><p class="ago" id="impSt" role="status" style="margin-top:10px"></p></div>
 <details class="pdet"><summary>Trainingsplan bearbeiten</summary>
 <div class="card"><h2 class="sec" style="margin:0">Übungen im Plan</h2>
 
@@ -690,7 +694,8 @@ async function del(id){queue(id,{del:true})}
 async function saveDay(d){const x=day(d);x.saved=Date.now();DAYS[d]=x;renderAll();try{await put("d_"+d,x)}catch(e){}}
 async function savePlan(){renderAll();try{await put("plan",{kind:"plan",items:plan(),alias:ALIAS,target:target(),prof:prof(),week:week(),saved:Date.now()})}catch(e){}}
 function absorb(docs){OWN=[];DAYS={};FOODS=[];for(const[id,d]of docs){if(!d)continue;if(d.kind==="food"){FOODS.push({...d,id});continue}if(id==="imp_w"){IMP={...IMP,w:d.list||[],at:d.at};continue}if(id==="imp_s"){IMP={...IMP,steps:d.map||{},kg:d.kg||null};continue}if(id==="shoes"){SHOES=Array.isArray(d.list)?d.list:null;SHIO=d.io||{};SHSEL=d.sel||{};HIDE=d.hide||[];continue}if(id==="plan"){if(Array.isArray(d.items))PLAN=d.items;ALIAS=d.alias||{};if(d.target)TARGET=d.target;if(d.prof)PROF=d.prof;if(Array.isArray(d.week))WEEK=d.week;continue}if(d.kind==="session")OWN.push({...d,id});if(d.kind==="day"&&d.date)DAYS[d.date]={...d,food:d.food||[],acts:d.acts||[]}}}
-function status(){const n=Object.keys(ls.get("kt.q",{})).length;$("#st").textContent=mode==="db"?(n?"Speichert…":"Synchronisiert"):mode==="off"?"Offline, "+(n?n+" offen":"gespeichert"):mode==="code"?"Zugangscode falsch":mode==="local"?"Nur lokal":"Lade…"}
+function status(){const n=Object.keys(ls.get("kt.q",{})).length;$("#st").textContent=mode==="db"?(n?"Speichert…":"Synchronisiert"):mode==="off"?"Offline, "+(n?n+" offen":"gespeichert"):mode==="code"?"Zugangscode falsch":mode==="local"?"Nur lokal":"Lade…";if(HL.at){const a=new Date(HL.at);$("#st").insertAdjacentHTML("beforeend",` · <span${Date.now()-HL.at>108e5?' class="old"':""}>Health ${ds(a)===today()?"":a.getDate()+"."+(a.getMonth()+1)+". "}${a.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}</span>`)}}
+setInterval(status,6e4);
 
 /* ---------- Kalorien ---------- */
 const MET={HIIT:8,Volleyball:8,Rad:7,Sonstiges:5,Kraft:5,Core:3.5};
@@ -800,6 +805,8 @@ function renderA(){
   for(let i=0;i<16;i++){const a=new Date(mon0);a.setDate(a.getDate()+i*7);const b=ds(new Date(a.getFullYear(),a.getMonth(),a.getDate()+7)),as=ds(a);const wa=A.filter(x=>x.date>=as&&x.date<b),sum=f=>wa.filter(f).reduce((s,x)=>s+(+x.km||0),0);W.push({l:a.getDate()+"."+(a.getMonth()+1)+".",run:sum(x=>x.type==="Lauf"),walk:sum(x=>x.type==="Gehen"),km:sum(x=>x.type==="Lauf"||x.type==="Gehen")})}
   const m0=Math.max(1,...W.map(w=>w.km)),stp=[5,10,20,25,50,100].find(v=>m0/v<=4)||200,mx=Math.ceil(m0/stp)*stp;
   $("#aWk").innerHTML=Array.from({length:mx/stp+1},(_,k)=>`<b style="bottom:${k*stp/mx*100}%"><em>${k*stp}</em></b>`).join("")+W.map(w=>`<div><span>${w.km?Math.round(w.km):""}</span><i class="wg" style="height:${w.walk/mx*100}%"></i><i style="height:${w.run/mx*100}%;border-radius:${w.walk?"0":"3px 3px 0 0"}"></i></div>`).join("");
+  const mt=(v,l,d)=>`<div class="mt"><b>${esc(v)}</b><span>${esc(l)}${d?"<br>"+esc(fd(d)):""}</span></div>`,best=k=>{const r=runs.filter(x=>+x.km>=k&&x.min).sort((a,b)=>a.min/a.km-b.min/b.km)[0];return r?mt(hms(r.min/r.km*k),k+" km",r.date):mt("–",k+" km")},lg=runs.filter(x=>+x.km).sort((a,b)=>b.km-a.km)[0];
+  $("#aBest").innerHTML=best(5)+best(10)+(lg?mt(fmt(lg.km)+" km","längster Lauf",lg.date):mt("–","längster Lauf"));
   $("#aWkl").innerHTML=W.map(w=>`<span>${esc(w.l)}</span>`).join("");
   $("#aTab").innerHTML=A.length?A.slice(0,150).map(a=>`<div class="ar"><div class="ar1"><span class="ad">${esc(fd(a.date))}</span><b>${esc(a.type)}</b>${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}<span class="n akm">${a.km?fmt(a.km)+" km":""}</span></div><div class="ar2">${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${kindOf(a)?`<select class="src tg shs" data-ss="${esc(a.id)}" aria-label="Schuh"><option value="-">kein Schuh</option>${shoeList().map(x=>`<option value="${esc(x.id)}"${shoeFor(a)?.id===x.id?" selected":""}>${esc(x.n.split(" ").slice(0,2).join(" "))}</option>`).join("")}</select>`:""}<span class="n">${a.type==="Lauf"&&a.km?pace(a.min,a.km)+"/km":a.min?int(a.min)+" min":""}</span>${a.hr?`<span class="n">ø ${int(a.hr)} bpm</span>`:""}${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:`<button class="lnk" data-ah="${esc(a.id)}">löschen</button>`}</div></div>`).join(""):'<p class="ago">Noch keine Aktivitäten. Trag oben eine ein oder importiere deinen Apple-Health-Export.</p>';
 }
@@ -1089,7 +1096,7 @@ function renderMot(){
     +tile(kr,Y.kraft,"Krafttage",ks)
     +tile(ar,int(aer/60)+" h","Ausdauer",as)
     +tile(ic("lauf",BL),int(Y.run),"km gelaufen",Y.run>=42?"≈ "+fmt(Y.run/42.195)+" Marathons":"")
-    +tile(ic("gehen",GL),int(Y.walk),"km gegangen",sc?"Ø "+int(sn/sc)+" Schritte/Tag<br>Schnitt 6.300":"")+'</div>'
+    +tile(ic("gehen",GL),int(Y.walk),"km gegangen",sc?"Ø "+int(sn/sc)+" Schritte/Tag":"")+'</div>'
     +'<div class="motg">'+[[streak,"Wochen in Serie"],[Y.days,"Trainingstage"],[Y.runs,"Läufe"],[int(Y.sets),"Sätze"],[fmt(Y.ton/1000)+" t","bewegt"],[int(Y.kc),"kcal Sport"]].map(([v,l])=>`<div class="mt"><b>${v}</b><span>${l}</span></div>`).join("")+'</div>'
     +(wy?`<div class="whob"><div class="whot"><b>${hasAer?wh:ws}/${wy} Wochen</b><span>${hasAer?"Kraft + Ausdauer erfüllt · schaffen nur 24 %":"2 Krafttage erfüllt · schaffen nur 30 %"}</span></div><div class="spio"><i style="width:${(hasAer?wh:ws)/wy*100}%;background:var(--green)"></i></div></div>`:"")
     +(pr.length?`<div class="prs"><span class="prh">Bestwerte · 30 Tage</span>${pr.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:"");
@@ -1121,6 +1128,30 @@ function dayDid(d){const S=all().filter(s=>s.date===d),A=acts().filter(a=>a.date
 function z2Runs(){const z=+prof().z2||140;return acts().filter(a=>a.type==="Lauf"&&a.hr&&a.hr<=z&&a.hr>=z-20&&a.km>=3&&a.min).map(a=>({date:a.date,p:a.min/a.km})).sort((a,b)=>a.date<b.date?-1:1)}
 function z2Avg(R,from,to){const r=R.filter(x=>x.date>from&&x.date<=to);return r.length?r.reduce((s,x)=>s+x.p,0)/r.length:null}
 const pfmt=p=>p?pace(p,1):"–";
+const hms=m=>{const s=Math.round(m*60),h=s/3600|0,mm=(s%3600)/60|0,p=x=>String(x).padStart(2,"0");return(h?h+":"+p(mm):mm)+":"+p(s%60)};
+// Ampel: Ruhepuls und HRV gegen eigenen 30-Tage-Median, Schlaf absolut; Werte älter als 2 Tage zählen nicht
+function renderEr(){const V=HL.vit||{},ks=Object.keys(V).sort(),t=today(),C=["","var(--orange)","var(--red)"],M=[];let lv=0;
+  const last=k=>{for(let i=ks.length-1;i>=0;i--)if(V[ks[i]][k])return ks[i]>=addD(t,-2)?[ks[i],V[ks[i]][k]]:null},
+    base=(k,d)=>{const l=ks.filter(x=>x<d&&x>=addD(d,-30)).map(x=>V[x][k]).filter(Boolean).sort((a,b)=>a-b);return l.length>=5?l[l.length>>1]:null},
+    add=(v,l,x)=>{lv=Math.max(lv,x);M.push(`<div class="mt"><b${x?` style="color:${C[x]}"`:""}>${esc(v)}</b><span>${esc(l)}</span></div>`)};
+  const r=last("rhr"),h=last("hrv"),s=last("sl");
+  if(r){const b=base("rhr",r[0]),d=b?r[1]-b:0;add(int(r[1]),"Ruhepuls"+(b?" · sonst "+int(b):""),d>=5?2:d>=3?1:0)}
+  if(h){const b=base("hrv",h[0]),q=b?h[1]/b:1;add(int(h[1])+" ms","HRV"+(b?" · sonst "+int(b):""),q<.8?2:q<.9?1:0)}
+  if(s)add(fmt(s[1])+" h","Schlaf",s[1]<6?2:s[1]<7?1:0);
+  $("#ercd").style.display=M.length?"":"none";
+  $("#erT").innerHTML=`<i class="amp" style="background:${C[lv]||"var(--green)"}"></i>`;$("#er").innerHTML=M.join("")}
+function renderKg(){const t=today(),K=(HL.kgs||[]).filter(k=>k[0]>addD(t,-91));$("#kgcd").style.display=K.length?"":"none";if(!K.length)return;
+  const avg=d=>{const l=K.filter(k=>k[0]<=d&&k[0]>addD(d,-7)).map(k=>k[1]);return l.reduce((a,b)=>a+b,0)/l.length};
+  $("#kgT").textContent="Ø 7 Tage "+fmt(avg(K[K.length-1][0]))+" kg";
+  const svg=$("#kgc"),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const L=44,Rr=8,T=10,B=22,iw=W-L-Rr,ih=H-T-B,t0=+pd(addD(t,-90)),t1=+pd(t),vs=K.map(k=>k[1]),lo=Math.floor(Math.min(...vs)-.5),hi=Math.ceil(Math.max(...vs)+.5),st=hi-lo>4?2:1;
+  const X=d=>L+(+pd(d)-t0)/(t1-t0)*iw,Y=v=>T+(hi-v)/(hi-lo)*ih;
+  let g="";for(let v=lo;v<=hi;v+=st)g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  g+=K.map(k=>`<circle cx="${X(k[0])}" cy="${Y(k[1])}" r="3" fill="color-mix(in srgb,var(--blue) 45%,transparent)"/>`).join("");
+  g+=`<path d="${[...new Set(K.map(k=>k[0]))].map((d,i)=>(i?"L":"M")+X(d).toFixed(1)+","+Y(avg(d)).toFixed(1)).join("")}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+  const m=pd(addD(t,-90));m.setDate(1);m.setMonth(m.getMonth()+1);for(;+m<=t1;m.setMonth(m.getMonth()+1))g+=`<text x="${Math.min(X(ds(m)),W-Rr-14)}" y="${H-6}" text-anchor="middle">${esc(m.toLocaleDateString("de-AT",{month:"short"}).replace(".",""))}</text>`;
+  svg.innerHTML=g}
+const roK=new ResizeObserver(()=>renderKg());roK.observe($("#kgc"));
 function renderO(){
   const mon=monday(today()),W=week(),t=today();let plan_=0,done=0;
   $("#wkT").textContent="KW "+kw(pd(mon));
@@ -1261,7 +1292,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
   views.forEach(x=>$("#"+x).classList.toggle("on",x===v));document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 addEventListener("hashchange",route);
-function renderAll(){$("#hlSt").textContent=HL.at?"Kurzbefehl zuletzt "+new Date(HL.at).toLocaleString("de-AT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";renderH();renderO();renderMot();renderSp();renderT();renderA();renderZ();renderV();renderP();renderWP();renderShoes()}
+function renderAll(){status();renderEr();renderKg();renderH();renderO();renderMot();renderSp();renderT();renderA();renderZ();renderV();renderP();renderWP();renderShoes()}
 function local(){mode="local";absorb(Object.entries(ls.get("kt.own",{})));fresh();status();renderAll()}
 
 draft=ls.get("kt.draft",null);
