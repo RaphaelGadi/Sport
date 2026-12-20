@@ -220,8 +220,11 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </section>
 
 <style>
-.wk{display:flex;align-items:end;gap:3px;height:140px;border-bottom:1.5px solid var(--ink);margin-top:10px}
-.wk div{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;font-size:12px;color:var(--mut)}
+.wk{display:flex;align-items:end;gap:3px;height:140px;border-bottom:1.5px solid var(--ink);margin-top:18px;position:relative;padding-left:26px}
+.wk>b{position:absolute;left:26px;right:0;border-top:1px dashed var(--line);height:0}
+.wk>b em{position:absolute;right:calc(100% + 4px);top:-7px;font-size:11px;font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
+.wkl{padding-left:26px}
+.wk div{flex:1;position:relative;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;font-size:12px;color:var(--mut)}
 .wk i{width:100%;max-width:28px;background:var(--blue);border-radius:3px 3px 0 0;min-height:0;order:2}
 .wk i.wg{background:color-mix(in srgb,var(--blue) 40%,var(--pan));order:1;border-radius:3px 3px 0 0}
 .wk span{order:0}
@@ -229,12 +232,12 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 .z2{font-size:12px;border-radius:4px;padding:1px 6px;margin-left:6px;background:var(--blue);color:#fff;font-weight:600}
 .src{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:6px;color:var(--mut)}
 .wkl span{white-space:nowrap;overflow:visible}.wk span{font-size:11px}
-@media(max-width:640px){.wkl span:not(:nth-child(4n)){visibility:hidden}.wk span{visibility:hidden}}
+@media(max-width:640px){.wkl span:not(:nth-child(4n)){visibility:hidden}.wk span{font-size:9px}}
 </style>
 <section id="ausdauer">
 <h1 class="pt">Ausdauer</h1>
 <div class="kpi" id="aK"></div>
-<div class="card"><h3 class="gh">km pro Woche <span>dunkel Laufen, hell Gehen</span></h3>
+<div class="card"><h3 class="gh">km pro Woche <span>dunkel Laufen · hell Gehen</span></h3>
 <div class="wk" id="aWk"></div><div class="wkl" id="aWkl"></div></div>
 <div class="card"><h3 class="gh">Zone-2-Pace <span id="z2h"></span></h3><div class="fig2"><svg id="z2c" role="img" aria-label="Pace bei Zone-2-Puls über die Zeit"></svg></div><p class="mnote">Läufe mit ø Puls bis zur Zone-2-Grenze. Linie = Monatsschnitt, höher ist langsamer.</p></div>
 
@@ -594,8 +597,11 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 .ytg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g2);margin:var(--g2) 0}
 .yt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px}
 .yt b{display:block;font-size:26px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-.yt span{display:block;font-size:13px;color:var(--mut)}
-.yt em{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
+.yt span{display:block;font-size:13px;color:var(--mut);white-space:nowrap}
+.yt em{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:3px;line-height:1.3;font-variant-numeric:tabular-nums}
+.yt>div{min-width:0}
+.yic{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.yic svg{width:26px;height:26px}
 .yt .up{display:inline-block;font-style:normal;font-size:12px;font-weight:600;color:var(--green);background:var(--gbg);border-radius:99px;padding:1px 8px;margin-top:5px}
 .rg{flex:none;width:48px;height:48px;transform:rotate(-90deg)}
 .rg circle{fill:none;stroke:var(--pan);stroke-width:5}
@@ -793,8 +799,8 @@ function renderA(){
   $("#aK").innerHTML=[[fmt(mon.filter(a=>a.type==="Lauf").reduce((s,a)=>s+(+a.km||0),0))+" km","gelaufen diesen Monat"],[fmt(mon.filter(a=>a.type==="Gehen").reduce((s,a)=>s+(+a.km||0),0))+" km","gegangen diesen Monat"],[mon.filter(a=>a.type==="Lauf").length,"Läufe diesen Monat"],[l5.length?pace(l5.reduce((s,r)=>s+ +r.min,0),l5.reduce((s,r)=>s+ +r.km,0)):"–","ø Pace letzte 5 Läufe"],[zr==null?"–":Math.round(zr*100)+" %","Läufe in Zone 2"]].map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join("");
   const mon0=new Date(now);mon0.setDate(mon0.getDate()-((mon0.getDay()+6)%7)-15*7);const W=[];
   for(let i=0;i<16;i++){const a=new Date(mon0);a.setDate(a.getDate()+i*7);const b=ds(new Date(a.getFullYear(),a.getMonth(),a.getDate()+7)),as=ds(a);const wa=A.filter(x=>x.date>=as&&x.date<b),sum=f=>wa.filter(f).reduce((s,x)=>s+(+x.km||0),0);W.push({l:a.getDate()+"."+(a.getMonth()+1)+".",run:sum(x=>x.type==="Lauf"),walk:sum(x=>x.type==="Gehen"),km:sum(x=>x.type==="Lauf"||x.type==="Gehen")})}
-  const mx=Math.max(1,...W.map(w=>w.km));
-  $("#aWk").innerHTML=W.map(w=>`<div><span>${w.run?Math.round(w.run):""}</span><i class="wg" style="height:${w.walk/mx*85}%"></i><i style="height:${w.run/mx*85}%;border-radius:${w.walk?"0":"3px 3px 0 0"}"></i></div>`).join("");
+  const m0=Math.max(1,...W.map(w=>w.km)),stp=[5,10,20,25,50,100].find(v=>m0/v<=4)||200,mx=Math.ceil(m0/stp)*stp;
+  $("#aWk").innerHTML=Array.from({length:mx/stp+1},(_,k)=>`<b style="bottom:${k*stp/mx*100}%"><em>${k*stp}</em></b>`).join("")+W.map(w=>`<div><span>${w.km?Math.round(w.km):""}</span><i class="wg" style="height:${w.walk/mx*100}%"></i><i style="height:${w.run/mx*100}%;border-radius:${w.walk?"0":"3px 3px 0 0"}"></i></div>`).join("");
   $("#aWkl").innerHTML=W.map(w=>`<span>${esc(w.l)}</span>`).join("");
   $("#aTab").innerHTML=A.length?A.slice(0,150).map(a=>`<div class="ar"><div class="ar1"><span class="ad">${esc(fd(a.date))}</span><b>${esc(a.type)}</b>${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}<span class="n akm">${a.km?fmt(a.km)+" km":""}</span></div><div class="ar2">${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${kindOf(a)?`<select class="src tg shs" data-ss="${esc(a.id)}" aria-label="Schuh"><option value="-">kein Schuh</option>${shoeList().map(x=>`<option value="${esc(x.id)}"${shoeFor(a)?.id===x.id?" selected":""}>${esc(x.n.split(" ").slice(0,2).join(" "))}</option>`).join("")}</select>`:""}<span class="n">${a.type==="Lauf"&&a.km?pace(a.min,a.km)+"/km":a.min?int(a.min)+" min":""}</span>${a.hr?`<span class="n">ø ${int(a.hr)} bpm</span>`:""}${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:`<button class="lnk" data-ah="${esc(a.id)}">löschen</button>`}</div></div>`).join(""):'<p class="ago">Noch keine Aktivitäten. Trag oben eine ein oder importiere deinen Apple-Health-Export.</p>';
 }
@@ -849,7 +855,9 @@ const FC={f:"#b4b2ac",n:"#37352f"},WALL='<rect x="40" y="8" width="18" height="1
 const ARW=(d,h)=>`<path d="${d}" fill="none" stroke="#e03e3e" stroke-width="3" stroke-linecap="round"/><path d="${h}" fill="#e03e3e"/>`;
 const FG=o=>(o.x||"")+'<g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+o.l.map(([c,pt])=>`<polyline points="${pt}" stroke="${FC[c]}"/>`).join("")+`<circle cx="${o.k[0]}" cy="${o.k[1]}" r="13" stroke="${FC.n}"/></g>`+o.h.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${FC[c]}"/>`).join("")+(o.a||"");
 // eigene Strichfiguren: zwei Posen, Boden y=150
-const SVGX={cph:['<rect x="258" y="110" width="84" height="40" rx="4" fill="#e9e9e7"/><g fill="none" stroke="#37352f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="58" cy="80" r="13"/><path d="M78 92 L78 146 L118 146"/><path d="M78 92 L165 138 L290 106"/><path d="M165 138 L232 150"/></g>','<rect x="258" y="110" width="84" height="40" rx="4" fill="#e9e9e7"/><g fill="none" stroke="#37352f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="58" cy="80" r="13"/><path d="M78 92 L78 146 L118 146"/><path d="M78 92 L170 100 L290 106"/><path d="M170 100 L288 116"/></g>']};
+const SVGX={};
+SVGX.cph=[FG({x:'<rect x="248" y="98" width="96" height="10" rx="2" fill="#d6d5d1"/><rect x="258" y="108" width="8" height="42" fill="#d6d5d1"/><rect x="326" y="108" width="8" height="42" fill="#d6d5d1"/>',k:[48,98],l:[["f","176,142 236,148 290,148 304,148"],["n","78,148 78,104 62,100"],["n","78,104 176,140"],["n","176,140 234,117 290,93 306,93"],["n","82,104 122,122 160,130"],["n","78,148 108,148"]],h:[[164,131,"n"],[112,148,"n"]]}),
+  FG({x:'<rect x="248" y="98" width="96" height="10" rx="2" fill="#d6d5d1"/><rect x="258" y="108" width="8" height="42" fill="#d6d5d1"/><rect x="326" y="108" width="8" height="42" fill="#d6d5d1"/>',k:[48,98],l:[["f","180,106 236,113 290,113 306,113"],["n","78,148 78,104 62,100"],["n","78,104 180,104"],["n","180,104 236,98 290,93 306,93"],["n","82,102 122,86 166,98"],["n","78,148 108,148"]],h:[[170,99,"n"],[112,148,"n"]],a:ARW("M180 148 L180 124","M180 118 l-6 10 12 0z")})];
 SVGX.bird=[FG({k:[258,76],l:[["f","134,98 140,146 92,146 84,139"],["f","234,98 236,121 238,144"],["n","130,98 232,98 246,86"],["n","126,98 124,146 78,146 70,139"],["n","228,98 226,121 224,144"]],h:[[238,148,"f"],[224,148,"n"]]}),
   FG({k:[258,76],l:[["f","134,98 88,94 44,90 40,103"],["f","234,98 236,121 238,144"],["n","130,98 232,98 246,86"],["n","126,98 124,146 78,146 70,139"],["n","228,100 266,100 302,100"]],h:[[238,148,"f"],[308,100,"n"]],a:ARW("M262 118 L298 118","M304 118 l-10-6 0 12z")+ARW("M112 76 L58 72","M52 72 l10-6 -1 12z")})];
 SVGX.tib=[FG({x:WALL,k:[72,22],l:[["f","96,90 122,118 146,146 140,150 182,150"],["f","76,40 98,62 114,94"],["n","92,92 72,40 72,35"],["n","90,92 116,118 140,146 134,150 176,150"],["n","72,42 92,64 106,98"]],h:[[115,98,"f"],[107,102,"n"]]}),
@@ -1060,38 +1068,40 @@ function yStat(y,end){const kgB=+(kgNow()||{}).v||+prof().kg||62,S=all().filter(
   let kc=A.reduce((s,a)=>s+actKcal(a,kgB),0);const kd=new Set(A.filter(a=>a.type==="Kraft").map(a=>a.date));
   S.filter(s=>!kd.has(s.date)).forEach(s=>{kc+=s.typ==="core"?2.5*kgB*.5:4*kgB*.75});
   return{days:new Set(S.map(s=>s.date).concat(A.filter(a=>a.type!=="Gehen").map(a=>a.date))).size,run:km("Lauf"),walk:km("Gehen"),ton,kc,
-    sets:S.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.sets.length,0),0),runs:A.filter(a=>a.type==="Lauf").length,kraft:new Set(S.filter(s=>s.typ!=="core").map(s=>s.date)).size}}
-const ring=(p,c)=>`<svg class="rg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" style="stroke:${c};stroke-dasharray:${(p*113).toFixed(1)} 113"/></svg>`;
+    sets:S.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.sets.length,0),0),runs:A.filter(a=>a.type==="Lauf").length,kraft:new Set(S.filter(s=>s.typ!=="core").map(s=>s.date).concat([...kd])).size}}
+const ring=(p,c)=>`<svg class="rg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" style="stroke:${c};stroke-dasharray:${(Math.min(1,p)*113).toFixed(1)} 113"/>${p>=1?'<path d="m15 22 5 5 9-10" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 22 22)"/>':""}</svg>`;
 function renderMot(){
-  const t=today(),y=t.slice(0,4),py=String(y-1),mon=monday(t);
+  const t=today(),y=t.slice(0,4),mon=monday(t);
   let streak=0,w=mon;const cur=weekStats(mon);if(cur.act<2)w=addD(mon,-7);
   for(let i=0;i<200;i++){if(weekStats(w).act>=2){streak++;w=addD(w,-7)}else break}
   let wy=0,wh=0,ws=0;for(let m=monday(y+"-01-01");m<=mon;m=addD(m,7)){if(m===mon&&cur.act<2)break;wy++;const st=weekStats(m);if(st.who)wh++;if(st.str>=2)ws++}
-  const hasAer=acts().some(a=>a.date.startsWith(y)&&a.type!=="Kraft"&&a.min);
-  const Y=yStat(y,t),P=yStat(py,py+t.slice(4)),nx=(v,s)=>Math.ceil((v+.01)/s)*s;
+  const A=acts().filter(a=>a.date.startsWith(y)),hasAer=A.some(a=>a.type!=="Kraft"&&a.min),Y=yStat(y,t);
+  const wk=Math.max(1,(pd(t)-new Date(+y,0,1))/6048e5+1/7),aer=A.filter(a=>!/^(Kraft|Core)$/.test(a.type)).reduce((s,a)=>s+(+a.min||0)*(a.type==="Lauf"||a.type==="HIIT"?2:1),0);
+  let sn=0,sc=0;for(let d=y+"-01-01";d<=t;d=addD(d,1)){const v=calc(d).st;if(v!=null){sn+=v;sc++}}
   const from=addD(t,-30),pr=[];
   for(const n of exNames()){let old=0,nw=0,wt=false;for(const s of all())for(const it of s.items)if(it.ex===n)for(const x of it.sets){const v=x.w||0;if(v)wt=true;const val=wt?v:x.r;if(s.date>from)nw=Math.max(nw,val);else old=Math.max(old,val)}
     if(old&&nw>old)pr.push(n+" "+(wt?fmt(nw)+" kg":nw+" "+unit(n)))}
-  const tile=(v,step,lab,col,f,unitTxt,pv)=>{const g=nx(v,step),d=pv>0?Math.round((v/pv-1)*100):null;
-    return`<div class="yt">${ring((v-(g-step))/step,col)}<div><b>${f(v)}</b><span>${lab}</span><em>noch ${f(g-v)} bis ${f(g)}${unitTxt}</em>${d>0?`<i class="up">+${d} % zu ${py}</i>`:""}</div></div>`};
-  const fi=v=>int(v),ft=v=>fmt(v/1000);
+  const tile=(lead,v,lab,sub)=>`<div class="yt">${lead}<div><b>${v}</b><span>${lab}</span>${sub?`<em>${sub}</em>`:""}</div></div>`;
+  const goal=(v,g,c,txt)=>{const p=v/g;return[ring(p,c),p>=1?`<i class="up">${int(p*100)} % vom Ziel</i>`:txt]};
+  const ic=(k,c)=>`<span class="yic" style="--c:${c}">${spIc(k)}</span>`,BL="var(--blue)",GL="color-mix(in srgb,var(--blue) 50%,var(--pan))";
+  const [kr,ks]=goal(Y.kraft,2*wk,"var(--red)","Ziel 2/Woche"),[ar,as]=goal(aer,150*wk,"var(--green)","Ziel 150 min/Woche");
   $("#motY").textContent=y;
   $("#mot").innerHTML='<div class="ytg">'
-    +tile(Y.days,25,"Trainingstage","var(--red)",fi,"",P.days)
-    +tile(Y.run,50,"km gelaufen","var(--blue)",fi," km",P.run)
-    +tile(Y.walk,250,"km gegangen","color-mix(in srgb,var(--blue) 50%,var(--pan))",fi," km",P.walk)
-    +tile(Y.ton,10000,"t bewegt","var(--orange)",ft," t",P.ton)+'</div>'
-    +'<div class="motg">'+[[streak,(streak===1?"Woche":"Wochen")+" am Stück aktiv"],[Y.kraft,"Krafteinheiten"],[Y.runs,"Läufe"],[int(Y.sets),"Sätze"],[int(Y.kc),"kcal durch Sport"],["≈ "+fmt(Y.kc/7700)+" kg","Fett umgerechnet"]].map(([v,l])=>`<div class="mt"><b>${v}</b><span>${l}</span></div>`).join("")+'</div>'
-    +(wy?`<div class="whob"><div class="whot"><b>${hasAer?wh:ws} von ${wy} Wochen</b><span>${hasAer?"Bewegungsempfehlung erfüllt":"mind. 2 Krafttage"}</span></div><div class="spio"><i style="width:${(hasAer?wh:ws)/wy*100}%;background:var(--green)"></i></div><p class="mnote">${hasAer?"150 min Ausdauer (Laufen doppelt) plus 2 Krafttage. Schafft in Österreich etwa jeder Vierte.":"Machen in Österreich nur 30 % der Erwachsenen."}${cur.who?" Diese Woche schon erreicht.":""}</p></div>`:"")
-    +(pr.length?`<div class="prs"><span class="prh">Neue Bestwerte · 30 Tage</span>${pr.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:"");
+    +tile(kr,Y.kraft,"Krafttage",ks)
+    +tile(ar,int(aer/60)+" h","Ausdauer",as)
+    +tile(ic("lauf",BL),int(Y.run),"km gelaufen",Y.run>=42?"≈ "+fmt(Y.run/42.195)+" Marathons":"")
+    +tile(ic("gehen",GL),int(Y.walk),"km gegangen",sc?"Ø "+int(sn/sc)+" Schritte/Tag<br>Schnitt ≈ 6.300":"")+'</div>'
+    +'<div class="motg">'+[[streak,"Wochen in Serie"],[Y.days,"Trainingstage"],[Y.runs,"Läufe"],[int(Y.sets),"Sätze"],[fmt(Y.ton/1000)+" t","bewegt"],[int(Y.kc),"kcal Sport"]].map(([v,l])=>`<div class="mt"><b>${v}</b><span>${l}</span></div>`).join("")+'</div>'
+    +(wy?`<div class="whob"><div class="whot"><b>${hasAer?wh:ws}/${wy} Wochen</b><span>${hasAer?"Kraft + Ausdauer erfüllt · schaffen nur 24 %":"2 Krafttage erfüllt · schaffen nur 30 %"}</span></div><div class="spio"><i style="width:${(hasAer?wh:ws)/wy*100}%;background:var(--green)"></i></div></div>`:"")
+    +(pr.length?`<div class="prs"><span class="prh">Bestwerte · 30 Tage</span>${pr.map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>`:"");
   const Q=[];
-  if(streak>=2)Q.push(streak+" Wochen am Stück aktiv. Nicht abreißen lassen.");
-  if(cur.act<2)Q.push("Diese Woche "+(cur.act?"erst 1 aktiver Tag":"noch kein aktiver Tag")+". Heute ist ein guter Tag dafür.");
-  if(pr.length)Q.push("Neuer Bestwert: "+pr[0]+". Stark.");
-  if(Y.ton>3000)Q.push(fmt(Y.ton/1000)+" t bewegt, das sind rund "+Math.round(Y.ton/1500)+" Autos.");
+  if(streak>=2)Q.push(streak+" Wochen in Serie. Weiter so.");
+  if(cur.act<2)Q.push(cur.act?"Diese Woche 1 Training. Da geht noch was.":"Diese Woche noch kein Training.");
+  if(pr.length)Q.push("Neuer Bestwert: "+pr[0]);
+  if(Y.ton>3000)Q.push(fmt(Y.ton/1000)+" t bewegt, rund "+Math.round(Y.ton/1500)+" Autos.");
   {const f=Y.walk+Y.run,c=f>=480?"Wien–Innsbruck":f>=400?"Wien–Graz und zurück":f>=200?"Wien–Graz":"";if(c)Q.push(int(f)+" km zu Fuß, weiter als "+c+".")}
-  if(Y.kc>2000)Q.push(int(Y.kc/540)+" Tafeln Schokolade durch Sport verbrannt.");
-  Q.push("Konstanz schlägt Intensität.","Der schwerste Satz ist der erste.","Kein Training bereut man so sehr wie das ausgelassene.");
+  if(Y.kc>2000)Q.push(int(Y.kc/540)+" Tafeln Schokolade verbrannt.");
+  Q.push("Konstanz schlägt Intensität.","Der erste Satz ist der schwerste.");
   $("#mot").insertAdjacentHTML("afterbegin",`<p class="quote">${esc(Q[Math.floor(Date.now()/864e5)%Q.length])}</p>`);
 }
 
