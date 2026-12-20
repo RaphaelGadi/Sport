@@ -135,8 +135,8 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <section id="heute">
 <h1 class="pt">Übersicht</h1>
 <div class="card" style="margin-top:16px"><h3 class="gh">Diese Woche <span id="wkT"></span><span id="wkS" style="margin-left:auto"></span></h3><div class="wkb" id="wk"></div></div>
-<div class="card" id="ercd" style="display:none"><h3 class="gh">Erholung <span id="erT"></span></h3><div class="motg m3" id="er"></div></div>
-<div class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span id="kgT"></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
+<div class="card" id="ercd"><h3 class="gh">Erholung <span id="erT"></span></h3><div class="motg m3" id="er"></div></div>
+<div class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
 <div class="card"><h3 class="gh" style="margin-top:0">Jahresbilanz <span id="motY"></span></h3><div id="mot"></div>
 <h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
 <div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
@@ -321,6 +321,9 @@ details.ses summary::-webkit-details-marker{display:none}
 <section id="verlauf">
 <h1 class="pt">Statistik</h1>
 <div class="card"><h3 class="gh" style="margin-top:0">Sportarten <span id="spT"></span></h3><div id="sp"></div></div>
+<div class="card"><h3 class="gh">Ruhepuls <span></span></h3><div class="fig2"><svg id="vRhr" role="img" aria-label="Ruhepuls 90 Tage"></svg></div></div>
+<div class="card"><h3 class="gh">HRV <span></span></h3><div class="fig2"><svg id="vHrv" role="img" aria-label="HRV 90 Tage"></svg></div></div>
+<div class="card"><h3 class="gh">Schlaf <span></span></h3><div class="fig2"><svg id="vSl" role="img" aria-label="Schlaf 90 Tage"></svg></div></div>
 
 <div class="seg seg3" id="gSeg" role="group" aria-label="Zeitraum"><button data-g="d">Tage</button><button data-g="w">Wochen</button><button data-g="m">Monate</button></div>
 <div class="card"><h3 class="gh">Kalorienverbrauch <span id="gK"></span></h3><div class="fig2"><svg id="gKc" role="img" aria-label="Kalorienverbrauch"></svg></div>
@@ -1138,20 +1141,24 @@ function renderEr(){const V=HL.vit||{},ks=Object.keys(V).sort(),t=today(),C=["",
   if(r){const b=base("rhr",r[0]),d=b?r[1]-b:0;add(int(r[1]),"Ruhepuls"+(b?" · sonst "+int(b):""),d>=5?2:d>=3?1:0)}
   if(h){const b=base("hrv",h[0]),q=b?h[1]/b:1;add(int(h[1])+" ms","HRV"+(b?" · sonst "+int(b):""),q<.8?2:q<.9?1:0)}
   if(s)add(fmt(s[1])+" h","Schlaf",s[1]<6?2:s[1]<7?1:0);
-  $("#ercd").style.display=M.length?"":"none";
-  $("#erT").innerHTML=`<i class="amp" style="background:${C[lv]||"var(--green)"}"></i>`;$("#er").innerHTML=M.join("")}
-function renderKg(){const t=today(),K=(HL.kgs||[]).filter(k=>k[0]>addD(t,-91));$("#kgcd").style.display=K.length?"":"none";if(!K.length)return;
+  if(!r)add("–","Ruhepuls",0);if(!h)add("–","HRV",0);if(!s)add("–","Schlaf",0);
+  $("#erT").innerHTML=r||h||s?`<i class="amp" style="background:${C[lv]||"var(--green)"}"></i>`:"";$("#er").innerHTML=M.join("")}
+// Verlauf 90 Tage: Tageswerte als Punkte, 7-Tage-Schnitt als Linie
+function trend(id,K,u){const t=today(),svg=$("#"+id),c=svg.closest(".card"),W=svg.clientWidth,H=svg.clientHeight;K=K.filter(k=>k[0]>addD(t,-91));
   const avg=d=>{const l=K.filter(k=>k[0]<=d&&k[0]>addD(d,-7)).map(k=>k[1]);return l.reduce((a,b)=>a+b,0)/l.length};
-  $("#kgT").textContent="Ø 7 Tage "+fmt(avg(K[K.length-1][0]))+" kg";
-  const svg=$("#kgc"),W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
-  const L=44,Rr=8,T=10,B=22,iw=W-L-Rr,ih=H-T-B,t0=+pd(addD(t,-90)),t1=+pd(t),vs=K.map(k=>k[1]),lo=Math.floor(Math.min(...vs)-.5),hi=Math.ceil(Math.max(...vs)+.5),st=hi-lo>4?2:1;
-  const X=d=>L+(+pd(d)-t0)/(t1-t0)*iw,Y=v=>T+(hi-v)/(hi-lo)*ih;
-  let g="";for(let v=lo;v<=hi;v+=st)g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  c.querySelector(".gh span").textContent=K.length?"Ø 7 Tage "+fmt(avg(K[K.length-1][0]))+u:"";
+  if(!W)return;if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Noch keine Daten aus Health.</text>`;return}
+  const vs=K.map(k=>k[1]),mn=Math.min(...vs),mx=Math.max(...vs),st=[.5,1,2,5,10,20,50].find(v=>(mx-mn)/v<=4)||100,lo=Math.floor(mn/st)*st,hi=Math.max(Math.ceil(mx/st)*st,lo+st);
+  const L=44,Rr=8,T=10,B=22,iw=W-L-Rr,ih=H-T-B,t0=+pd(addD(t,-90)),t1=+pd(t),X=d=>L+(+pd(d)-t0)/(t1-t0)*iw,Y=v=>T+(hi-v)/(hi-lo)*ih;
+  let g="";for(let v=lo;v<=hi+1e-9;v+=st)g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
   g+=K.map(k=>`<circle cx="${X(k[0])}" cy="${Y(k[1])}" r="3" fill="color-mix(in srgb,var(--blue) 45%,transparent)"/>`).join("");
-  g+=`<path d="${[...new Set(K.map(k=>k[0]))].map((d,i)=>(i?"L":"M")+X(d).toFixed(1)+","+Y(avg(d)).toFixed(1)).join("")}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+  g+=`<path d="${K.map((k,i)=>(i?"L":"M")+X(k[0]).toFixed(1)+","+Y(avg(k[0])).toFixed(1)).join("")}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
   const m=pd(addD(t,-90));m.setDate(1);m.setMonth(m.getMonth()+1);for(;+m<=t1;m.setMonth(m.getMonth()+1))g+=`<text x="${Math.min(X(ds(m)),W-Rr-14)}" y="${H-6}" text-anchor="middle">${esc(m.toLocaleDateString("de-AT",{month:"short"}).replace(".",""))}</text>`;
   svg.innerHTML=g}
-const roK=new ResizeObserver(()=>renderKg());roK.observe($("#kgc"));
+const VIT=[["vRhr","rhr",""],["vHrv","hrv"," ms"],["vSl","sl"," h"]];
+function renderKg(){const K=HL.kgs||[];$("#kgcd").style.display=K.length?"":"none";if(K.length)trend("kgc",K," kg")}
+function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort();VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,V[d][k]]),u))}
+const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl"].forEach(i=>roK.observe($("#"+i)));
 function renderO(){
   const mon=monday(today()),W=week(),t=today();let plan_=0,done=0;
   $("#wkT").textContent="KW "+kw(pd(mon));
@@ -1292,7 +1299,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
   views.forEach(x=>$("#"+x).classList.toggle("on",x===v));document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 addEventListener("hashchange",route);
-function renderAll(){status();renderEr();renderKg();renderH();renderO();renderMot();renderSp();renderT();renderA();renderZ();renderV();renderP();renderWP();renderShoes()}
+function renderAll(){status();renderEr();renderKg();renderVit();renderH();renderO();renderMot();renderSp();renderT();renderA();renderZ();renderV();renderP();renderWP();renderShoes()}
 function local(){mode="local";absorb(Object.entries(ls.get("kt.own",{})));fresh();status();renderAll()}
 
 draft=ls.get("kt.draft",null);
