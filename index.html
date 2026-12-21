@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f4f4f7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,12 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <title>Fitness App</title>
 <style>
-/* VOICE ruhig, sachlich, im Stil von Notion
-   IDEA ein Notion-Workspace: weiße Seite, Blöcke mit feinen Rändern, graue Callouts, farbige Tags
-   PICTURE Übersicht: Wochenblatt und Tagesbilanz; Kraft: die laufende Einheit
-   COLOUR weiß, Text #37352f, Grau #787774, Flächen #f1f1ef, Notion-Rot/Blau/Orange/Grün als Akzente
-   TYPE Systemschrift (wie Notion), fett für Titel und Zahlen
-   LAYOUT eine Spalte bis 760px, Ansichts-Tabs oben, Speichern-Leiste unten im Kraft-Tab */
+/* hellgrau, weiße Karten mit weichem Schatten, Kacheln, schwebende Navigation unten */
 :root{--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif;--cond:var(--sans);color-scheme:light;--bg:#ffffff;--ink:#37352f;--mut:#787774;--pan:#f1f1ef;--page:#ffffff;--card:#ffffff;--line:#e9e9e7;--red:#e03e3e;--blue:#2383e2;--orange:#d9730d;--green:#0f7b6c;--gbg:#dbeddb;--rbg:#ffe2dd;--bbg:#d3e5ef}
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
@@ -77,7 +72,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 h2.sec{font-size:28px;margin:26px 0 6px}
 </style>
 <header><div class="wrap">
-<div class="top"><h1>Fitness<span style="color:var(--red)">.</span></h1><div class="hr1"><div id="st">Lade…</div><a class="gear" href="#uebungen" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></a></div></div>
+<div class="top"><h1 id="hd"></h1><div class="hr1"><div id="st">Lade…</div><a class="gear" href="#uebungen" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></a></div></div>
 <nav aria-label="Bereiche"><a href="#heute"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Heute</span></a><a href="#training"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg><span>Kraft</span></a><a href="#ausdauer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Ausdauer</span></a><a href="#essen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/></svg><span>Essen</span></a><a href="#verlauf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 16v-4M13 16V8M18 16v-7"/></svg><span>Statistik</span></a></nav>
 </div></header>
 <main class="wrap">
@@ -134,10 +129,11 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </style>
 <section id="heute">
 <h1 class="pt">Heute</h1>
-<div class="card"><h3 class="gh">Diese Woche <span id="wkT"></span><span id="wkS" style="margin-left:auto"></span></h3><div class="wkb" id="wk"></div></div>
-<div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div><div class="rb"><div class="ring" id="rgE"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgS" role="button" tabindex="0" aria-label="Aufschlüsselung Schlaf"></div><b>Schlaf</b><span id="rgSS"></span></div></div><div id="rgD" hidden></div><div class="motg m3" id="er"></div><p class="mnote old" id="erW"></p></div>
-<div class="card"><h3 class="gh">Laufpensum</h3><div id="lp"></div></div>
-<div class="card" id="sugC"><h3 class="gh">Vorschlag für heute</h3><p class="vh" id="vorH"></p><div id="sug"></div></div>
+<div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div><div class="rb"><div class="ring" id="rgE"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgS" role="button" tabindex="0" aria-label="Aufschlüsselung Schlaf"></div><b>Schlaf</b><span id="rgSS"></span></div></div><div id="rgD" hidden></div><p class="mnote old" id="erW"></p></div>
+<div class="card" id="wkc"><div class="split"><span id="wkT"></span><span id="wkS"></span></div><div class="wkb" id="wk"></div></div>
+<h2 class="th">Gesundheit</h2><div class="tiles" id="er"></div>
+<h2 class="th">Laufpensum</h2><div id="lp"></div>
+<h2 class="th">Vorschlag für heute</h2><div class="card" id="sugC"><p class="vh" id="vorH"></p><div id="sug"></div></div>
 </section>
 
 <style>
@@ -506,7 +502,6 @@ input[type=date],input[type=text],input[type=number],input[type=url],input[type=
 .dnav{margin:var(--g2) 0 0}
 .meta{margin:var(--g3) 0 0}
 .seg{margin-top:var(--g2)}
-#sugC{margin-top:var(--g3)}
 .add{margin-top:var(--g3)}
 .wkb{margin-top:0;gap:var(--g1)}
 .fig2{margin-top:var(--g1)}
@@ -673,6 +668,68 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 .seg.rng{grid-template-columns:repeat(4,1fr)}
 @media(max-width:700px){.ytg{grid-template-columns:1fr}}
 @media(max-width:520px){#mot .motg{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}#mot .mt b{font-size:20px}#mot .mt span{font-size:12px}}
+
+/* Kacheln und weiche Karten */
+:root{--page:#f4f4f7;--ink:#1c1c1e;--mut:#6e6e73;--pan:#f0f0f3;--line:#ececef;--sh:0 4px 16px rgb(0 0 0/.05);--r:24px}
+header{background:var(--page);border:0;box-shadow:none}
+.top{align-items:center;padding-top:14px}
+.top h1{font-size:13px;font-weight:400}
+.hr1{display:flex;align-items:center;gap:10px}
+.gear{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-right:-8px;color:var(--mut)}
+.pt{margin-top:0}
+.card,.box,.ex,.tl,.kpi div{background:#fff;border:0;border-radius:var(--r);box-shadow:var(--sh)}
+.card,.box{margin-top:var(--g2)}
+.ex{padding:16px 16px 10px}
+.th{font-size:18px;margin:22px 6px 10px}
+.tiles,.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--g2)}
+@media(min-width:700px){.tiles,.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}#lp .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tl,.kpi div{padding:16px}
+.tl h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:400;color:var(--mut);letter-spacing:0}
+.tl h3 svg{width:20px;height:20px;flex:none}
+.tl p{margin:0;line-height:1.1;white-space:nowrap}
+.tl b,.kpi b{font-size:clamp(26px,7.5vw,30px);font-variant-numeric:tabular-nums}
+.tl small{font-size:14px;font-weight:600;color:var(--mut)}
+.tl em{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--mut)}
+.tl .meter{height:6px;margin:10px 0 0;border-radius:3px}
+.kpi div{display:flex;flex-direction:column;gap:6px}
+.kpi span{order:-1;font-size:14px}
+.kpi b{font-weight:700}
+#ercd{padding:18px 10px}
+.rc b{font-size:clamp(20px,6vw,26px)}
+.rc small{font-size:11px;color:var(--mut)}
+#wkc{padding:14px 8px 8px}
+#wkc .split{padding:0 8px 8px}
+.wkb{gap:2px}
+.wd,.wd.ok,.wd.miss{border-radius:16px;background:none;outline:0;padding:8px 0;gap:4px}
+.wd em{font-size:10.5px;letter-spacing:-.02em}
+.wd.ok{background:var(--gbg)}
+.wd.now,.wd.now.ok{background:var(--ink);outline:0}
+.wd.now span,.wd.now b,.wd.now em{color:#fff}
+#sugC{margin-top:0}
+.vh{margin:0 0 4px;font-weight:700}
+.mt{min-width:0}
+.btn{border-radius:99px;background:var(--ink);border-color:var(--ink);min-height:44px;padding:0 18px}
+.btn.ghost,.btn.ghost:hover{background:var(--pan);border-color:var(--pan)}
+#save{background:var(--ink);border-color:var(--ink)}
+.ib{border:0;border-radius:14px;background:var(--pan)}
+input[type=date],input[type=text],input[type=number],input[type=url],input[type=password],select{border-color:transparent;border-radius:14px;background-color:var(--pan)}
+.meta input[type=date]{background-color:#fff;box-shadow:var(--sh)}
+.set input{border-radius:12px}
+.seg{background:var(--pan);border-radius:99px;padding:4px}
+.seg button{border-radius:99px}
+section>.seg{background:#fff;box-shadow:var(--sh)}
+section>.seg button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.chip,.tag,.src,.z2{border-radius:99px}
+.done{border-color:#d1d1d6}
+.yt{border:0;background:var(--pan);border-radius:16px}
+nav a,nav a:hover{border:0;margin:0;border-radius:99px}
+nav a[aria-current]{background:#fff;box-shadow:var(--sh);font-weight:700}
+@media(max-width:700px){
+ nav{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:0;border-radius:40px;background:rgb(255 255 255/.94);box-shadow:0 6px 22px rgb(0 0 0/.12)}
+ nav a,nav a:hover{border-radius:30px;min-height:52px}
+ nav a[aria-current]{background:var(--pan);box-shadow:none}
+ section{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 <script>
 {
@@ -736,7 +793,7 @@ async function del(id){queue(id,{del:true})}
 async function saveDay(d){const x=day(d);x.saved=Date.now();DAYS[d]=x;renderAll();try{await put("d_"+d,x)}catch(e){}}
 async function savePlan(){renderAll();try{await put("plan",{kind:"plan",items:plan(),alias:ALIAS,target:target(),prof:prof(),week:week(),saved:Date.now()})}catch(e){}}
 function absorb(docs){OWN=[];DAYS={};FOODS=[];for(const[id,d]of docs){if(!d)continue;if(d.kind==="food"){FOODS.push({...d,id});continue}if(id==="imp_w"){IMP={...IMP,w:d.list||[],at:d.at};continue}if(id==="imp_s"){IMP={...IMP,steps:d.map||{},kg:d.kg||null};continue}if(id==="shoes"){SHOES=Array.isArray(d.list)?d.list:null;SHIO=d.io||{};SHSEL=d.sel||{};HIDE=d.hide||[];continue}if(id==="plan"){if(Array.isArray(d.items))PLAN=d.items;ALIAS=d.alias||{};if(d.target)TARGET=d.target;if(d.prof)PROF=d.prof;if(Array.isArray(d.week))WEEK=d.week;continue}if(d.kind==="session")OWN.push({...d,id});if(d.kind==="day"&&d.date)DAYS[d.date]={...d,food:d.food||[],acts:d.acts||[]}}}
-function status(){const n=Object.keys(ls.get("kt.q",{})).length;$("#st").textContent=mode==="db"?(n?"Speichert…":"Synchronisiert"):mode==="off"?"Offline, "+(n?n+" offen":"gespeichert"):mode==="code"?"Zugangscode falsch":mode==="local"?"Nur lokal":"Lade…";if(HL.at){const a=new Date(HL.at);$("#st").insertAdjacentHTML("beforeend",` · <span${Date.now()-HL.at>108e5?' class="old"':""}>Health ${ds(a)===today()?"":a.getDate()+"."+(a.getMonth()+1)+". "}${a.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}</span>`)}}
+function status(){const n=Object.keys(ls.get("kt.q",{})).length;$("#hd").textContent=new Date().toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"});$("#st").textContent=mode==="db"?(n?"Speichert…":HL.at?"":"Synchronisiert"):mode==="off"?"Offline, "+(n?n+" offen":"gespeichert"):mode==="code"?"Zugangscode falsch":mode==="local"?"Nur lokal":"Lade…";if(HL.at){const a=new Date(HL.at);$("#st").insertAdjacentHTML("beforeend",`${$("#st").textContent?" · ":""}<span${Date.now()-HL.at>108e5?' class="old"':""}>Health ${ds(a)===today()?"":a.getDate()+"."+(a.getMonth()+1)+". "}${a.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}</span>`)}}
 setInterval(status,6e4);
 
 /* ---------- Kalorien ---------- */
@@ -1248,6 +1305,8 @@ function rgDetail(R,S){
   if(rgOpen==="T")el.innerHTML=(R.parts.length?R.parts.map(([l,v])=>row(l,int(v/REF*100)+" %")).join(""):'<p class="ago">Heute noch kein Training</p>')+`<p class="mnote">100 % = ${REF} Punkte</p>`;
   if(rgOpen==="S")el.innerHTML=S?[["Schlaf",S.sl],["Im Bett",S.bed],["Tief",S.deep],["REM",S.rem],["Kern",S.core],["Wach",S.awake]].filter(p=>p[1]).map(([l,v])=>row(l,hm_(v))).join("")+`<p class="mnote">${S.P.map(p=>p[0]+" "+Math.round(p[1])+" %").join(" · ")}</p>`:'<p class="ago">Keine Schlafdaten</p>';
 }
+const TI={heart:"M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 14.5 12 20 12 20z",pulse:"M22 12h-4l-3 9L9 3l-3 9H2",drop:"M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",lung:"M12 3v9M12 12c-2 0-3 1-4 3M12 12c2 0 3 1 4 3M8 8c-3 1-5 6-5 10 0 3 5 2 5-1zM16 8c3 1 5 6 5 10 0 3-5 2-5-1z",temp:"M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z",bolt:"M13 2 4 14h7l-1 8 9-12h-7z",run:"M13 4a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M7 21l4-5-2-4 4-4 3 4h4M9 12l-4 1M11 16l4 2v4"};
+const tile=(i,c,l,v,u,extra="")=>`<div class="tl"><h3><svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TI[i]}"/></svg>${l}</h3><p><b>${v}</b>${u&&v!=="–"?` <small>${u}</small>`:""}</p>${extra}</div>`;
 function renderEr(){
   const R=recovery(),L=recLvl(R.v),T=R.v==null?null:TGT[L];
   const S=sleepScore();
@@ -1258,8 +1317,8 @@ function renderEr(){
   $("#rgES").textContent=R.v==null?"keine Daten":["bereit","moderat","schonen"][L];
   $("#rgTS").textContent=T?"Ziel "+T[0]+"–"+T[1]+" %":"";
   $("#rgSS").textContent=S?hm_(S.sl):"keine Daten";
-  const mt=(v,l)=>`<div class="mt"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
-  $("#er").innerHTML=mt(R.r?int(R.r[1]):"–","Ruhepuls"+(R.rb?" · sonst "+int(R.rb):""))+mt(R.h?int(R.h[1])+" ms":"–","HRV"+(R.hb?" · sonst "+int(R.hb):""))+mt(R.sl?fmt(R.sl[1])+" h":"–","Schlaf");
+  const vit=(k,dig=1)=>{const x=vLast(k);return x?x[1].toLocaleString("de-AT",{minimumFractionDigits:dig,maximumFractionDigits:dig}):"–"},st=calc(today()).st;
+  $("#er").innerHTML=[["heart","#e0493e","Ruhepuls",R.r?int(R.r[1]):"–","bpm"],["pulse","#2f7cf0","HRV",R.h?int(R.h[1]):"–","ms"],["drop","#1d9bd8","SpO2",vit("spo2"),"%"],["lung","#0f9d7a","Atemfrequenz",vit("resp"),"/min"],["temp","#c2569b","Temperatur",vit("temp"),"°C"],["bolt","#e27a2b","Schritte",st==null?"–":int(st),""]].map(([i,c,l,v,u])=>tile(i,c,l,v,u)).join("");
   const W=[];for(const[k,lim,l,u]of[["resp",1.5,"Atemfrequenz","/min"],["temp",.4,"Temperatur"," °C"]]){const x=vLast(k),b=x&&vBase(k,x[0]);if(b!=null&&x[1]-b>=lim)W.push(l+" +"+fmt(x[1]-b)+u)}
   $("#erW").textContent=W.length?"Frühzeichen: "+W.join(" · "):"";
 }
@@ -1270,7 +1329,8 @@ function runLimits(){
   return{single:longest(t)*1.1,week:km(addD(mon,-28),mon)/4*1.3,now:km(mon,addD(mon,7)),long,longMax:long?longest(long.date)*1.1:0}}
 function renderLP(){
   const L=runLimits(),over=L.week&&L.now>L.week;
-  $("#lp").innerHTML=`<div class="lpr"><div class="split"><span>Woche</span><span class="n">${fmt(L.now)} / max. ${L.week?fmt(L.week):"–"} km</span></div><div class="meter"><i class="${over?"over":"ok"}" style="width:${L.week?Math.min(100,L.now/L.week*100):0}%"></i></div></div><div class="split"><span>Einzellauf heute</span><span class="n">max. ${L.single?fmt(L.single):"–"} km</span></div>`
+  const km=v=>v?fmt(v):"–";
+  $("#lp").innerHTML=`<div class="tiles">`+tile("run","#e27a2b","Woche",fmt(L.now),"km",`<div class="meter"><i class="${over?"over":"mid"}" style="width:${L.week?Math.min(100,L.now/L.week*100):0}%"></i></div><em>max. ${km(L.week)} km</em>`)+tile("run","#e27a2b","Einzellauf",km(L.single),"km","<em>max. heute</em>")+`</div>`
    +(over?`<p class="mnote old">Wochenumfang zu stark gestiegen</p>`:"")+(L.long?`<p class="mnote old">${esc(fd(L.long.date))}: ${fmt(L.long.km)} km, Grenze war ${fmt(L.longMax)} km</p>`:"");
 }
 function hrrList(){const D={},hm=hfMax();for(const a of acts()){const R=a.rec||[];if(!R.length)continue;const m=(a.m||[]).filter(x=>x[1]);
@@ -1339,7 +1399,8 @@ function renderO(){
   let did=0;
   $("#wk").innerHTML=W.map((ty,i)=>{const d=addD(mon,i),past=d<t,isT=d===t,act=dayDid(d);if(ty!=="frei")plan_++;if(act)did++;
     const ok=!!act,st=ok?"ok":ty==="frei"?"":past?"miss":"";
-    return`<div class="wd ${st}${isT?" now":""}"><span>${WD[i]}</span><b>${ok?IC.ck:ty==="frei"?"–":past?IC.no:IC.ring}</b><em>${esc(ok&&ty!=="frei"&&doneOn(d,ty)?WT[ty]:ok?act:WT[ty])}</em></div>`}).join("");
+    const lab=ok&&ty!=="frei"&&doneOn(d,ty)?WT[ty]:ok?act:WT[ty];
+    return`<div class="wd ${st}${isT?" now":""}"><span>${WD[i]}</span><b>${ok?IC.ck:ty==="frei"?"–":past?IC.no:IC.ring}</b><em>${esc({Volleyball:"Volley",Schwimmen:"Swim",Sonstiges:"Andere"}[lab]||lab)}</em></div>`}).join("");
   $("#wkS").textContent=Math.min(did,plan_)+" von "+plan_+" Einheiten";
 }
 function kw(d){const x=new Date(d);x.setDate(x.getDate()+3-((x.getDay()+6)%7));const w1=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
