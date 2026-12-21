@@ -664,8 +664,8 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 #rgS{cursor:pointer}
 .rings{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .rb .ring{width:min(100%,160px)}
-.rb .rc b{font-size:clamp(22px,6.5vw,34px)}
-.rc small{font-size:.55em;margin-left:1px}
+.rb .rc b{font-size:clamp(20px,6vw,30px);font-weight:600}
+.rc small{font-size:.5em;font-weight:500;color:var(--mut);margin-left:1px}
 .rb>span{white-space:nowrap}
 .big b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
 .big small{font-size:15px;font-weight:600;color:var(--mut);margin-left:4px}
@@ -1225,15 +1225,15 @@ function recovery({M,P:parts}=loadMap()){
 const recLvl=v=>v==null?0:v>=67?0:v>=34?1:2;
 const TGT=[[90,110],[50,70],[0,30]],RCOL=["var(--green)","var(--orange)","var(--red)"];
 const mix=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,"0")).join("");
-const RG=[["#e4ef5a","#2a9d0b"],["#ffd36b","#e8780c"],["#ff9a8a","#d92d20"]];
-function bigRing(id,v,[c1,c2],band){const C=295.3,x=v||0;
-  const circ=(from,len,col,w,extra="")=>`<circle cx="60" cy="60" r="47" stroke="${col}" stroke-width="${w}" stroke-dasharray="${len/100*C} ${C}" transform="rotate(${from*3.6} 60 60)" ${extra}/>`;
-  const dot=(q,col,w,extra="")=>`<circle cx="${60+47*Math.cos(q*Math.PI/50)}" cy="${60+47*Math.sin(q*Math.PI/50)}" r="${w/2}" fill="${col}" stroke="none" ${extra}/>`;
-  const arc=(q,a,b,w)=>{if(q<=0)return"";q=Math.min(q,100);const n=Math.ceil(q*.6);let s=dot(0,a,w);for(let i=0;i<n;i++)s+=circ(i*q/n,Math.min(q/n+.4,q-i*q/n),mix(a,b,(i+.5)/n),w);return s+dot(q,b,w,'style="filter:drop-shadow(0 0 3px rgb(0 0 0/.25))"')};
+const RG=[["#c9dc6a","#4f9a3a"],["#f5cd6a","#d97d1e"],["#f2a79a","#c8392b"]];
+function bigRing(id,v,[c1,c2],band){const R=50,C=2*Math.PI*R,W=9,x=v||0;
+  const circ=(from,len,col,w,extra="")=>`<circle cx="60" cy="60" r="${R}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${len/100*C} 999" transform="rotate(${from*3.6} 60 60)" ${extra}/>`;
+  const dot=(q,col,extra="")=>`<circle cx="${60+R*Math.cos(q*Math.PI/50)}" cy="${60+R*Math.sin(q*Math.PI/50)}" r="${W/2}" fill="${col}" stroke="none" ${extra}/>`;
+  const arc=(q,a,b,glow)=>{if(q<=0)return"";q=Math.min(q,100);const n=Math.ceil(q*.8);let s=dot(0,a);for(let i=0;i<n;i++)s+=circ(i*q/n,Math.min(q/n+.4,q-i*q/n),mix(a,b,(i+.5)/n),W);return s+dot(q,b,glow?'style="filter:drop-shadow(0 0 2px rgb(0 0 0/.35))"':"")};
   let under="",over="";
-  if(band){const[lo,hi]=band;under=circ(lo,hi-lo,c2,13,'opacity=".18"');
-    over=circ(lo,hi-lo,`url(#h${id})`,13)+[lo,hi].map(q=>`<path d="M100 60H114" stroke="${c2}" stroke-width="1.6" transform="rotate(${q*3.6} 60 60)"/>`).join("")}
-  $("#"+id).innerHTML=`<svg viewBox="-1 -1 122 122" aria-hidden="true"><defs><pattern id="h${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="2" height="5" fill="#fff" opacity=".6"/></pattern></defs><g transform="rotate(-90 60 60)" fill="none"><circle cx="60" cy="60" r="47" stroke="var(--pan)" stroke-width="13"/>${under}${arc(x,c1,c2,13)}${x>100?arc(x-100,"#e8590c","#d9480f",17)+arc(x-200,"#e03e3e","#b91c1c",17):""}${over}</g></svg><div class="rc"><b>${v==null?"–":v+"<small>%</small>"}</b></div>`}
+  if(band){const[lo,hi]=band;under=circ(lo,hi-lo,c1,W,'opacity=".45"');
+    over=circ(lo,hi-lo,`url(#h${id})`,W)+[lo,hi].map(q=>`<path d="M${60+R-W/2} 60h${W}" stroke="#fff" stroke-width="1.6" transform="rotate(${q*3.6} 60 60)"/>`).join("")}
+  $("#"+id).innerHTML=`<svg viewBox="-1 -1 122 122" aria-hidden="true"><defs><pattern id="h${id}" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="2.4" fill="#fff" opacity=".75"/></pattern></defs><g transform="rotate(-90 60 60)" fill="none"><circle cx="60" cy="60" r="${R}" stroke="var(--pan)" stroke-width="${W}"/>${under}${arc(x,c1,c2)}${x>100?arc(x-100,c2,"#b4380c",1)+arc(x-200,"#c92a2a","#8f1d1d",1):""}${over}</g></svg><div class="rc"><b>${v==null?"–":v+"<small>%</small>"}</b></div>`}
 // Schlaf: Dauer (Ziel 8 h) 50 %, Effizienz (75–95 %) 20 %, Tief+REM (Ziel 40 %) 30 %; fehlende Teile zählen nicht
 function sleepScore(){
   const x=vLast("sl");if(!x)return null;
@@ -1251,9 +1251,9 @@ function rgDetail(R,S){
 function renderEr(){
   const R=recovery(),L=recLvl(R.v),T=R.v==null?null:TGT[L];
   const S=sleepScore();
-  bigRing("rgT",R.train,["#ffd97a","#f0700f"],T);
+  bigRing("rgT",R.train,["#f7c873","#e27a2b"],T);
   bigRing("rgE",R.v,RG[L]);
-  bigRing("rgS",S&&S.v,["#b4ceff","#5540d0"]);
+  bigRing("rgS",S&&S.v,["#aec3f2","#6457c4"]);
   rgDetail(R,S);
   $("#rgES").textContent=R.v==null?"keine Daten":["bereit","moderat","schonen"][L];
   $("#rgTS").textContent=T?"Ziel "+T[0]+"–"+T[1]+" %":"";
