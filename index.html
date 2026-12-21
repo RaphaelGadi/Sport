@@ -1189,40 +1189,40 @@ const zf=p=>p<.5?0:p<.6?.75:p<.7?2:p<.8?3:p<.9?4:5;
 const TF={Lauf:3,Gehen:.75,Wandern:1.5,Rad:2.5,HIIT:3.5,Volleyball:2,Schwimmen:3};
 const median=L=>L.slice().sort((a,b)=>a-b)[L.length>>1];
 const clamp=v=>Math.max(0,Math.min(100,v));
-function loadMap(){const M={},T={},P={},S={},A=acts(),hm=hfMax();
-  const add=(d,v,l,walk)=>{M[d]=(M[d]||0)+v;if(!walk)T[d]=(T[d]||0)+v;(P[d]=P[d]||[]).push([l,v])};
+function loadMap(){const M={},P={},S={},A=acts(),hm=hfMax();
+  const add=(d,v,l)=>{M[d]=(M[d]||0)+v;(P[d]=P[d]||[]).push([l,v])};
   all().forEach(x=>(S[x.date]=S[x.date]||[]).push(x));
   const rpe=d=>Math.max(0,...(S[d]||[]).filter(x=>x.typ!=="core").map(x=>+x.rpe||0))||6;
   for(const a of A){const m=(a.m||[]).filter(x=>x[1]),walk=a.type==="Gehen"||a.type==="Wandern",min=+a.min||0;
     const hr=m.length?m.reduce((n,x)=>n+zf(x[1]/hm),0):a.hr?min*zf(a.hr/hm):min*(walk?.75:TF[a.type]??1.5);
-    add(a.date,a.type==="Kraft"?(min||60)*rpe(a.date)*KF:a.type==="Core"?(min||20)*1.5:walk?hr*.4:hr,a.type+(min?" "+int(min)+" min":""),walk)}
+    add(a.date,a.type==="Kraft"?(min||60)*rpe(a.date)*KF:a.type==="Core"?(min||20)*1.5:walk?hr*.4:hr,a.type+(min?" "+int(min)+" min":""))}
   for(const[d,L]of Object.entries(S)){const has=t=>A.some(a=>a.date===d&&a.type===t);
     if(!has("Kraft")&&L.some(x=>x.typ!=="core"))add(d,60*rpe(d)*KF,"Kraft (geschätzt 60 min)");
     if(!has("Core")&&L.some(x=>x.typ==="core"))add(d,30,"Core (geschätzt)")}
-  return{M,T,P}}
-// 100 % = Median der Trainingstage der letzten 90 Tage
-function typical(M){const t=today(),L=Object.entries(M).filter(([d,v])=>d<t&&d>=addD(t,-90)&&v>=40).map(x=>x[1]);return L.length>=5?median(L):150}
+  return{M,P}}
+// 100 % = fester Bezug, z. B. 100 min Zone 2
+const REF=200;
 const vKeys=()=>Object.keys(HL.vit||{}).sort();
 function vLast(k){const V=HL.vit||{},K=vKeys(),from=addD(today(),-2);for(let i=K.length-1;i>=0;i--)if(V[K[i]][k]!=null&&V[K[i]][k]!=="")return K[i]>=from?[K[i],+V[K[i]][k]]:null;return null}
 function vBase(k,d){const L=vKeys().filter(x=>x<d&&x>=addD(d,-30)).map(x=>HL.vit[x][k]).filter(v=>v!=null&&v!=="").map(Number);return L.length>=5?median(L):null}
-function recovery({M,T,P:parts}=loadMap()){
-  const t=today(),ty=typical(T),h=vLast("hrv"),r=vLast("rhr"),sl=vLast("sl"),hb=h&&vBase("hrv",h[0]),rb=r&&vBase("rhr",r[0]),P=[];
+function recovery({M,P:parts}=loadMap()){
+  const t=today(),h=vLast("hrv"),r=vLast("rhr"),sl=vLast("sl"),hb=h&&vBase("hrv",h[0]),rb=r&&vBase("rhr",r[0]),P=[];
   if(hb)P.push([clamp(75+(h[1]/hb-1)*150),.35]);
   if(rb)P.push([clamp(75-(r[1]-rb)*7),.25]);
   if(sl)P.push([clamp((sl[1]-4)*25),.25]);
-  if(P.length){const L=[.6,.3,.1].reduce((n,w,i)=>n+w*(M[addD(t,-i-1)]||0)/ty*100,0);P.push([clamp(100-Math.max(0,L-40)*.6),.15])}
-  return{v:P.length?Math.round(P.reduce((n,[v,w])=>n+v*w,0)/P.reduce((n,[,w])=>n+w,0)):null,h,r,sl,hb,rb,train:Math.round((M[t]||0)/ty*100),ty,parts:parts[t]||[]}}
+  if(P.length){const L=[.6,.3,.1].reduce((n,w,i)=>n+w*(M[addD(t,-i-1)]||0)/REF*100,0);P.push([clamp(100-Math.max(0,L-40)*.6),.15])}
+  return{v:P.length?Math.round(P.reduce((n,[v,w])=>n+v*w,0)/P.reduce((n,[,w])=>n+w,0)):null,h,r,sl,hb,rb,train:Math.round((M[t]||0)/REF*100),parts:parts[t]||[]}}
 const recLvl=v=>v==null?0:v>=67?0:v>=34?1:2;
 const TGT=[[90,110],[50,70],[0,30]],RCOL=["var(--green)","var(--orange)","var(--red)"];
 function bigRing(id,v,band){const C=295.3,x=v||0;
-  const arc=(q,col)=>q>0?`<circle cx="60" cy="60" r="47" stroke="${col}" stroke-linecap="round" stroke-dasharray="${Math.min(1,q/100)*C} ${C}"/>`:"";
+  const arc=(q,col,w=10)=>q>0?`<circle cx="60" cy="60" r="47" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${Math.min(1,q/100)*C} ${C}"/>`:"";
   let b="";if(band){const[lo,hi]=band;b=`<circle cx="60" cy="60" r="56.5" stroke="var(--green)" stroke-width="5" stroke-dasharray="${(hi-lo)*3.55} 355" transform="rotate(${lo*3.6} 60 60)"/>`+[lo,hi].map(q=>`<path d="M100.5 60H120" stroke="var(--green)" stroke-width="2" transform="rotate(${q*3.6} 60 60)"/>`).join("")}
-  $("#"+id).innerHTML=`<svg viewBox="-1 -1 122 122" aria-hidden="true"><g transform="rotate(-90 60 60)" fill="none" stroke-width="12"><circle cx="60" cy="60" r="47" stroke="var(--pan)"/>${arc(Math.min(x,100),band?"var(--ink)":RCOL[recLvl(v)])}${x>100?`<g style="filter:drop-shadow(0 0 2px #fff)">${arc(x-100,"var(--orange)")}</g>`:""}${b}</g></svg><div class="rc"><b>${v==null?"–":v+" %"}</b></div>`}
+  $("#"+id).innerHTML=`<svg viewBox="-1 -1 122 122" aria-hidden="true"><g transform="rotate(-90 60 60)" fill="none" stroke-width="10"><circle cx="60" cy="60" r="47" stroke="var(--pan)"/>${arc(Math.min(x,100),band?"var(--ink)":RCOL[recLvl(v)])}${x>100?`<g style="filter:drop-shadow(0 0 2px #fff)">${arc(x-100,"var(--orange)",17)}${arc(x-200,"var(--red)",17)}</g>`:""}${b}</g></svg><div class="rc"><b>${v==null?"–":v+" %"}</b></div>`}
 function renderEr(){
   const R=recovery(),L=recLvl(R.v),T=R.v==null?null:TGT[L];
   bigRing("rgE",R.v);
   bigRing("rgT",R.train,T);
-  $("#rgD").innerHTML=(R.parts.length?R.parts.map(([l,v])=>`<div class="mx"><span>${esc(l)}</span><b class="n">${int(v/R.ty*100)} %</b></div>`).join(""):'<p class="ago">Heute noch kein Training</p>')+`<p class="mnote">100 % = ${int(R.ty)} Punkte (typischer Trainingstag)</p>`;
+  $("#rgD").innerHTML=(R.parts.length?R.parts.map(([l,v])=>`<div class="mx"><span>${esc(l)}</span><b class="n">${int(v/REF*100)} %</b></div>`).join(""):'<p class="ago">Heute noch kein Training</p>')+`<p class="mnote">100 % = ${REF} Punkte</p>`;
   $("#rgES").textContent=R.v==null?"keine Uhr-Daten":["bereit","moderat","schonen"][L];
   $("#rgTS").textContent=T?"Ziel "+T[0]+"–"+T[1]+" %":"";
   const mt=(v,l)=>`<div class="mt"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
