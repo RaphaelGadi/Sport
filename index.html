@@ -755,7 +755,7 @@ function calc(d){
   let tr=A.reduce((s,a)=>s+actKcal(a,kg),0),kNote="";
   if(ses.length&&!kraftWatch){const k=ses.reduce((a,x)=>a+(x.typ==="core"?2.5*kg*.5:4*kg*.75),0);tr+=k;kNote=ses.map(x=>x.typ==="core"?"Core":"Kraft").join(" + ")+" geschätzt "+int(k)+" kcal"}
   const H=(HL.days||{})[d],man=x.steps!=null&&x.steps!=="";
-  const st=man?+x.steps:H?H.st:(IMP.steps[d]!=null?IMP.steps[d]:null),src=man?"händisch":H?"Uhr":IMP.steps[d]!=null?"Health-Import":"händisch";
+  const st=man?+x.steps:H?H.st:(IMP.steps[d]!=null?IMP.steps[d]:null),src=man?"händisch":H?"":IMP.steps[d]!=null?"Health-Import":"händisch";
   // Schritte im Training: Pakete im Trainingsfenster oder Distanz ÷ Schrittlänge, der größere Wert
   const est=A.filter(a=>(a.type==="Lauf"||a.type==="Gehen")&&a.km).reduce((s,a)=>s+a.km*1e5/(cm*(a.type==="Lauf"?.65:.415)),0);
   const sub=Math.min(st||0,Math.max(H&&!man?H.sw||0:0,est));
