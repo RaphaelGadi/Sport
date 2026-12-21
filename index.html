@@ -134,10 +134,10 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </style>
 <section id="heute">
 <h1 class="pt">Heute</h1>
-<div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgE"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgT"></div><b>Training</b><span id="rgTS"></span></div></div><div class="motg m3" id="er"></div><p class="mnote old" id="erW"></p></div>
-<div class="card" id="sugC"><h3 class="gh">Vorschlag für heute</h3><p class="vh" id="vorH"></p><div id="sug"></div></div>
 <div class="card"><h3 class="gh">Diese Woche <span id="wkT"></span><span id="wkS" style="margin-left:auto"></span></h3><div class="wkb" id="wk"></div></div>
+<div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgE"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div></div><div id="rgD" hidden></div><div class="motg m3" id="er"></div><p class="mnote old" id="erW"></p></div>
 <div class="card"><h3 class="gh">Laufpensum</h3><div id="lp"></div></div>
+<div class="card" id="sugC"><h3 class="gh">Vorschlag für heute</h3><p class="vh" id="vorH"></p><div id="sug"></div></div>
 </section>
 
 <style>
@@ -236,6 +236,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </style>
 <section id="ausdauer">
 <h1 class="pt">Ausdauer</h1>
+<div class="card"><h3 class="gh">Bestzeiten <span>aus Ø Pace</span></h3><div class="motg m3" id="aBest"></div></div>
 <div class="kpi" id="aK"></div>
 <div class="card"><h3 class="gh">Intensität <span>4 Wochen</span></h3><div id="int"></div></div>
 <div class="card"><h3 class="gh">km pro Woche <span>dunkel Laufen · hell Gehen</span></h3>
@@ -245,10 +246,6 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <div class="card"><h3 class="gh">Schwelle <span id="thH"></span></h3><div class="fig2"><svg id="thc" role="img" aria-label="Pace im Schwellenbereich"></svg></div><p class="mnote" id="th20"></p></div>
 <div class="card"><h3 class="gh">HIIT &amp; Intervalle <span id="hiH"></span></h3><div id="hiit"></div></div>
 <div class="card"><h3 class="gh">Erholungspuls <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Erholungspuls"></svg></div><p class="mnote">Pulsabfall 60 s nach Training · höher = fitter</p></div>
-<div class="card"><h3 class="gh">Bestzeiten <span>aus Ø Pace</span></h3><div class="motg m3" id="aBest"></div></div>
-
-
-
 <div class="card"><h2 class="sec">Alle Aktivitäten</h2>
 <div class="al" id="aTab"></div></div>
 </section>
@@ -661,13 +658,16 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 .hi:first-child{border-top:0}
 .hi span{display:block;font-size:var(--fl);color:var(--mut)}
 #mInfo{margin-top:var(--g2)}
+#rgT{cursor:pointer}
+#rgD{margin-bottom:var(--g2)}
+#rgTS{color:var(--green);font-weight:600}
 @media(max-width:700px){.ytg{grid-template-columns:1fr}}
 @media(max-width:520px){#mot .motg{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}#mot .mt b{font-size:20px}#mot .mt span{font-size:12px}}
 </style>
 <script>
 {
 const DEF=[["Squat","Wdh"],["Single Leg Deadlift","Wdh"],["Bulgarian Split Squat","Wdh"],["Pullups","Wdh"],["Rudern","Wdh"],["Bench Press","Wdh"],["Schulterdrücken","Wdh"],["Dead Bug","Wdh"],["Single Leg Glute Bridge","Wdh"],["Seitstütz","Sek"],["Copenhagen Plank","Wdh"]].map(([n,u])=>({n,u}));
-const DEFPROF={dob:"1997-07-18",sex:"m",cm:167,kg:62,z2:140,hfmax:null,goal:0,prot:1.8};
+const DEFPROF={dob:"1997-07-18",sex:"m",cm:167,kg:62,z2:140,hfmax:200,goal:0,prot:1.8};
 const IC={x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',up:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>',dn:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',ck:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg>',no:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',ring:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1183,40 +1183,46 @@ function z2Avg(R,from,to){const r=R.filter(x=>x.date>from&&x.date<=to);return r.
 const pfmt=p=>p?pace(p,1):"–";
 const hms=m=>{const s=Math.round(m*60),h=s/3600|0,mm=(s%3600)/60|0,p=x=>String(x).padStart(2,"0");return(h?h+":"+p(mm):mm)+":"+p(s%60)};
 // Belastung: Minuten × Intensität (Pulszonen vom Maximalpuls), Kraft über Anstrengung 1–10
-const hfAuto=()=>Math.round(208-.7*calc(today()).age),hfMax=()=>+prof().hfmax||hfAuto();
+const hfMax=()=>+prof().hfmax||DEFPROF.hfmax;
+const KF=.3;
 const zf=p=>p<.5?0:p<.6?.75:p<.7?2:p<.8?3:p<.9?4:5;
 const TF={Lauf:3,Gehen:.75,Wandern:1.5,Rad:2.5,HIIT:3.5,Volleyball:2,Schwimmen:3};
 const median=L=>L.slice().sort((a,b)=>a-b)[L.length>>1];
 const clamp=v=>Math.max(0,Math.min(100,v));
-function loadMap(){const M={},S={},A=acts(),hm=hfMax(),add=(d,v)=>M[d]=(M[d]||0)+v;
+function loadMap(){const M={},T={},P={},S={},A=acts(),hm=hfMax();
+  const add=(d,v,l,walk)=>{M[d]=(M[d]||0)+v;if(!walk)T[d]=(T[d]||0)+v;(P[d]=P[d]||[]).push([l,v])};
   all().forEach(x=>(S[x.date]=S[x.date]||[]).push(x));
   const rpe=d=>Math.max(0,...(S[d]||[]).filter(x=>x.typ!=="core").map(x=>+x.rpe||0))||6;
-  for(const a of A){const m=(a.m||[]).filter(x=>x[1]);
-    add(a.date,a.type==="Kraft"?(+a.min||60)*rpe(a.date)*.45:a.type==="Core"?(+a.min||20)*1.5:m.length?m.reduce((n,x)=>n+zf(x[1]/hm),0):(+a.min||0)*(a.hr?zf(a.hr/hm):TF[a.type]??1.5))}
+  for(const a of A){const m=(a.m||[]).filter(x=>x[1]),walk=a.type==="Gehen"||a.type==="Wandern",min=+a.min||0;
+    const hr=m.length?m.reduce((n,x)=>n+zf(x[1]/hm),0):a.hr?min*zf(a.hr/hm):min*(walk?.75:TF[a.type]??1.5);
+    add(a.date,a.type==="Kraft"?(min||60)*rpe(a.date)*KF:a.type==="Core"?(min||20)*1.5:walk?hr*.4:hr,a.type+(min?" "+int(min)+" min":""),walk)}
   for(const[d,L]of Object.entries(S)){const has=t=>A.some(a=>a.date===d&&a.type===t);
-    if(!has("Kraft")&&L.some(x=>x.typ!=="core"))add(d,60*rpe(d)*.45);
-    if(!has("Core")&&L.some(x=>x.typ==="core"))add(d,30)}
-  return M}
+    if(!has("Kraft")&&L.some(x=>x.typ!=="core"))add(d,60*rpe(d)*KF,"Kraft (geschätzt 60 min)");
+    if(!has("Core")&&L.some(x=>x.typ==="core"))add(d,30,"Core (geschätzt)")}
+  return{M,T,P}}
 // 100 % = Median der Trainingstage der letzten 90 Tage
 function typical(M){const t=today(),L=Object.entries(M).filter(([d,v])=>d<t&&d>=addD(t,-90)&&v>=40).map(x=>x[1]);return L.length>=5?median(L):150}
 const vKeys=()=>Object.keys(HL.vit||{}).sort();
 function vLast(k){const V=HL.vit||{},K=vKeys(),from=addD(today(),-2);for(let i=K.length-1;i>=0;i--)if(V[K[i]][k]!=null&&V[K[i]][k]!=="")return K[i]>=from?[K[i],+V[K[i]][k]]:null;return null}
 function vBase(k,d){const L=vKeys().filter(x=>x<d&&x>=addD(d,-30)).map(x=>HL.vit[x][k]).filter(v=>v!=null&&v!=="").map(Number);return L.length>=5?median(L):null}
-function recovery(M=loadMap()){
-  const t=today(),ty=typical(M),h=vLast("hrv"),r=vLast("rhr"),sl=vLast("sl"),hb=h&&vBase("hrv",h[0]),rb=r&&vBase("rhr",r[0]),P=[];
+function recovery({M,T,P:parts}=loadMap()){
+  const t=today(),ty=typical(T),h=vLast("hrv"),r=vLast("rhr"),sl=vLast("sl"),hb=h&&vBase("hrv",h[0]),rb=r&&vBase("rhr",r[0]),P=[];
   if(hb)P.push([clamp(75+(h[1]/hb-1)*150),.35]);
   if(rb)P.push([clamp(75-(r[1]-rb)*7),.25]);
   if(sl)P.push([clamp((sl[1]-4)*25),.25]);
   if(P.length){const L=[.6,.3,.1].reduce((n,w,i)=>n+w*(M[addD(t,-i-1)]||0)/ty*100,0);P.push([clamp(100-Math.max(0,L-40)*.6),.15])}
-  return{v:P.length?Math.round(P.reduce((n,[v,w])=>n+v*w,0)/P.reduce((n,[,w])=>n+w,0)):null,h,r,sl,hb,rb,train:Math.round((M[t]||0)/ty*100)}}
+  return{v:P.length?Math.round(P.reduce((n,[v,w])=>n+v*w,0)/P.reduce((n,[,w])=>n+w,0)):null,h,r,sl,hb,rb,train:Math.round((M[t]||0)/ty*100),ty,parts:parts[t]||[]}}
 const recLvl=v=>v==null?0:v>=67?0:v>=34?1:2;
 const TGT=[[90,110],[50,70],[0,30]],RCOL=["var(--green)","var(--orange)","var(--red)"];
-function bigRing(id,v,max,col,band){const C=326.7,len=x=>Math.min(1,x/max)*C;
-  $("#"+id).innerHTML=`<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)" fill="none" stroke-width="10"><circle cx="60" cy="60" r="52" stroke="var(--pan)"/>${band?`<circle cx="60" cy="60" r="52" stroke="color-mix(in srgb,var(--green) 30%,var(--pan))" stroke-dasharray="${len(band[1])-len(band[0])} ${C}" stroke-dashoffset="${-len(band[0])}"/>`:""}${v>0?`<circle cx="60" cy="60" r="52" stroke="${col}" stroke-width="${band?6:10}" stroke-linecap="round" stroke-dasharray="${len(v)} ${C}"/>`:""}</g></svg><div class="rc"><b>${v==null?"–":v+" %"}</b></div>`}
+function bigRing(id,v,band){const C=295.3,x=v||0;
+  const arc=(q,col)=>q>0?`<circle cx="60" cy="60" r="47" stroke="${col}" stroke-linecap="round" stroke-dasharray="${Math.min(1,q/100)*C} ${C}"/>`:"";
+  let b="";if(band){const[lo,hi]=band;b=`<circle cx="60" cy="60" r="56.5" stroke="var(--green)" stroke-width="5" stroke-dasharray="${(hi-lo)*3.55} 355" transform="rotate(${lo*3.6} 60 60)"/>`+[lo,hi].map(q=>`<path d="M100.5 60H120" stroke="var(--green)" stroke-width="2" transform="rotate(${q*3.6} 60 60)"/>`).join("")}
+  $("#"+id).innerHTML=`<svg viewBox="-1 -1 122 122" aria-hidden="true"><g transform="rotate(-90 60 60)" fill="none" stroke-width="12"><circle cx="60" cy="60" r="47" stroke="var(--pan)"/>${arc(Math.min(x,100),band?"var(--ink)":RCOL[recLvl(v)])}${x>100?`<g style="filter:drop-shadow(0 0 2px #fff)">${arc(x-100,"var(--orange)")}</g>`:""}${b}</g></svg><div class="rc"><b>${v==null?"–":v+" %"}</b></div>`}
 function renderEr(){
   const R=recovery(),L=recLvl(R.v),T=R.v==null?null:TGT[L];
-  bigRing("rgE",R.v,100,RCOL[L]);
-  bigRing("rgT",R.train,150,T&&R.train>T[1]?"var(--orange)":"var(--ink)",T);
+  bigRing("rgE",R.v);
+  bigRing("rgT",R.train,T);
+  $("#rgD").innerHTML=(R.parts.length?R.parts.map(([l,v])=>`<div class="mx"><span>${esc(l)}</span><b class="n">${int(v/R.ty*100)} %</b></div>`).join(""):'<p class="ago">Heute noch kein Training</p>')+`<p class="mnote">100 % = ${int(R.ty)} Punkte (typischer Trainingstag)</p>`;
   $("#rgES").textContent=R.v==null?"keine Uhr-Daten":["bereit","moderat","schonen"][L];
   $("#rgTS").textContent=T?"Ziel "+T[0]+"–"+T[1]+" %":"";
   const mt=(v,l)=>`<div class="mt"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
@@ -1263,6 +1269,8 @@ function renderFit(){
     if(H.length>=8)break}
   $("#hiit").innerHTML=H.join("")||'<p class="ago">Noch keine Intervalle erkannt</p>';
 }
+const rgTog=()=>{$("#rgD").hidden=!$("#rgD").hidden};
+$("#rgT").addEventListener("click",rgTog);$("#rgT").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();rgTog()}});
 const roF=new ResizeObserver(()=>renderFit());["vVo2","thc","vHrr"].forEach(i=>roF.observe($("#"+i)));
 
 // Verlauf 90 Tage: Tageswerte als Punkte, 7-Tage-Schnitt als Linie
@@ -1317,7 +1325,7 @@ $("#wplan").addEventListener("change",e=>{const s=e.target.closest("[data-wd]");
 function renderP(){
   const P=plan(),p=prof();
   [["#pDob","dob"],["#pSex","sex"],["#pCm","cm"],["#pKg","kg"],["#pZ2","z2"],["#pMax","hfmax"],["#pGoal","goal"],["#pProt","prot"]].forEach(([s,k])=>{if(document.activeElement!==$(s))$(s).value=p[k]??""});
-  $("#pMax").placeholder=hfAuto();
+  $("#pMax").placeholder=DEFPROF.hfmax;
   const kh=[IMP.kg,HL.kg].filter(Boolean).sort((a,b)=>a.d<b.d?1:-1)[0];$("#pWt").textContent=kh?"Health: "+fmt(kh.v)+" kg am "+fd(kh.d)+", der neuere Wert zählt.":"Gewicht aus Health, sobald vorhanden.";
   $("#plan").innerHTML=["kraft","core"].map(t=>`<h3 class="pgh">${TYPN[t]}</h3>`+P.map((q,i)=>[q,i]).filter(([q])=>grp(q)===t).map(([q,i])=>`<div class="pl" data-i="${i}"><b>${esc(q.n)}</b><button class="ib u" data-a="g" aria-label="In andere Einheit verschieben">${t==="kraft"?"→ Core":"→ Kraft"}</button><button class="ib u" data-a="u" aria-label="Einheit umschalten">${esc(q.u)}</button><button class="ib" data-a="up" aria-label="Nach oben"${i?"":" disabled"}>${IC.up}</button><button class="ib" data-a="dn" aria-label="Nach unten"${i<P.length-1?"":" disabled"}>${IC.dn}</button><button class="ib" data-a="x" aria-label="Entfernen">${IC.x}</button></div>`).join("")).join("");
   const N=exNames();$("#allEx").innerHTML=N.map(n=>`<option value="${esc(n)}">`).join("");
