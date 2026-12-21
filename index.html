@@ -135,7 +135,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <section id="heute">
 <h1 class="pt">Heute</h1>
 <div class="card"><h3 class="gh">Diese Woche <span id="wkT"></span><span id="wkS" style="margin-left:auto"></span></h3><div class="wkb" id="wk"></div></div>
-<div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgE"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div></div><div id="rgD" hidden></div><div class="motg m3" id="er"></div><p class="mnote old" id="erW"></p></div>
+<div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div><div class="rb"><div class="ring" id="rgE"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgS" role="button" tabindex="0" aria-label="Aufschlüsselung Schlaf"></div><b>Schlaf</b><span id="rgSS"></span></div></div><div id="rgD" hidden></div><div class="motg m3" id="er"></div><p class="mnote old" id="erW"></p></div>
 <div class="card"><h3 class="gh">Laufpensum</h3><div id="lp"></div></div>
 <div class="card" id="sugC"><h3 class="gh">Vorschlag für heute</h3><p class="vh" id="vorH"></p><div id="sug"></div></div>
 </section>
@@ -329,6 +329,7 @@ details.ses summary::-webkit-details-marker{display:none}
 
 <div class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
 <div class="card" id=tempC><h3 class="gh">Temperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Temperatur"></svg></div></div>
+<div class="card" id=spo2C><h3 class="gh">SpO2 <span></span></h3><div class="fig2"><svg id="vSpo" role="img" aria-label="Blutsauerstoff"></svg></div></div>
 
 <div class="seg seg3" id="gSeg" role="group" aria-label="Zeitraum"><button data-g="d">Tage</button><button data-g="w">Wochen</button><button data-g="m">Monate</button></div>
 <div class="card"><h3 class="gh">Kalorienverbrauch <span id="gK"></span></h3><div class="fig2"><svg id="gKc" role="img" aria-label="Kalorienverbrauch"></svg></div>
@@ -660,7 +661,16 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 #mInfo{margin-top:var(--g2)}
 #rgT{cursor:pointer}
 #rgD{margin-bottom:var(--g2)}
-#rgTS{color:var(--green);font-weight:600}
+#rgS{cursor:pointer}
+.rings{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rb .ring{width:min(100%,160px)}
+.rb .rc b{font-size:clamp(22px,6.5vw,34px)}
+.rc small{font-size:.55em;margin-left:1px}
+.rb>span{white-space:nowrap}
+.big b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.big small{font-size:15px;font-weight:600;color:var(--mut);margin-left:4px}
+.big span{display:block;font-size:var(--fl);color:var(--mut)}
+.seg.rng{grid-template-columns:repeat(4,1fr)}
 @media(max-width:700px){.ytg{grid-template-columns:1fr}}
 @media(max-width:520px){#mot .motg{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}#mot .mt b{font-size:20px}#mot .mt span{font-size:12px}}
 </style>
@@ -1214,17 +1224,40 @@ function recovery({M,P:parts}=loadMap()){
   return{v:P.length?Math.round(P.reduce((n,[v,w])=>n+v*w,0)/P.reduce((n,[,w])=>n+w,0)):null,h,r,sl,hb,rb,train:Math.round((M[t]||0)/REF*100),parts:parts[t]||[]}}
 const recLvl=v=>v==null?0:v>=67?0:v>=34?1:2;
 const TGT=[[90,110],[50,70],[0,30]],RCOL=["var(--green)","var(--orange)","var(--red)"];
-function bigRing(id,v,band){const C=295.3,x=v||0;
-  const arc=(q,col,w=10)=>q>0?`<circle cx="60" cy="60" r="47" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${Math.min(1,q/100)*C} ${C}"/>`:"";
-  let b="";if(band){const[lo,hi]=band;b=`<circle cx="60" cy="60" r="56.5" stroke="var(--green)" stroke-width="5" stroke-dasharray="${(hi-lo)*3.55} 355" transform="rotate(${lo*3.6} 60 60)"/>`+[lo,hi].map(q=>`<path d="M100.5 60H120" stroke="var(--green)" stroke-width="2" transform="rotate(${q*3.6} 60 60)"/>`).join("")}
-  $("#"+id).innerHTML=`<svg viewBox="-1 -1 122 122" aria-hidden="true"><g transform="rotate(-90 60 60)" fill="none" stroke-width="10"><circle cx="60" cy="60" r="47" stroke="var(--pan)"/>${arc(Math.min(x,100),band?"var(--ink)":RCOL[recLvl(v)])}${x>100?`<g style="filter:drop-shadow(0 0 2px #fff)">${arc(x-100,"var(--orange)",17)}${arc(x-200,"var(--red)",17)}</g>`:""}${b}</g></svg><div class="rc"><b>${v==null?"–":v+" %"}</b></div>`}
+const mix=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,"0")).join("");
+const RG=[["#e4ef5a","#2a9d0b"],["#ffd36b","#e8780c"],["#ff9a8a","#d92d20"]];
+function bigRing(id,v,[c1,c2],band){const C=295.3,x=v||0;
+  const circ=(from,len,col,w,extra="")=>`<circle cx="60" cy="60" r="47" stroke="${col}" stroke-width="${w}" stroke-dasharray="${len/100*C} ${C}" transform="rotate(${from*3.6} 60 60)" ${extra}/>`;
+  const dot=(q,col,w,extra="")=>`<circle cx="${60+47*Math.cos(q*Math.PI/50)}" cy="${60+47*Math.sin(q*Math.PI/50)}" r="${w/2}" fill="${col}" stroke="none" ${extra}/>`;
+  const arc=(q,a,b,w)=>{if(q<=0)return"";q=Math.min(q,100);const n=Math.ceil(q*.6);let s=dot(0,a,w);for(let i=0;i<n;i++)s+=circ(i*q/n,Math.min(q/n+.4,q-i*q/n),mix(a,b,(i+.5)/n),w);return s+dot(q,b,w,'style="filter:drop-shadow(0 0 3px rgb(0 0 0/.25))"')};
+  let under="",over="";
+  if(band){const[lo,hi]=band;under=circ(lo,hi-lo,c2,13,'opacity=".18"');
+    over=circ(lo,hi-lo,`url(#h${id})`,13)+[lo,hi].map(q=>`<path d="M100 60H114" stroke="${c2}" stroke-width="1.6" transform="rotate(${q*3.6} 60 60)"/>`).join("")}
+  $("#"+id).innerHTML=`<svg viewBox="-1 -1 122 122" aria-hidden="true"><defs><pattern id="h${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="2" height="5" fill="#fff" opacity=".6"/></pattern></defs><g transform="rotate(-90 60 60)" fill="none"><circle cx="60" cy="60" r="47" stroke="var(--pan)" stroke-width="13"/>${under}${arc(x,c1,c2,13)}${x>100?arc(x-100,"#e8590c","#d9480f",17)+arc(x-200,"#e03e3e","#b91c1c",17):""}${over}</g></svg><div class="rc"><b>${v==null?"–":v+"<small>%</small>"}</b></div>`}
+// Schlaf: Dauer (Ziel 8 h) 50 %, Effizienz (75–95 %) 20 %, Tief+REM (Ziel 40 %) 30 %; fehlende Teile zählen nicht
+function sleepScore(){
+  const x=vLast("sl");if(!x)return null;
+  const V=HL.vit[x[0]],sl=x[1],deep=+V.deep||0,rem=+V.rem||0,core=+V.core||0,awake=+V.awake||0,bed=+V.inbed||(awake?sl+awake:0),P=[["Dauer",clamp(sl/8*100),.5]];
+  if(bed)P.push(["Effizienz",clamp((Math.min(1,sl/bed)-.75)*500),.2]);
+  if(deep||rem)P.push(["Tief + REM",clamp((deep+rem)/sl*250),.3]);
+  return{v:Math.round(P.reduce((n,p)=>n+p[1]*p[2],0)/P.reduce((n,p)=>n+p[2],0)),P,sl,bed,deep,rem,core,awake}}
+const hm_=h=>{const m=Math.round(h*60);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")+" h"};
+let rgOpen=null;
+function rgDetail(R,S){
+  const el=$("#rgD"),row=(l,v)=>`<div class="mx"><span>${esc(l)}</span><b class="n">${v}</b></div>`;el.hidden=!rgOpen;
+  if(rgOpen==="T")el.innerHTML=(R.parts.length?R.parts.map(([l,v])=>row(l,int(v/REF*100)+" %")).join(""):'<p class="ago">Heute noch kein Training</p>')+`<p class="mnote">100 % = ${REF} Punkte</p>`;
+  if(rgOpen==="S")el.innerHTML=S?[["Schlaf",S.sl],["Im Bett",S.bed],["Tief",S.deep],["REM",S.rem],["Kern",S.core],["Wach",S.awake]].filter(p=>p[1]).map(([l,v])=>row(l,hm_(v))).join("")+`<p class="mnote">${S.P.map(p=>p[0]+" "+Math.round(p[1])+" %").join(" · ")}</p>`:'<p class="ago">Keine Schlafdaten</p>';
+}
 function renderEr(){
   const R=recovery(),L=recLvl(R.v),T=R.v==null?null:TGT[L];
-  bigRing("rgE",R.v);
-  bigRing("rgT",R.train,T);
-  $("#rgD").innerHTML=(R.parts.length?R.parts.map(([l,v])=>`<div class="mx"><span>${esc(l)}</span><b class="n">${int(v/REF*100)} %</b></div>`).join(""):'<p class="ago">Heute noch kein Training</p>')+`<p class="mnote">100 % = ${REF} Punkte</p>`;
-  $("#rgES").textContent=R.v==null?"keine Uhr-Daten":["bereit","moderat","schonen"][L];
+  const S=sleepScore();
+  bigRing("rgT",R.train,["#ffd97a","#f0700f"],T);
+  bigRing("rgE",R.v,RG[L]);
+  bigRing("rgS",S&&S.v,["#b4ceff","#5540d0"]);
+  rgDetail(R,S);
+  $("#rgES").textContent=R.v==null?"keine Daten":["bereit","moderat","schonen"][L];
   $("#rgTS").textContent=T?"Ziel "+T[0]+"–"+T[1]+" %":"";
+  $("#rgSS").textContent=S?hm_(S.sl):"keine Daten";
   const mt=(v,l)=>`<div class="mt"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
   $("#er").innerHTML=mt(R.r?int(R.r[1]):"–","Ruhepuls"+(R.rb?" · sonst "+int(R.rb):""))+mt(R.h?int(R.h[1])+" ms":"–","HRV"+(R.hb?" · sonst "+int(R.hb):""))+mt(R.sl?fmt(R.sl[1])+" h":"–","Schlaf");
   const W=[];for(const[k,lim,l,u]of[["resp",1.5,"Atemfrequenz","/min"],["temp",.4,"Temperatur"," °C"]]){const x=vLast(k),b=x&&vBase(k,x[0]);if(b!=null&&x[1]-b>=lim)W.push(l+" +"+fmt(x[1]-b)+u)}
@@ -1251,8 +1284,8 @@ function renderFit(){
     if(m.length)m.forEach(x=>x[1]<=z?easy++:hard++);else if(a.hr&&a.min)a.hr<=z?easy+=+a.min:hard+=+a.min}
   const q=easy+hard?Math.round(easy/(easy+hard)*100):null;
   $("#int").innerHTML=q==null?'<p class="ago">Noch keine Pulsdaten</p>':`<div class="ibar"><i style="width:${q}%;background:var(--blue)"></i><i style="flex:1;background:var(--red)"></i></div><div class="split"><span class="n">locker ${q} % · ${int(easy)} min</span><span class="n">hart ${100-q} % · ${int(hard)} min</span></div><p class="mnote">Richtwert 80 % locker · Grenze ${int(z)} bpm</p>`;
-  trend("vVo2",vKeys().filter(d=>V[d].vo2).map(d=>[d,+V[d].vo2]),"",365);
-  trend("vHrr",hrrList()," bpm",180);
+  trend("vVo2",vKeys().filter(d=>V[d].vo2).map(d=>[d,+V[d].vo2]),"");
+  trend("vHrr",hrrList()," bpm");
   // Schwelle: 83–92 % vom Maximalpuls
   const lo=Math.round(hm*.83),hi=Math.round(hm*.92),T=[];let best=null;
   for(const a of A){if(a.type!=="Lauf")continue;const m=mins(a).slice(0,-1),L=m.slice(3).filter(x=>x[1]>=lo&&x[1]<=hi&&x[2]>50);
@@ -1269,26 +1302,37 @@ function renderFit(){
     if(H.length>=8)break}
   $("#hiit").innerHTML=H.join("")||'<p class="ago">Noch keine Intervalle erkannt</p>';
 }
-const rgTog=()=>{$("#rgD").hidden=!$("#rgD").hidden};
-$("#rgT").addEventListener("click",rgTog);$("#rgT").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();rgTog()}});
+["T","S"].forEach(k=>{const e=$("#rg"+k),tog=()=>{rgOpen=rgOpen===k?null:k;renderEr()};e.addEventListener("click",tog);e.addEventListener("keydown",v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();tog()}})});
 const roF=new ResizeObserver(()=>renderFit());["vVo2","thc","vHrr"].forEach(i=>roF.observe($("#"+i)));
 
-// Verlauf 90 Tage: Tageswerte als Punkte, 7-Tage-Schnitt als Linie
-function trend(id,K,u,n=90){const t=today(),svg=$("#"+id),c=svg.closest(".card"),W=svg.clientWidth,H=svg.clientHeight;K=K.filter(k=>k[0]>addD(t,-n-1));
-  const avg=d=>{const l=K.filter(k=>k[0]<=d&&k[0]>addD(d,-7)).map(k=>k[1]);return l.reduce((a,b)=>a+b,0)/l.length};
-  c.querySelector(".gh span").textContent=K.length?"Ø 7 Tage "+fmt(avg(K[K.length-1][0]))+u:"";
-  if(!W)return;if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Noch keine Daten aus Health.</text>`;return}
-  const vs=K.map(k=>k[1]),mn=Math.min(...vs),mx=Math.max(...vs),st=[.5,1,2,5,10,20,50].find(v=>(mx-mn)/v<=4)||100,lo=Math.floor(mn/st)*st,hi=Math.max(Math.ceil(mx/st)*st,lo+st);
-  const L=44,Rr=8,T=10,B=22,iw=W-L-Rr,ih=H-T-B,t0=+pd(addD(t,-n)),t1=+pd(t),X=d=>L+(+pd(d)-t0)/(t1-t0)*iw,Y=v=>T+(hi-v)/(hi-lo)*ih;
-  let g="";for(let v=lo;v<=hi+1e-9;v+=st)g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
-  g+=K.map(k=>`<circle cx="${X(k[0])}" cy="${Y(k[1])}" r="3" fill="color-mix(in srgb,var(--blue) 45%,transparent)"/>`).join("");
-  g+=`<path d="${K.map((k,i)=>(i?"L":"M")+X(k[0]).toFixed(1)+","+Y(avg(k[0])).toFixed(1)).join("")}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
-  const m=pd(addD(t,-n)),ev=Math.ceil(n/30/(W<520?4:7));m.setDate(1);m.setMonth(m.getMonth()+1);for(;+m<=t1;m.setMonth(m.getMonth()+ev))g+=`<text x="${Math.min(X(ds(m)),W-Rr-14)}" y="${H-6}" text-anchor="middle">${esc(m.toLocaleDateString("de-AT",{month:"short"}).replace(".",""))}</text>`;
+// Verlauf: Linie mit Punkten und Fläche, Zeitraum je Diagramm; ab 6 M Wochenmittel
+const RNG=[["30 T",30],["3 M",91],["6 M",182],["1 J",365]],TR={};
+const TC={vVo2:"#f0a23c",vHrr:"#2383e2",vRhr:"#e5604d",vHrv:"#3b82f6",vSl:"#6a5ae0",vResp:"#0f9d8a",vTemp:"#d9730d",vSpo:"#2a9fd6",kgc:"#0f7b6c"};
+const d1=v=>v.toLocaleString("de-AT",{maximumFractionDigits:1});
+function trend(id,K,u){TR[id]=[K,u];
+  const t=today(),svg=$("#"+id),c=svg.closest(".card"),fig=svg.parentElement,n=ls.get("kt.rng",{})[id]||91;
+  if(!c.querySelector(".rng")){fig.insertAdjacentHTML("beforebegin",'<div class="big"></div>');fig.insertAdjacentHTML("afterend",`<div class="seg rng" role="group" aria-label="Zeitraum">${RNG.map(([l,d])=>`<button data-r="${d}" data-c="${id}">${l}</button>`).join("")}</div>`)}
+  c.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r===n));
+  K=K.filter(k=>k[0]>addD(t,-n));
+  const last=K[K.length-1],col=TC[id];
+  c.querySelector(".big").innerHTML=last?`<b>${d1(last[1])}<small>${esc(u)}</small></b><span>${esc(fd(last[0]))}</span>`:"";
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Keine Daten im Zeitraum</text>`;return}
+  if(n>91){const w={};K.forEach(([d,v])=>(w[monday(d)]=w[monday(d)]||[]).push(v));K=Object.keys(w).sort().map(d=>[d,w[d].reduce((a,b)=>a+b,0)/w[d].length])}
+  const vs=K.map(k=>k[1]),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.15||1,lo=mn-pad,hi=mx+pad,L=8,Rr=40,T=10,B=22,iw=W-L-Rr,ih=H-T-B;
+  const t0=+pd(addD(t,1-n)),t1=+pd(t),X=d=>L+Math.max(0,(+pd(d)-t0)/(t1-t0))*iw,Y=v=>T+(hi-v)/(hi-lo)*ih;
+  let g=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
+  [hi,(hi+lo)/2,lo].forEach(v=>g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${d1(v)}</text>`);
+  const P=K.map(k=>[X(k[0]),Y(k[1])]),line=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(""),e=P[P.length-1],r=P.length>45?2.2:4;
+  g+=`<path d="${line}L${e[0]},${H-B}L${P[0][0]},${H-B}Z" fill="url(#g${id})"/><path d="${line}" fill="none" stroke="${col}" stroke-width="${r<4?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g+=P.slice(0,-1).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#fff" stroke="${col}" stroke-width="${r<4?1.5:2.5}"/>`).join("")+`<circle cx="${e[0]}" cy="${e[1]}" r="10" fill="${col}" opacity=".22"/><circle cx="${e[0]}" cy="${e[1]}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+  [0,1,2,3].forEach(i=>{const d=addD(t,Math.round((1-n)*(3-i)/3));g+=`<text x="${L+iw*i/3}" y="${H-5}" text-anchor="${i?i<3?"middle":"end":"start"}">${esc(pd(d).toLocaleDateString("de-AT",{day:"numeric",month:"short"}))}</text>`});
   svg.innerHTML=g}
-const VIT=[["vRhr","rhr",""],["vHrv","hrv"," ms"],["vSl","sl"," h"],["vResp","resp",""],["vTemp","temp"," °C"]];
+document.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=ls.get("kt.rng",{});r[b.dataset.c]=+b.dataset.r;ls.set("kt.rng",r);trend(b.dataset.c,...TR[b.dataset.c])});
+const VIT=[["vRhr","rhr",""],["vHrv","hrv"," ms"],["vSl","sl"," h"],["vResp","resp",""],["vTemp","temp"," °C"],["vSpo","spo2"," %"]];
 function renderKg(){const K=HL.kgs||[];$("#kgcd").style.display=K.length?"":"none";if(K.length)trend("kgc",K," kg")}
-function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort();["resp","temp"].forEach(k=>$("#"+k+"C").style.display=ks.some(d=>V[d][k])?"":"none");VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u))}
-const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl","vResp","vTemp"].forEach(i=>roK.observe($("#"+i)));
+function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort();["resp","temp","spo2"].forEach(k=>$("#"+k+"C").style.display=ks.some(d=>V[d][k])?"":"none");VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u))}
+const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl","vResp","vTemp","vSpo"].forEach(i=>roK.observe($("#"+i)));
 function renderO(){
   const mon=monday(today()),W=week(),t=today();let plan_=0,done=0;
   $("#wkT").textContent="KW "+kw(pd(mon));
