@@ -813,6 +813,8 @@ function status(){const n=Object.keys(ls.get("kt.q",{})).length;$("#hd").textCon
 setInterval(status,6e4);
 
 /* ---------- Kalorien ---------- */
+// App-Einheit schon durch eine Aufzeichnung der Uhr abgedeckt (Kraft deckt auch Core ab)
+const inWatch=(s,A)=>A.some(a=>a.date===s.date&&(a.type==="Kraft"||a.type==="Core"&&s.typ==="core"));
 const MET={HIIT:8,Volleyball:8,Rad:7,Sonstiges:5,Kraft:5,Core:3.5};
 // Kraft/Core netto über MET (ohne Grundumsatz-Anteil), Ausdauer mit kcal der Uhr
 function actKcal(a,kg){if(/^(Kraft|Core)$/.test(a.type)&&a.min)return(MET[a.type]-1)*kg*a.min/60;if(a.kcal)return+a.kcal;if(a.type==="Lauf"&&a.km)return kg*a.km*.95;if(a.type==="Gehen"&&a.km)return kg*a.km*.5;const m=MET[a.type]||5;return a.min?(m-1)*kg*a.min/60:0}
@@ -823,10 +825,9 @@ function calc(d){
   const dob=p.dob?pd(p.dob):null,dd=pd(d);let age=dob?dd.getFullYear()-dob.getFullYear()-((dd.getMonth()<dob.getMonth()||(dd.getMonth()===dob.getMonth()&&dd.getDate()<dob.getDate()))?1:0):30;
   const bmr=10*kg+6.25*cm-5*age+(p.sex==="w"?-161:5),tef=bmr*.15;
   const A=acts().filter(a=>a.date===d),x=day(d);
-  const kraftWatch=A.find(a=>a.type==="Kraft");
-  const ses=all().filter(s=>s.date===d);
+  const ses=all().filter(s=>s.date===d&&!inWatch(s,A));
   let tr=A.reduce((s,a)=>s+actKcal(a,kg),0),kNote="";
-  if(ses.length&&!kraftWatch){const k=ses.reduce((a,x)=>a+(x.typ==="core"?2.5*kg*.5:4*kg*.75),0);tr+=k;kNote=ses.map(x=>x.typ==="core"?"Core":"Kraft").join(" + ")+" geschätzt "+int(k)+" kcal"}
+  if(ses.length){const k=ses.reduce((a,x)=>a+(x.typ==="core"?2.5*kg*.5:4*kg*.75),0);tr+=k;kNote=ses.map(x=>x.typ==="core"?"Core":"Kraft").join(" + ")+" geschätzt "+int(k)+" kcal"}
   const H=(HL.days||{})[d],man=x.steps!=null&&x.steps!=="";
   const st=man?+x.steps:H?H.st:(IMP.steps[d]!=null?IMP.steps[d]:null),src=man?"händisch":H?"":IMP.steps[d]!=null?"Health-Import":"händisch";
   // Schritte im Training: Pakete im Trainingsfenster oder Distanz ÷ Schrittlänge, der größere Wert
@@ -1006,10 +1007,10 @@ const sesHtml=s=>`<details class="ses"><summary><span class="sd">${esc(fdl(s.dat
     <table><tbody>${s.items.map(i=>`<tr><td>${esc(i.ex)}</td><td class="n">${esc(setTxt(i.sets))}</td></tr>`).join("")}</tbody></table>
     ${s.imp?"":`<div class="acts"><button class="btn ghost" data-ed="${esc(s.id)}">Bearbeiten</button><button class="btn ghost" data-dl="${esc(s.id)}">Löschen</button></div>`}</details>`;
 function renderV(){
-  const a=all(),days=new Set(a.filter(s=>s.typ!=="core").map(s=>s.date)),co=new Set(a.filter(s=>s.typ==="core").map(s=>s.date)),cd=new Set(acts().filter(x=>CARDIO.test(x.type)).map(x=>x.date)),now=new Date(),y=now.getFullYear();
+  const a=all(),days=new Set(a.filter(s=>s.typ!=="core").map(s=>s.date)),co=new Set([...a.filter(s=>s.typ==="core"),...acts().filter(x=>x.type==="Core")].map(s=>s.date)),cd=new Set(acts().filter(x=>CARDIO.test(x.type)).map(x=>x.date)),now=new Date(),y=now.getFullYear();
   let h="";const rows=[];
   for(let i=11;i>=0;i--){const m0=new Date(y,now.getMonth()-i,1),yy=m0.getFullYear(),mm=m0.getMonth(),dim=new Date(yy,mm+1,0).getDate(),off=(m0.getDay()+6)%7,cur=i===0;
-    const k=ds(m0).slice(0,7),n=[...days].filter(d=>d.startsWith(k)).length,cc=[...co].filter(d=>d.startsWith(k)).length,AM=acts().filter(x=>x.date.startsWith(k)),ru=AM.filter(x=>x.type==="Lauf").length,ge=AM.filter(x=>x.type==="Gehen").length,ot=AM.filter(x=>x.type!=="Lauf"&&x.type!=="Gehen"&&x.type!=="Kraft").length;
+    const k=ds(m0).slice(0,7),n=[...days].filter(d=>d.startsWith(k)).length,cc=[...co].filter(d=>d.startsWith(k)).length,AM=acts().filter(x=>x.date.startsWith(k)),ru=AM.filter(x=>x.type==="Lauf").length,ge=AM.filter(x=>x.type==="Gehen").length,ot=AM.filter(x=>x.type!=="Lauf"&&x.type!=="Gehen"&&x.type!=="Kraft"&&x.type!=="Core").length;
     const wk=(cur?now.getDate():dim)/7,mEnd=cur?today():k+"-"+String(dim).padStart(2,"0"),cov=musCov(a.filter(x=>x.date.startsWith(k)),wk,runRate(addD(k+"-01",-1),mEnd)>=1),pct=cov.of?cov.ok/cov.of:0,cls=pct>=.9?"r3":pct>=.6?"r2":"";
     rows.push({lab:m0.toLocaleDateString("de-AT",{month:"short"}).replace(".","")+" "+String(yy).slice(2),n,cc,ru,ge,ot,cov,cls,act:n+cc>0});}
   const mxT=Math.max(1,...rows.map(r=>r.n+r.cc+r.ru+r.ge+r.ot));
@@ -1195,7 +1196,7 @@ function renderSp(){
   const kd=new Set([...S.filter(s=>s.typ!=="core").map(s=>s.date),...A.filter(a=>a.type==="Kraft").map(a=>a.date)]);
   const sets=S.filter(s=>s.typ!=="core").reduce((n,x)=>n+x.items.reduce((a,i)=>a+i.sets.length,0),0);
   const R=[{n:"Kraft",ic:"kraft",col:"var(--red)",c:kd.size,x:[int(sets)+" Sätze",fmt(kd.size/wk)+" pro Woche"]},
-    {n:"Core",ic:"core",col:"var(--orange)",c:S.filter(s=>s.typ==="core").length,x:[]}];
+    {n:"Core",ic:"core",col:"var(--orange)",c:new Set([...S.filter(s=>s.typ==="core"),...A.filter(a=>a.type==="Core")].map(s=>s.date)).size,x:[]}];
   const T={};A.filter(a=>!/^(Kraft|Core)$/.test(a.type)).forEach(a=>{const o=T[a.type]=T[a.type]||{c:0,km:0,min:0,kc:0,in:0};o.c++;o.km+=+a.km||0;o.min+=+a.min||0;o.kc+=actKcal(a,kg);if(a.type==="Gehen"&&ioOf(a)==="in")o.in+=+a.km||0});
   R[1].x=[fmt(R[1].c/wk)+" pro Woche"];
   const ICK={Lauf:"lauf",Gehen:"gehen",Wandern:"gehen",Rad:"rad"},COL={Lauf:"var(--blue)",Gehen:"color-mix(in srgb,var(--blue) 50%,var(--pan))"};
@@ -1209,14 +1210,14 @@ function renderSp(){
 /* ---------- Motivation ---------- */
 function weekStats(mon){const end=addD(mon,6),S=all().filter(s=>s.date>=mon&&s.date<=end),A=acts().filter(a=>a.date>=mon&&a.date<=end);
   const str=new Set(S.map(s=>s.date).concat(A.filter(a=>a.type==="Kraft").map(a=>a.date))).size;
-  const aer=A.filter(a=>a.type!=="Kraft").reduce((s,a)=>s+(+a.min||0)*(a.type==="Lauf"||a.type==="HIIT"?2:1),0);
+  const aer=A.filter(a=>!/^(Kraft|Core)$/.test(a.type)).reduce((s,a)=>s+(+a.min||0)*(a.type==="Lauf"||a.type==="HIIT"?2:1),0);
   const act=new Set(S.map(s=>s.date).concat(A.map(a=>a.date))).size;
   return{str,aer,act,who:str>=2&&aer>=150}}
 function yStat(y,end){const kgB=+(kgNow()||{}).v||+prof().kg||62,S=all().filter(s=>s.date.startsWith(y)&&s.date<=end),A=acts().filter(a=>a.date.startsWith(y)&&a.date<=end);
   const km=t=>A.filter(a=>a.type===t).reduce((s,a)=>s+(+a.km||0),0);
   let ton=0;S.forEach(s=>s.items.forEach(i=>{if(unit(i.ex)==="Sek")return;const bw=/pull ?up|klimm|chin/i.test(i.ex);i.sets.forEach(x=>{ton+=x.r*(bw?kgB:(x.w||0)*2)})}));
   let kc=A.reduce((s,a)=>s+actKcal(a,kgB),0);const kd=new Set(A.filter(a=>a.type==="Kraft").map(a=>a.date));
-  S.filter(s=>!kd.has(s.date)).forEach(s=>{kc+=s.typ==="core"?2.5*kgB*.5:4*kgB*.75});
+  S.filter(s=>!inWatch(s,A)).forEach(s=>{kc+=s.typ==="core"?2.5*kgB*.5:4*kgB*.75});
   return{days:new Set(S.map(s=>s.date).concat(A.filter(a=>a.type!=="Gehen").map(a=>a.date))).size,run:km("Lauf"),walk:km("Gehen"),ton,kc,
     sets:S.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.sets.length,0),0),runs:A.filter(a=>a.type==="Lauf").length,kraft:new Set(S.filter(s=>s.typ!=="core").map(s=>s.date).concat([...kd])).size}}
 const ring=(p,c)=>`<svg class="rg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="18" style="stroke:${c};stroke-dasharray:${(Math.min(1,p)*113).toFixed(1)} 113"/>${p>=1?'<path d="m15 22 5 5 9-10" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(90 22 22)"/>':""}</svg>`;
