@@ -853,7 +853,7 @@ $("#meals").addEventListener("click",e=>{const a=e.target.closest("[data-ml]"),d
   if(d){const m=MEALS.find(x=>x.id===d.dataset.md);if(m&&confirm(m.n+" löschen?")){MEALS=MEALS.filter(x=>x!==m);del(m.id);renderMeals()}}});
 $("#mSave").addEventListener("click",()=>{const n=(prompt("Name der Mahlzeit","")||"").trim(),F=day(DAY).food||[];if(!n||!F.length)return;
   const m={kind:"meal",n,items:F.map(({id,...r})=>r)},id="m"+Date.now();MEALS.push({...m,id});put(id,m);renderMeals()});
-const isZ2=a=>aa.type==="Lauf"&&a.hr&&a.hr<=(+prof().z2||140);
+const isZ2=a=>a.type==="Lauf"&&a.hr&&a.hr<=(+prof().z2||140);
 $("#dPrev").addEventListener("click",()=>{DAY=addD(DAY,-1);renderH()});
 $("#dNext").addEventListener("click",()=>{DAY=addD(DAY,1);renderH()});
 $("#dDay").addEventListener("change",e=>{DAY=e.target.value||today();renderH()});
