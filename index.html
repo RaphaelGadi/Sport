@@ -195,6 +195,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <section id="training">
 <h1 class="pt">Kraft</h1>
 <div class="seg" id="tSeg" role="group" aria-label="Art der Einheit"><button data-t="kraft">Krafteinheit</button><button data-t="core">Core &amp; Ergänzung</button></div>
+<div class="card" id="kS"><h3 class="gh" id="kSugH"></h3><div id="kSug"></div></div>
 <div class="meta"><label for="dt">Datum</label><input type="date" id="dt"><span class="ago" id="ago"></span></div>
 <div id="exs"></div>
 <div class="card" id="rpeC"><h3 class="gh">Anstrengung <span>1 leicht · 10 maximal</span></h3><div class="rpe" id="rpe" role="group" aria-label="Anstrengung"></div></div>
@@ -930,7 +931,7 @@ function renderT(){
   $("#addSel").innerHTML=exNames().filter(n=>!used.has(n)).map(n=>`<option>${esc(n)}</option>`).join("");
   if(Date.now()>okUntil)$("#save").textContent=draft.id?"Änderung speichern":"Speichern";
   $("#rpe").innerHTML=Array.from({length:10},(_,i)=>`<button data-r="${i+1}" aria-pressed="${draft.rpe===i+1}">${i+1}</button>`).join("");
-  renderSug();
+  renderSug();renderKS();
 }
 $("#exs").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)return;const i=+t.closest(".ex").dataset.i,j=+t.closest(".set").dataset.j;const v=t.value.replace(",",".");draft.items[i].sets[j][t.dataset.k]=v===""?"":+v;keep()});
 $("#exs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-exn"))return exShow(b.textContent);const ex=b.closest(".ex"),i=+ex.dataset.i,it=draft.items[i];
@@ -1149,6 +1150,12 @@ function renderSug(){
   $("#sug").innerHTML=(info?`<p class="mnote" style="margin:0 0 6px">${esc(info)}</p>`:"")+R.map((x,i)=>`<div class="sgr"><div><b>${esc(x.n)}</b><span>${esc(x.s)}</span>${x.why[1]?`<span class="gap">${esc(x.why[1])}</span>`:""}</div><button class="btn ghost" data-sg="${i}" aria-label="${esc(x.n)} zur Einheit">+</button></div>`).join("");
   $("#sugC")._R=R;
 }
+function renderKS(){
+  const typ=draft.t==="core"?"core":"kraft",{R,ctx}=suggest(typ);
+  $("#kSugH").textContent=typ==="core"?"Vorschlag für heute":"Ergänzung für Laufen und Rad";
+  $("#kSug").innerHTML=(ctx?`<p class="mnote" style="margin:0 0 6px">${esc(ctx)}</p>`:"")+(R.length?R.map((x,i)=>`<div class="sgr"><div><b>${esc(x.n)}</b><span>${esc(x.s)}</span>${x.why[1]?`<span class="gap">${esc(x.why[1])}</span>`:""}</div><button class="btn ghost" data-sg="${i}" aria-label="${esc(x.n)} zur Einheit">+</button></div>`).join(""):'<p class="ago">Heute braucht es nichts extra.</p>');
+  $("#kS")._R=R}
+$("#kSug").addEventListener("click",e=>{const b=e.target.closest("[data-sg]");if(b)addEx($("#kS")._R[+b.dataset.sg].n)});
 $("#sug").addEventListener("click",e=>{const b=e.target.closest("[data-sg]");if(b)addEx($("#sugC")._R[+b.dataset.sg].n)});
 
 /* ---------- Sportarten ---------- */
