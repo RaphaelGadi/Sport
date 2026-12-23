@@ -316,6 +316,10 @@ details.ses summary::-webkit-details-marker{display:none}
 </style>
 <section id="verlauf">
 <h1 class="pt">Statistik</h1>
+<div class="card"><h3 class="gh" style="margin-top:0">Krank / Urlaub</h3>
+<div class="pf" style="grid-template-columns:1fr 1fr"><label class="fl">Von<input type="date" id="stV"></label><label class="fl">Bis<input type="date" id="stB"></label></div>
+<div class="row" style="margin-top:12px"><button class="btn" data-st="krank" style="flex:1">krank</button><button class="btn ghost" data-st="urlaub" style="flex:1">Urlaub</button></div>
+<p class="mnote old" id="stM" role="status"></p><div id="stL"></div></div>
 <div class="card"><h3 class="gh" style="margin-top:0">Jahresbilanz <span id="motY"></span></h3><div id="mot"></div>
 <h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
 <div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
@@ -356,9 +360,6 @@ details.ses summary::-webkit-details-marker{display:none}
 <div class="card"><h2 class="sec">Schuhe</h2><div id="shoes"></div>
 <div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="ck2"><input type="checkbox" id="shStd" checked>als Standard</label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></div>
 <div class="card"><h2 class="sec">Wochenplan</h2><div class="pf" id="wplan" style="grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr))"></div></div>
-<div class="card"><h2 class="sec">Krank / Urlaub</h2>
-<div class="pf"><label class="fl">Von<input type="date" id="stV"></label><label class="fl">Bis<input type="date" id="stB"></label><label class="fl">Art<select id="stA"><option value="krank">krank</option><option value="urlaub">Urlaub</option><option value="">löschen</option></select></label></div>
-<div class="row"><button class="btn" id="stGo">Eintragen</button></div><p class="mnote" id="stL" role="status"></p></div>
 <div class="box"><h3>Profil</h3>
 <div class="pf"><label class="fl">Geburtsdatum<input type="date" id="pDob"></label><label class="fl">Geschlecht<select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label></div>
 <div class="pf"><label class="fl">Größe cm<input type="number" id="pCm" inputmode="decimal"></label><label class="fl">Gewicht kg<input type="number" id="pKg" inputmode="decimal" step="0.1"></label><label class="fl">Zone-2 bis bpm<input type="number" id="pZ2" inputmode="numeric"></label><label class="fl">Maximalpuls<input type="number" id="pMax" inputmode="numeric"></label><label class="fl">Eiweiß g pro kg<input type="number" id="pProt" inputmode="decimal" step="0.1"></label></div>
@@ -1431,10 +1432,12 @@ function renderFit(){
 ["T","S"].forEach(k=>{const e=$("#rg"+k),tog=()=>{rgOpen=rgOpen===k?null:k;renderEr()};e.addEventListener("click",tog);e.addEventListener("keydown",v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();tog()}})});
 $("#wk").addEventListener("click",e=>{const c=e.target.closest("[data-d]");if(!c)return;const d=c.dataset.d,x=day(d);const nx=x.status==="krank"?"urlaub":x.status==="urlaub"?null:"krank";if(nx)x.status=nx;else delete x.status;DAYS[d]=x;saveDay(d)});
 function renderSt(){const R=[];for(const d of Object.keys(DAYS).filter(d=>DAYS[d].status).sort()){const x=DAYS[d].status,l=R[R.length-1];if(l&&l.s===x&&addD(l.b,1)===d)l.b=d;else R.push({s:x,a:d,b:d})}
-  $("#stL").textContent=R.slice(-5).reverse().map(r=>(r.s==="krank"?"krank ":"Urlaub ")+fd(r.a)+(r.b>r.a?" bis "+fd(r.b):"")).join(" · ")}
-$("#stGo").addEventListener("click",async()=>{const a=$("#stV").value,b=$("#stB").value||a,s=$("#stA").value,L=[];if(!a||b<a||b>addD(a,92))return void($("#stL").textContent="Zeitraum prüfen");
-  for(let d=a;d<=b;d=addD(d,1)){const x=day(d);if(s)x.status=s;else if(x.status)delete x.status;else continue;x.saved=Date.now();DAYS[d]=x;L.push([d,x])}
-  renderAll();for(const[d,x]of L)try{await put("d_"+d,x)}catch(e){}});
+  $("#stL").innerHTML=R.slice(-5).reverse().map(r=>`<div class="mx"><span>${r.s==="krank"?"krank":"Urlaub"} · ${fd(r.a)}${r.b>r.a?" bis "+fd(r.b):""}</span><button class="btn ghost" data-sx="${r.a},${r.b}" aria-label="Löschen">×</button></div>`).join("")}
+// Status für einen Zeitraum setzen, ohne Status löschen
+async function setSt(a,b,s){const L=[];for(let d=a;d<=b;d=addD(d,1)){const x=day(d);if(s)x.status=s;else if(x.status)delete x.status;else continue;x.saved=Date.now();DAYS[d]=x;L.push([d,x])}
+  renderAll();for(const[d,x]of L)try{await put("d_"+d,x)}catch(e){}}
+$("#verlauf").addEventListener("click",e=>{const x=e.target.closest("[data-sx]");if(x)return void setSt(...x.dataset.sx.split(","),null);
+  const k=e.target.closest("[data-st]");if(!k)return;const a=$("#stV").value,b=$("#stB").value||a,ok=a&&b>=a&&b<=addD(a,92);$("#stM").textContent=ok?"":a?"Zeitraum prüfen":"Von wählen";if(ok)setSt(a,b,k.dataset.st)});
 const roF=new ResizeObserver(()=>renderFit());["vVo2","thc","vHrr"].forEach(i=>roF.observe($("#"+i)));
 
 // Verlauf: Linie mit Punkten und Fläche, Zeitraum je Diagramm; ab 6 M Wochenmittel
