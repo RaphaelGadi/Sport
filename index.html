@@ -921,7 +921,7 @@ function renderA(){
   const mt=(v,l,d)=>`<div class="mt"><b>${esc(v)}</b><span>${esc(l)}${d?"<br>"+esc(fd(d)):""}</span></div>`,best=k=>{const r=runs.filter(x=>+x.km>=k&&x.min).sort((a,b)=>a.min/a.km-b.min/b.km)[0];return r?mt(hms(r.min/r.km*k),k+" km",r.date):mt("–",k+" km")},lg=runs.filter(x=>+x.km).sort((a,b)=>b.km-a.km)[0];
   $("#aBest").innerHTML=best(5)+best(10)+(lg?mt(fmt(lg.km)+" km","längster Lauf",lg.date):mt("–","längster Lauf"));
   $("#aWkl").innerHTML=W.map(w=>`<span>${esc(w.l)}</span>`).join("");
-  $("#aTab").innerHTML=A.length?A.slice(0,150).map(a=>`<div class="ar"><div class="ar1"><span class="ad">${esc(fd(a.date))}</span><b>${esc(a.type)}</b>${ev(a)?`<span class="tag">${ev(a).k}</span>`:""}${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}<span class="n akm">${a.km?fmt(a.km)+" km":""}</span>${ev(a)?`<span class="sc ${ev(a).s>=80?"hi":ev(a).s>=60?"mid":"lo"}">${ev(a).s}</span>`:""}</div>${ev(a)?`<div class="ar2">${esc(ev(a).t)}</div>`:""}<div class="ar2">${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${kindOf(a)?`<select class="src tg shs" data-ss="${esc(a.id)}" aria-label="Schuh"><option value="-">kein Schuh</option>${shoeList().map(x=>`<option value="${esc(x.id)}"${shoeFor(a)?.id===x.id?" selected":""}>${esc(x.n.split(" ").slice(0,2).join(" "))}</option>`).join("")}</select>`:""}<span class="n">${a.type==="Lauf"&&a.km?pace(a.min,a.km)+"/km":a.min?int(a.min)+" min":""}</span>${a.hr?`<span class="n">ø ${int(a.hr)} bpm</span>`:""}${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:`<button class="lnk" data-ah="${esc(a.id)}">löschen</button>`}</div></div>`).join(""):'<p class="ago">Noch keine Aktivitäten.</p>';
+  $("#aTab").innerHTML=A.length?A.slice(0,5).map(a=>`<div class="ar"><div class="ar1"><span class="ad">${esc(fd(a.date))}</span><b>${esc(a.type)}</b>${ev(a)?`<span class="tag">${ev(a).k}</span>`:""}${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}<span class="n akm">${a.km?fmt(a.km)+" km":""}</span>${ev(a)?`<span class="sc ${ev(a).s>=80?"hi":ev(a).s>=60?"mid":"lo"}">${ev(a).s}</span>`:""}</div>${ev(a)?`<div class="ar2">${esc(ev(a).t)}</div>`:""}<div class="ar2">${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${kindOf(a)?`<select class="src tg shs" data-ss="${esc(a.id)}" aria-label="Schuh"><option value="-">kein Schuh</option>${shoeList().map(x=>`<option value="${esc(x.id)}"${shoeFor(a)?.id===x.id?" selected":""}>${esc(x.n.split(" ").slice(0,2).join(" "))}</option>`).join("")}</select>`:""}<span class="n">${a.type==="Lauf"&&a.km?pace(a.min,a.km)+"/km":a.min?int(a.min)+" min":""}</span>${a.hr?`<span class="n">ø ${int(a.hr)} bpm</span>`:""}${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:`<button class="lnk" data-ah="${esc(a.id)}">löschen</button>`}</div></div>`).join(""):'<p class="ago">Noch keine Aktivitäten.</p>';
 }
 
 /* ---------- Kraft ---------- */
@@ -1012,7 +1012,7 @@ function renderV(){
     return`<div class="mr"><b>${esc(r.lab)}</b><div><div class="sb">${seg(r.n,"sk","Kraft")}${seg(r.cc,"sc","Core")}${seg(r.ru,"sa","Laufen")}${seg(r.ge,"sg","Gehen")}${seg(r.ot,"so","Rad/HIIT/andere")}</div><div class="mms ${r.act&&!r.cov.miss.length?"okk":""}">${esc(ms)}</div></div></div>`}).join("");
   $("#heat").innerHTML=h;
   let m="",out="";
-  for(const s of a.slice().reverse()){const mm=pd(s.date).toLocaleDateString("de-AT",{month:"long",year:"numeric"});if(mm!==m){m=mm;out+=`<div class="mon">${esc(mm)}</div>`}out+=sesHtml(s)}
+  for(const s of a.slice().reverse().slice(0,5)){const mm=pd(s.date).toLocaleDateString("de-AT",{month:"long",year:"numeric"});if(mm!==m){m=mm;out+=`<div class="mon">${esc(mm)}</div>`}out+=sesHtml(s)}
   $("#list").innerHTML=out||'<p class="ago">Noch keine Einheiten.</p>';
   renderM();renderG();
 }
@@ -1060,17 +1060,17 @@ function renderM(){
   const per=$("#mPer").value,days=per==="plan"?28:+per,from=addD(today(),-days),rk=acts().filter(a=>a.type==="Lauf"&&a.date>from&&a.date<=today()).reduce((s,a)=>s+(+a.km||0),0)/(days/7);
   if(rk)RUN.forEach(k=>{M[k]+=rk/2.5;src[k]["Laufen"]=rk/2.5});
   $("#mRunTxt").textContent=rk?"Laufen: "+fmt(rk)+" km/Woche, zählt für Waden mit":"";
-  $("#mLeg").innerHTML=STF.map((t,i)=>`<span><i style="background:${lcol[i]}"></i>${t}</span>`).join("")+'<span><i style="background:${grey}"></i>ohne Ziel</span>';
-  const shp=(list,dx)=>list.map(([k,d])=>{const L=lvl(M[k],k),c=lc(L),cl="m"+(mSel===k?" sel":"");return`<g transform="translate(${dx},0)"><g class="${cl}" data-m="${k}" fill="${c}">${d}<title>${MUS[k]}: ${L<0?"ohne Ziel":STF[L]}</title></g><g transform="translate(200,0) scale(-1,1)"><g class="${cl}" data-m="${k}" fill="${c}">${d}</g></g></g>`}).join("");
+  $("#mLeg").innerHTML=STF.map((t,i)=>`<span><i style="background:${lcol[i]}"></i>${t}</span>`).join("");
+  const shp=(list,dx)=>list.map(([k,d])=>{const L=lvl(M[k],k),c=lc(L),cl="m"+(mSel===k?" sel":"");return`<g transform="translate(${dx},0)"><g class="${cl}" data-m="${k}" fill="${c}">${d}<title>${MUS[k]}: ${L<0?"":STF[L]}</title></g><g transform="translate(200,0) scale(-1,1)"><g class="${cl}" data-m="${k}" fill="${c}">${d}</g></g></g>`}).join("");
   $("#bodySvg").innerHTML=`<g class="sil">${BODY.sil}</g><g class="sil" transform="translate(230,0)">${BODY.sil}</g>`+shp(BODY.front,0)+shp(BODY.back,230)+'<text x="100" y="442">Vorne</text><text x="330" y="442">Hinten</text>';
   mInfo(mSel,M,src);
   const push=M.brust+M.vschulter,pull=M.lat+M.oruecken,q=M.quad,h=M.beinb;
   $("#mRatio").innerHTML=[[pull?fmt(push/pull)+" : 1":"–","Drücken zu Ziehen (Ziel etwa 1 : 1 oder weniger)"],[h?fmt(q/h)+" : 1":"–","Quadrizeps zu Beinbeuger (Ziel unter 1,5 : 1)"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
   const q_=k=>NEED[k]?M[k]/NEED[k]:9,ord=Object.keys(MUS).sort((a,b)=>q_(a)-q_(b)),sug=ord.filter(k=>lvl(M[k],k)>=0&&lvl(M[k],k)<2);
   const row=(k,tip)=>{const L=lvl(M[k],k);
-    return`<div class="mrow${mSel===k?" sel":""}" data-m="${k}"><b>${MUS[k]}${tip&&EX[k]?`<small> · ${esc(EX[k])}</small>`:""}</b><span class="stf" style="color:${L<0?"var(--mut)":lcol[L]}">${L<0?"ohne Ziel":STF[L]}</span></div>`};
+    return`<div class="mrow${mSel===k?" sel":""}" data-m="${k}"><b>${MUS[k]}${tip&&EX[k]?`<small> · ${esc(EX[k])}</small>`:""}</b><span class="stf" style="color:${lcol[L]}">${STF[L]}</span></div>`};
   $("#mList").innerHTML=`<h3 class="pgh" style="margin-top:0">Vorschläge</h3>`+(sug.length?sug.map(k=>row(k,1)).join(""):'<p class="ago">Alles mindestens gut.</p>')
-   +`<details><summary class="lnk" style="display:inline">Alle Muskelgruppen anzeigen</summary>${ord.map(k=>row(k,0)).join("")}</details>`;
+   +`<details><summary class="lnk" style="display:inline">Alle Muskelgruppen anzeigen</summary>${ord.filter(k=>NEED[k]).map(k=>row(k,0)).join("")}</details>`;
 }
 function mInfo(k,M,src){
   if(!k){$("#mInfo").innerHTML="";return}
@@ -1309,7 +1309,7 @@ function loadMap(){const M={},P={},S={},A=acts(),hm=hfMax();
 // 100 % = fester Bezug, z. B. 100 min Zone 2
 const REF=200;
 const vKeys=()=>Object.keys(HL.vit||{}).sort();
-function vLast(k){const V=HL.vit||{},K=vKeys(),from=addD(today(),-2);for(let i=K.length-1;i>=0;i--)if(V[K[i]][k]!=null&&V[K[i]][k]!=="")return K[i]>=from?[K[i],+V[K[i]][k]]:null;return null}
+function vLast(k){const V=HL.vit||{},K=vKeys(),from=today();for(let i=K.length-1;i>=0;i--)if(V[K[i]][k]!=null&&V[K[i]][k]!=="")return K[i]>=from?[K[i],+V[K[i]][k]]:null;return null}
 function vBase(k,d){const L=vKeys().filter(x=>x<d&&x>=addD(d,-30)).map(x=>HL.vit[x][k]).filter(v=>v!=null&&v!=="").map(Number);return L.length>=5?median(L):null}
 function recovery({M,P:parts}=loadMap()){
   const t=today(),h=vLast("hrv"),r=vLast("rhr"),sl=vLast("sl"),hb=h&&vBase("hrv",h[0]),rb=r&&vBase("rhr",r[0]),P=[];
@@ -1358,15 +1358,15 @@ function renderEr(){
   $("#rgES").textContent=R.v==null?"–":["bereit","moderat","schonen"][L];
   $("#rgTS").textContent=T?"Ziel "+T[0]+"–"+T[1]+" %":"";
   $("#rgSS").textContent=S?hm_(S.sl):"–";
-  const vit=(k,dig=1)=>{const x=vLast(k);return x?x[1].toLocaleString("de-AT",{minimumFractionDigits:dig,maximumFractionDigits:dig}):"–"},st=calc(today()).st;
-  $("#er").innerHTML=[["heart","#e0493e","Ruhepuls",R.r?int(R.r[1]):"–","bpm"],["pulse","#2f7cf0","HRV",R.h?int(R.h[1]):"–","ms"],["drop","#1d9bd8","SpO2",vit("spo2"),"%"],["lung","#0f9d7a","Atemfrequenz",vit("resp"),"/min"],["temp","#c2569b","Temperatur",vit("temp"),"°C"],["bolt","#e27a2b","Schritte",st==null?"–":int(st),""]].map(([i,c,l,v,u])=>tile(i,c,l,v,u)).join("");
+  const st=calc(today()).st,vo2=(k=>k.length?+HL.vit[k[k.length-1]].vo2:0)(vKeys().filter(d=>HL.vit[d].vo2)),hr=hrrList().pop(),kc=((HL.days||{})[today()]||{}).kc;
+  $("#er").innerHTML=[["heart","#e0493e","Ruhepuls",R.r?int(R.r[1]):"–","bpm"],["pulse","#2f7cf0","HRV",R.h?int(R.h[1]):"–","ms"],["lung","#0f9d7a","VO2max",vo2?fmt(vo2):"–",""],["heart","#2f7cf0","Erholungspuls",hr?int(hr[1]):"–","bpm"],["bolt","#e27a2b","Aktive kcal",kc?int(kc):"–","kcal"],["run","#c2569b","Schritte",st==null?"–":int(st),""]].map(([i,c,l,v,u])=>tile(i,c,l,v,u)).join("");
   const W=[];for(const[k,lim,l,u]of[["resp",1.5,"Atemfrequenz","/min"],["temp",.4,"Temperatur"," °C"]]){const x=vLast(k),b=x&&vBase(k,x[0]);if(b!=null&&x[1]-b>=lim)W.push(l+" +"+fmt(x[1]-b)+u)}
   $("#erW").textContent=W.length?"Frühzeichen: "+W.join(" · "):"";
 }
-// Laufpensum: Einzellauf +10 % auf den längsten der letzten 30 Tage, Woche +30 % auf den Schnitt der letzten 4 Wochen ohne krank/Urlaub (ab 3 Tagen)
+// Laufpensum: Einzellauf +10 % auf den längsten der letzten 30 Tage, Woche +30 % auf den Schnitt der letzten 4 Wochen mit Läufen, ohne krank/Urlaub (ab 3 Tagen)
 function runLimits(){
   const t=today(),mon=monday(t),R=acts().filter(a=>a.type==="Lauf"&&+a.km),km=(a,b)=>R.filter(x=>x.date>=a&&x.date<b).reduce((n,x)=>n+ +x.km,0),longest=d=>Math.max(0,...R.filter(x=>x.date<d&&x.date>=addD(d,-30)).map(x=>+x.km));
-  const Wk=[];for(let i=1;i<=8&&Wk.length<4;i++){const w=addD(mon,-7*i);if([0,1,2,3,4,5,6].filter(j=>day(addD(w,j)).status).length<3)Wk.push(km(w,addD(w,7)))}
+  const Wk=[];for(let i=1;i<=8&&Wk.length<4;i++){const w=addD(mon,-7*i);const k=km(w,addD(w,7));if(k>0&&[0,1,2,3,4,5,6].filter(j=>day(addD(w,j)).status).length<3)Wk.push(k)}
   const long=R.filter(x=>x.date>=mon&&longest(x.date)&&x.km>longest(x.date)*1.1+.05).sort((a,b)=>b.km-a.km)[0];
   return{single:longest(t)*1.1,week:Wk.length?Wk.reduce((n,v)=>n+v,0)/Wk.length*1.3:0,now:km(mon,addD(mon,7)),long,longMax:long?longest(long.date)*1.1:0}}
 function renderLP(){
@@ -1422,7 +1422,7 @@ function trend(id,K,u){TR[id]=[K,u];
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Keine Daten im Zeitraum</text>`;return}
   if(n>91){const w={};K.forEach(([d,v])=>(w[monday(d)]=w[monday(d)]||[]).push(v));K=Object.keys(w).sort().map(d=>[d,w[d].reduce((a,b)=>a+b,0)/w[d].length])}
-  const vs=K.map(k=>k[1]),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.15||1,lo=mn-pad,hi=mx+pad,L=8,Rr=40,T=10,B=22,iw=W-L-Rr,ih=H-T-B;
+  const vs=K.map(k=>k[1]),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.15||1,lo=mn-pad,hi=mx+pad,L=8,Rr=40,T=18,B=22,iw=W-L-Rr,ih=H-T-B;
   const t0=+pd(addD(t,1-n)),t1=+pd(t),X=d=>L+Math.max(0,(+pd(d)-t0)/(t1-t0))*iw,Y=v=>T+(hi-v)/(hi-lo)*ih;
   let g=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
   [hi,(hi+lo)/2,lo].forEach(v=>g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${d1(v)}</text>`);
