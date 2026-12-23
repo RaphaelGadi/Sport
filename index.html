@@ -558,6 +558,8 @@ section>h2.sec+.kpi{margin-top:var(--g2)}
 .ar1 b{font-weight:600}
 .ar1 .src,.ar1 .z2,.ar2 .src{margin-left:0}
 .akm{margin-left:auto;font-weight:600}
+.sc{min-width:2.4em;text-align:center;font-weight:700;font-size:13px;border-radius:99px;padding:1px 8px;font-variant-numeric:tabular-nums}
+.sc.hi{background:var(--gbg);color:#1c3829}.sc.mid{background:#fdecc8;color:#5c3a0a}.sc.lo{background:var(--rbg);color:#7a1f1f}
 .ar2{margin-top:4px;font-size:13px;color:var(--mut)}
 .ar2 .lnk{margin-left:auto;min-height:32px;padding:4px 2px;font-size:13px}
 .cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
@@ -891,6 +893,7 @@ $("#fCam").addEventListener("change",e=>{const f=e.target.files[0];e.target.valu
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ad]");if(!b)return;const d=b.dataset.dd,x=day(d);x.acts=(x.acts||[]).filter(a=>a.id!==b.dataset.ad);DAYS[d]=x;saveDay(d)});
 
 /* ---------- Ausdauer ---------- */
+const ev=(a=>{const M=new Map;return a=>{if(!M.has(a))M.set(a,runEval(a));return M.get(a)}})();
 function renderA(){
   const A=acts().filter(a=>CARDIO.test(a.type)),now=new Date(),mk=today().slice(0,7);
   const mon=A.filter(a=>a.date.startsWith(mk)),runs=A.filter(a=>a.type==="Lauf");
@@ -903,7 +906,7 @@ function renderA(){
   const mt=(v,l,d)=>`<div class="mt"><b>${esc(v)}</b><span>${esc(l)}${d?"<br>"+esc(fd(d)):""}</span></div>`,best=k=>{const r=runs.filter(x=>+x.km>=k&&x.min).sort((a,b)=>a.min/a.km-b.min/b.km)[0];return r?mt(hms(r.min/r.km*k),k+" km",r.date):mt("–",k+" km")},lg=runs.filter(x=>+x.km).sort((a,b)=>b.km-a.km)[0];
   $("#aBest").innerHTML=best(5)+best(10)+(lg?mt(fmt(lg.km)+" km","längster Lauf",lg.date):mt("–","längster Lauf"));
   $("#aWkl").innerHTML=W.map(w=>`<span>${esc(w.l)}</span>`).join("");
-  $("#aTab").innerHTML=A.length?A.slice(0,150).map(a=>`<div class="ar"><div class="ar1"><span class="ad">${esc(fd(a.date))}</span><b>${esc(a.type)}</b>${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}<span class="n akm">${a.km?fmt(a.km)+" km":""}</span></div><div class="ar2">${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${kindOf(a)?`<select class="src tg shs" data-ss="${esc(a.id)}" aria-label="Schuh"><option value="-">kein Schuh</option>${shoeList().map(x=>`<option value="${esc(x.id)}"${shoeFor(a)?.id===x.id?" selected":""}>${esc(x.n.split(" ").slice(0,2).join(" "))}</option>`).join("")}</select>`:""}<span class="n">${a.type==="Lauf"&&a.km?pace(a.min,a.km)+"/km":a.min?int(a.min)+" min":""}</span>${a.hr?`<span class="n">ø ${int(a.hr)} bpm</span>`:""}${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:`<button class="lnk" data-ah="${esc(a.id)}">löschen</button>`}</div></div>`).join(""):'<p class="ago">Noch keine Aktivitäten.</p>';
+  $("#aTab").innerHTML=A.length?A.slice(0,150).map(a=>`<div class="ar"><div class="ar1"><span class="ad">${esc(fd(a.date))}</span><b>${esc(a.type)}</b>${ev(a)?`<span class="tag">${ev(a).k}</span>`:""}${a.src==="uhr"?'<span class="src">Uhr</span>':""}${isZ2(a)?'<span class="z2">Z2</span>':""}<span class="n akm">${a.km?fmt(a.km)+" km":""}</span>${ev(a)?`<span class="sc ${ev(a).s>=80?"hi":ev(a).s>=60?"mid":"lo"}">${ev(a).s}</span>`:""}</div>${ev(a)?`<div class="ar2">${esc(ev(a).t)}</div>`:""}<div class="ar2">${a.type==="Gehen"?`<button class="src tg" data-io="${esc(a.id)}">${ioOf(a)==="in"?"indoor":"outdoor"}</button>`:""}${kindOf(a)?`<select class="src tg shs" data-ss="${esc(a.id)}" aria-label="Schuh"><option value="-">kein Schuh</option>${shoeList().map(x=>`<option value="${esc(x.id)}"${shoeFor(a)?.id===x.id?" selected":""}>${esc(x.n.split(" ").slice(0,2).join(" "))}</option>`).join("")}</select>`:""}<span class="n">${a.type==="Lauf"&&a.km?pace(a.min,a.km)+"/km":a.min?int(a.min)+" min":""}</span>${a.hr?`<span class="n">ø ${int(a.hr)} bpm</span>`:""}${a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">löschen</button>`:`<button class="lnk" data-ah="${esc(a.id)}">löschen</button>`}</div></div>`).join(""):'<p class="ago">Noch keine Aktivitäten.</p>';
 }
 
 /* ---------- Kraft ---------- */
@@ -1240,6 +1243,21 @@ function doneOn(d,t){const S=all().filter(s=>s.date===d),A=acts().filter(a=>a.da
 function dayDid(d){const S=all().filter(s=>s.date===d),A=acts().filter(a=>a.date===d&&a.type!=="Gehen");if(S.some(s=>s.typ!=="core"))return"Kraft";if(A.length)return A[0].type;if(S.length)return"Core";return""}
 // Minutenwerte [Minute, Puls, Meter]; aufsummierte Meter werden auf Minutenwerte zurückgerechnet
 function mins(a){const m=a.m||[];return m.length>2&&m[m.length-1][2]>800&&m.every((x,i)=>!i||x[2]>=m[i-1][2])?m.map((x,i)=>[x[0],x[1],x[2]-(i?m[i-1][2]:0)]):m}
+const hiBlocks=(m,h)=>{const B=[];let c=[];for(const x of m){if(x[1]>=h)c.push(x);else{if(c.length>=2)B.push(c);c=[]}}if(c.length>=2)B.push(c);return B};
+// Lauf-Bewertung 0-100 gegen die geplante Art laut Wochenplan, ohne passende Planart gegen die erkannte; Richtwert aus Pulsdaten
+function runEval(a){
+  if(a.type!=="Lauf")return null;
+  const hm=hfMax(),z=+prof().z2||140,h=Math.round(hm*.85),m=mins(a).filter(x=>x[1]),B=hiBlocks(m,h),n=B.length,t=B.reduce((s,b)=>s+b.length,0),peak=Math.max(0,...m.map(x=>x[1])),min=+a.min||m.length;
+  const plan=week()[(pd(a.date).getDay()+6)%7],c=v=>Math.max(0,Math.min(1,v)),r=v=>Math.round(v*100);
+  let k=plan==="hiit"?"intervall":["z2","intervall","long"].includes(plan)?plan:n>=2?"intervall":n===1&&t>=8?"tempo":"z2";
+  if(k==="intervall"&&n&&t/n>=8)k="tempo";
+  if(k==="z2"){const sh=m.length>=5?m.filter(x=>x[1]<=z).length/m.length:a.hr?c(1-Math.max(0,a.hr-z)/20):null;return sh==null||!min?null:{k:"Zone 2",s:r(.7*sh+.3*c(min/45)),t:`${r(sh)} % unter ${int(z)} bpm · ${int(min)} min`}}
+  if(m.length<5)return null;
+  if(k==="intervall")return{k:"Intervall",s:r(.4*c(n/4)+.4*c(t/12)+.2*c((peak-hm*.85)/(hm*.07))),t:n<2?"Keine Intervalle erkannt":`${n} Blöcke · ${t} min ab ${h} bpm · Spitze ${int(peak)}`};
+  if(k==="tempo")return{k:"Tempo",s:r(c(t/20)),t:`${t} min ab ${h} bpm in ${n} ${n===1?"Block":"Blöcken"}`};
+  if(!+a.km)return null;
+  const L=Math.max(0,...acts().filter(x=>x.type==="Lauf"&&+x.km&&x.date<a.date&&x.date>=addD(a.date,-30)).map(x=>+x.km));if(!L)return null;
+  const over=a.km>L*1.1+.05;return{k:"Long Run",s:Math.min(r(c(a.km/L)),over?70:100),t:`${fmt(a.km)} km · Grenze ${fmt(L*1.1)} km${over?" · darüber":""}`}}
 const mPace=L=>{const d=L.reduce((s,x)=>s+(+x[2]||0),0);return d?L.length/(d/1000):null};
 const byDate=(a,b)=>a.date<b.date?-1:1;
 function z2Runs(){const z=+prof().z2||140,R=[];for(const a of acts()){if(a.type!=="Lauf")continue;const m=mins(a);
@@ -1356,7 +1374,7 @@ function renderFit(){
   $("#th20").textContent=best?"Beste 20 min (90 Tage): "+pfmt(best.p)+"/km · ø "+int(best.hr)+" bpm · "+fd(best.date):"";
   // HIIT: Blöcke ab 2 Minuten über 85 %
   const h85=Math.round(hm*.85),H=[];
-  for(const a of A){if(!/^(Lauf|HIIT|Rad)$/.test(a.type))continue;const m=mins(a),B=[];let c=[];for(const x of m){if(x[1]>=h85)c.push(x);else{if(c.length>=2)B.push(c);c=[]}}if(c.length>=2)B.push(c);
+  for(const a of A){if(!/^(Lauf|HIIT|Rad)$/.test(a.type))continue;const m=mins(a),B=hiBlocks(m,h85);
     if(B.length>=2||a.type==="HIIT"&&m.length){const all_=B.flat(),p=a.type==="Lauf"&&all_.length?mPace(all_):null;
       H.push(`<div class="hi"><b>${esc(fd(a.date))} · ${esc(a.type)}</b><span>${B.length} ${B.length===1?"Block":"Blöcke"} · ${all_.length} min ab ${h85} bpm · Spitze ${int(Math.max(0,...m.map(x=>x[1]||0)))}${p?" · "+pfmt(p)+"/km":""}</span></div>`)}
     if(H.length>=8)break}
