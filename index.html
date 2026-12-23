@@ -1367,8 +1367,9 @@ const rate=(i,w=RTW[i])=>`<em class="r${i}">${w}</em>`;
 function rateVo2(v){const p=prof();if(!v||p.sex==="w"||!p.dob)return"";const g=VO2R[Math.floor((pd(today())-pd(p.dob))/315576e5/10)];return g?rate(g.filter(x=>v>=x).length):""}
 const rateRhr=v=>rate(v<60?3:v<70?2:v<=80?1:0),rateHrr=v=>rate(v>30?3:v>=20?2:v>12?1:0);
 // HRV gegen die eigenen letzten 60 Tage: außerhalb Mittel ± 1 Standardabweichung
-function rateHrv(h){const L=vKeys().filter(d=>d<h[0]&&d>=addD(h[0],-60)).map(d=>+HL.vit[d].hrv).filter(v=>v>0);if(L.length<14)return"";
-  const m=L.reduce((a,b)=>a+b,0)/L.length,sd=Math.sqrt(L.reduce((a,b)=>a+(b-m)**2,0)/L.length);return h[1]<m-sd?rate(1,"niedrig"):h[1]>m+sd?rate(3,"hoch"):rate(2,"normal")}
+function hrvBand(day_){const L=vKeys().filter(d=>d<day_&&d>=addD(day_,-60)).map(d=>+HL.vit[d].hrv).filter(v=>v>0);if(L.length<14)return null;
+  const m=L.reduce((a,b)=>a+b,0)/L.length,sd=Math.sqrt(L.reduce((a,b)=>a+(b-m)**2,0)/L.length);return[m-sd,m+sd]}
+function rateHrv(h){const s=hrvBand(h[0]);if(!s)return"";return h[1]<s[0]?rate(1,"niedrig"):h[1]>s[1]?rate(3,"hoch"):rate(2,"normal")}
 function renderEr(){
   const R=recovery(),L=recLvl(R.v),T=R.v==null?null:TGT[L];
   const S=sleepScore();
@@ -1440,6 +1441,14 @@ const roF=new ResizeObserver(()=>renderFit());["vVo2","thc","vHrr"].forEach(i=>r
 const RNG=[["30 T",30],["3 M",91],["6 M",182],["1 J",365]],TR={};
 const TC={vVo2:"#f0a23c",vHrr:"#2383e2",vRhr:"#e5604d",vHrv:"#3b82f6",vSl:"#6a5ae0",vResp:"#0f9d8a",vTemp:"#d9730d",vSpo:"#2a9fd6",kgc:"#0f7b6c"};
 const d1=v=>v.toLocaleString("de-AT",{maximumFractionDigits:1});
+// Zonen im Diagramm: Grenzen aufsteigend, dazu Wort und Farbe je Abschnitt von unten
+function zones(id){const c=["red","orange","green","blue"],up=b=>({b,l:RTW.map((w,i)=>[w,c[i]])});
+  if(id==="vVo2"){const p=prof(),g=p.sex!=="w"&&p.dob&&VO2R[Math.floor((pd(today())-pd(p.dob))/315576e5/10)];return g?up(g):null}
+  if(id==="vHrr")return up([12,20,30]);
+  if(id==="vRhr")return{b:[60,70,80],l:RTW.map((w,i)=>[w,c[i]]).reverse()};
+  if(id==="vSl")return{b:[7],l:[["kurz","orange"],["gut","green"]]};
+  if(id==="vHrv"){const x=vKeys().filter(d=>+HL.vit[d].hrv>0),d=x[x.length-1],s=d&&hrvBand(d);return s?{b:s,l:[["niedrig","orange"],["normal","green"],["hoch","blue"]]}:null}
+  return null}
 function trend(id,K,u){TR[id]=[K,u];
   const t=today(),svg=$("#"+id),c=svg.closest(".card"),fig=svg.parentElement,n=ls.get("kt.rng",{})[id]||91;
   if(!c.querySelector(".rng")){fig.insertAdjacentHTML("beforebegin",'<div class="big"></div>');fig.insertAdjacentHTML("afterend",`<div class="seg rng" role="group" aria-label="Zeitraum">${RNG.map(([l,d])=>`<button data-r="${d}" data-c="${id}">${l}</button>`).join("")}</div>`)}
@@ -1450,9 +1459,13 @@ function trend(id,K,u){TR[id]=[K,u];
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Keine Daten im Zeitraum</text>`;return}
   if(n>91){const w={};K.forEach(([d,v])=>(w[monday(d)]=w[monday(d)]||[]).push(v));K=Object.keys(w).sort().map(d=>[d,w[d].reduce((a,b)=>a+b,0)/w[d].length])}
-  const vs=K.map(k=>k[1]),mn=Math.min(...vs),mx=Math.max(...vs),pad=(mx-mn)*.15||1,lo=mn-pad,hi=mx+pad,L=8,Rr=40,T=18,B=22,iw=W-L-Rr,ih=H-T-B;
+  const vs=K.map(k=>k[1]),Z=zones(id);let mn=Math.min(...vs),mx=Math.max(...vs);
+  if(Z){const a=Z.b.find(v=>v>mx),b=[...Z.b].reverse().find(v=>v<mn);if(a!=null)mx=a;if(b!=null)mn=b}
+  const pad=(mx-mn)*.15||1,lo=mn-pad,hi=mx+pad,L=8,Rr=40,T=18,B=22,iw=W-L-Rr,ih=H-T-B;
   const t0=+pd(addD(t,1-n)),t1=+pd(t),X=d=>L+Math.max(0,(+pd(d)-t0)/(t1-t0))*iw,Y=v=>T+(hi-v)/(hi-lo)*ih;
   let g=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
+  if(Z)Z.l.forEach(([w,c],i)=>{const a=Math.max(lo,i?Z.b[i-1]:lo),b=Math.min(hi,i<Z.b.length?Z.b[i]:hi);if(b<=a)return;const y=Y(b),h=Y(a)-y;
+    g+=`<rect x="0" y="${y}" width="${W}" height="${h}" style="fill:var(--${c});opacity:.09"/>`+(h>=13?`<text x="2" y="${y+11}" style="fill:var(--${c});font-size:11px;font-weight:600">${w}</text>`:"")});
   [hi,(hi+lo)/2,lo].forEach(v=>g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${d1(v)}</text>`);
   const P=K.map(k=>[X(k[0]),Y(k[1])]),line=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(""),e=P[P.length-1],r=P.length>45?2.2:4;
   g+=`<path d="${line}L${e[0]},${H-B}L${P[0][0]},${H-B}Z" fill="url(#g${id})"/><path d="${line}" fill="none" stroke="${col}" stroke-width="${r<4?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`;
