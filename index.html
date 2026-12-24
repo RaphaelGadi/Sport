@@ -799,14 +799,14 @@ const GS=()=>ls.get("kt.gs",null);
 function queue(id,op){const o=ls.get("kt.own",{});if(op.del)delete o[id];else o[id]=op.doc;ls.set("kt.own",o);const q=ls.get("kt.q",{});q[id]={...op,t:Date.now()};ls.set("kt.q",q);flush()}
 let flushing=false;
 async function flush(){const g=GS(),q=ls.get("kt.q",{}),ids=Object.keys(q);if(!g||!ids.length||flushing)return;flushing=true;
-  try{const r=await fetch(g.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,ops:ids.map(id=>({id,del:!!q[id].del,doc:q[id].doc}))})});const j=await r.json();
+  try{const r=await fetch(g.url.split("?")[0],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,ops:ids.map(id=>({id,del:!!q[id].del,doc:q[id].doc}))})});const j=await r.json();
     if(j.ok){const n=ls.get("kt.q",{});ids.forEach(id=>{if(n[id]&&n[id].t===q[id].t)delete n[id]});ls.set("kt.q",n);mode="db"}else mode=j.err==="code"?"code":"off"}
   catch(e){mode="off"}flushing=false;status();if(mode==="db"&&Object.keys(ls.get("kt.q",{})).length)flush()}
 async function pull(){const g=GS();if(!g){mode="local";status();return}
-  try{const r=await fetch(g.url+(g.url.includes("?")?"&":"?")+"code="+encodeURIComponent(g.code),{cache:"no-store"});const j=await r.json();
-    if(!j.ok){mode=j.err==="code"?"code":"off";status();return}
+  try{const r=await fetch(g.url.split("?")[0],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,load:true})});const j=await r.json();
+    if(!j.ok||!j.docs){mode=j.err==="code"?"code":"off";status();return}
     if(j.health){HL=j.health;ls.set("kt.hl",HL)}
-    const q=ls.get("kt.q",{}),o=j.docs||{};for(const[id,op]of Object.entries(q)){if(op.del)delete o[id];else o[id]=op.doc}
+    const q=ls.get("kt.q",{}),o=j.docs;for(const[id,op]of Object.entries(q)){if(op.del)delete o[id];else o[id]=op.doc}
     ls.set("kt.own",o);mode="db";absorb(Object.entries(o));fresh();status();renderAll();flush()}
   catch(e){mode="off";status()}}
 async function put(id,doc){queue(id,{doc})}
@@ -1684,7 +1684,7 @@ $("#bkF").addEventListener("change",async e=>{const f=e.target.files[0];e.target
     if(!confirm(E.length+" Einträge wiederherstellen? Vorhandene mit gleicher Kennung werden überschrieben."))return;
     E.forEach(([id,doc])=>queue(id,{doc}));absorb(Object.entries(ls.get("kt.own",{})));renderAll();$("#bkMsg").textContent=E.length+" Einträge wiederhergestellt"}
   catch(x){$("#bkMsg").textContent="Datei nicht lesbar"}});
-$("#gsGo").addEventListener("click",()=>{const url=$("#gsUrl").value.trim(),code=$("#gsCode").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)||!code){$("#gsMsg").textContent="Web-App-Adresse und Code eingeben";return}ls.set("kt.gs",{url,code});$("#gsMsg").textContent="";mode="load";status();pull().then(()=>{$("#gsMsg").textContent=mode==="db"?"Verbunden":mode==="code"?"Code stimmt nicht":"Keine Verbindung"})});
+$("#gsGo").addEventListener("click",()=>{const url=$("#gsUrl").value.trim().split("?")[0],code=$("#gsCode").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)||!code){$("#gsMsg").textContent="Web-App-Adresse und Code eingeben";return}ls.set("kt.gs",{url,code});$("#gsMsg").textContent="";mode="load";status();pull().then(()=>{$("#gsMsg").textContent=mode==="db"?"Verbunden":mode==="code"?"Code stimmt nicht":"Keine Verbindung"})});
 }
 </script>
 </body>
