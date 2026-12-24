@@ -215,6 +215,8 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 
 
 
+<details class="pdet"><summary>Alle Krafteinheiten</summary>
+<div class="card"><div id="list"></div></div></details>
 </section>
 
 <style>
@@ -239,11 +241,9 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <div class="card"><h3 class="gh">Intensität <span>4 Wochen</span></h3><div id="int"></div></div>
 <div class="card"><h3 class="gh">km pro Woche <span>dunkel Laufen · hell Gehen</span></h3>
 <div class="wk" id="aWk"></div><div class="wkl" id="aWkl"></div></div>
-<div class="card"><h3 class="gh">VO2max <span></span></h3><div class="fig2"><svg id="vVo2" role="img" aria-label="VO2max"></svg></div></div>
 <div class="card"><h3 class="gh">Zone-2-Pace <span id="z2h"></span></h3><div class="fig2"><svg id="z2c" role="img" aria-label="Pace bei Zone-2-Puls über die Zeit"></svg></div><p class="mnote">Höher = langsamer</p></div>
 <div class="card"><h3 class="gh">Schwelle <span id="thH"></span></h3><div class="fig2"><svg id="thc" role="img" aria-label="Pace im Schwellenbereich"></svg></div><p class="mnote" id="th20"></p></div>
 <div class="card"><h3 class="gh">HIIT &amp; Intervalle <span id="hiH"></span></h3><div id="hiit"></div><p class="mnote" id="cov"></p></div>
-<div class="card"><h3 class="gh">Erholungspuls <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Erholungspuls"></svg></div><p class="mnote">Pulsabfall 60 s nach Training · höher = fitter</p></div>
 <div class="card"><h2 class="sec">Alle Aktivitäten</h2>
 <div class="al" id="aTab"></div></div>
 </section>
@@ -316,32 +316,34 @@ details.ses summary::-webkit-details-marker{display:none}
 </style>
 <section id="verlauf">
 <h1 class="pt">Statistik</h1>
+<div class="seg seg3" id="stSeg" role="group" aria-label="Bereich"><button data-sp="k">Körper</button><button data-sp="t">Training</button><button data-sp="c">Kalorien</button></div>
+<div data-grp="k" class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
+<div data-grp="k" class="card"><h3 class="gh">Ruhepuls <span></span></h3><div class="fig2"><svg id="vRhr" role="img" aria-label="Ruhepuls 90 Tage"></svg></div></div>
+<div data-grp="k" class="card"><h3 class="gh">HRV <span></span></h3><div class="fig2"><svg id="vHrv" role="img" aria-label="HRV 90 Tage"></svg></div></div>
+<div data-grp="k" class="card"><h3 class="gh">Schlaf <span></span></h3><div class="fig2"><svg id="vSl" role="img" aria-label="Schlaf 90 Tage"></svg></div></div>
+<div data-grp="k" class="card"><h3 class="gh">VO2max <span></span></h3><div class="fig2"><svg id="vVo2" role="img" aria-label="VO2max"></svg></div></div>
+<div data-grp="k" class="card"><h3 class="gh">Erholungspuls <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Erholungspuls"></svg></div><p class="mnote">Pulsabfall 60 s nach Training · höher = fitter</p></div>
+<details class="pdet" data-grp="k" id="mehr"><summary>Weitere Werte</summary>
+<div class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
+<div class="card" id=tempC><h3 class="gh">Temperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Temperatur"></svg></div></div>
+<div class="card" id=spo2C><h3 class="gh">SpO2 <span></span></h3><div class="fig2"><svg id="vSpo" role="img" aria-label="Blutsauerstoff"></svg></div></div>
+</details>
+<div data-grp="t" class="card"><h3 class="gh" style="margin-top:0">Jahresbilanz <span id="motY"></span></h3><div id="mot"></div>
+<h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
+<div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
+<div data-grp="t" class="card"><h3 class="gh">Sportarten <span id="spT"></span></h3><div id="sp"></div></div>
+<div data-grp="t" class="card"><h3 class="gh">Monate <span>Anzahl Einheiten, darunter fehlende Muskeln</span></h3><div id="heat"></div>
+<div class="leg" style="margin-top:10px"><span><i style="background:var(--red)"></i>Kraft</span><span><i style="background:var(--orange)"></i>Core</span><span><i style="background:var(--blue)"></i>Laufen</span><span><i style="background:color-mix(in srgb,var(--blue) 40%,var(--pan))"></i>Gehen</span><span><i style="background:var(--mut)"></i>Rad, HIIT, andere</span></div></div>
+<details class="pdet" data-grp="t"><summary>Krank / Urlaub</summary>
 <div class="card"><h3 class="gh" style="margin-top:0">Krank / Urlaub</h3>
 <div class="pf" style="grid-template-columns:1fr 1fr"><label class="fl">Von<input type="date" id="stV"></label><label class="fl">Bis<input type="date" id="stB"></label></div>
 <div class="row" style="margin-top:12px"><button class="btn" data-st="krank" style="flex:1">krank</button><button class="btn ghost" data-st="urlaub" style="flex:1">Urlaub</button></div>
 <p class="mnote old" id="stM" role="status"></p><div id="stL"></div></div>
-<div class="card"><h3 class="gh" style="margin-top:0">Jahresbilanz <span id="motY"></span></h3><div id="mot"></div>
-<h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
-<div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
-<div class="card"><h3 class="gh">Sportarten <span id="spT"></span></h3><div id="sp"></div></div>
-<div class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
-<div class="card"><h3 class="gh">Ruhepuls <span></span></h3><div class="fig2"><svg id="vRhr" role="img" aria-label="Ruhepuls 90 Tage"></svg></div></div>
-<div class="card"><h3 class="gh">HRV <span></span></h3><div class="fig2"><svg id="vHrv" role="img" aria-label="HRV 90 Tage"></svg></div></div>
-<div class="card"><h3 class="gh">Schlaf <span></span></h3><div class="fig2"><svg id="vSl" role="img" aria-label="Schlaf 90 Tage"></svg></div></div>
-
-<div class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
-<div class="card" id=tempC><h3 class="gh">Temperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Temperatur"></svg></div></div>
-<div class="card" id=spo2C><h3 class="gh">SpO2 <span></span></h3><div class="fig2"><svg id="vSpo" role="img" aria-label="Blutsauerstoff"></svg></div></div>
-
-<div class="seg seg3" id="gSeg" role="group" aria-label="Zeitraum"><button data-g="d">Tage</button><button data-g="w">Wochen</button><button data-g="m">Monate</button></div>
-<div class="card"><h3 class="gh">Kalorienverbrauch <span id="gK"></span></h3><div class="fig2"><svg id="gKc" role="img" aria-label="Kalorienverbrauch"></svg></div>
+</details>
+<div data-grp="c" class="seg seg3" id="gSeg" role="group" aria-label="Zeitraum"><button data-g="d">Tage</button><button data-g="w">Wochen</button><button data-g="m">Monate</button></div>
+<div data-grp="c" class="card"><h3 class="gh">Kalorienverbrauch <span id="gK"></span></h3><div class="fig2"><svg id="gKc" role="img" aria-label="Kalorienverbrauch"></svg></div>
 <div class="leg" id="gKl"><span><i style="background:var(--red)"></i>Verbrauch</span><span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>gegessen</span></div></div>
-<div class="card"><h3 class="gh">Schritte <span id="gS"></span></h3><div class="fig2"><svg id="gSt" role="img" aria-label="Schritte"></svg></div></div>
-
-<div class="card"><h3 class="gh">Monate <span>Anzahl Einheiten, darunter fehlende Muskeln</span></h3><div id="heat"></div>
-<div class="leg" style="margin-top:10px"><span><i style="background:var(--red)"></i>Kraft</span><span><i style="background:var(--orange)"></i>Core</span><span><i style="background:var(--blue)"></i>Laufen</span><span><i style="background:color-mix(in srgb,var(--blue) 40%,var(--pan))"></i>Gehen</span><span><i style="background:var(--mut)"></i>Rad, HIIT, andere</span></div></div>
-<div class="card"><h2 class="sec">Alle Krafteinheiten</h2>
-<div id="list"></div></div>
+<div data-grp="c" class="card"><h3 class="gh">Schritte <span id="gS"></span></h3><div class="fig2"><svg id="gSt" role="img" aria-label="Schritte"></svg></div></div>
 </section>
 
 
@@ -702,6 +704,7 @@ header{background:var(--page);border:0;box-shadow:none}
 .tl b,.kpi b{font-size:clamp(26px,7.5vw,30px);font-variant-numeric:tabular-nums}
 .tl small{font-size:14px;font-weight:600;color:var(--mut)}
 .tl em{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--mut)}
+.off{display:none!important}#er .tl{cursor:pointer}#verlauf .card{scroll-margin-top:var(--g3)}
 .tl em.r0{color:var(--red)}.tl em.r1{color:var(--orange)}.tl em.r2{color:var(--green)}.tl em.r3{color:var(--blue)}
 .tl em[class]{font-weight:600}
 .tl .meter{height:6px;margin:10px 0 0;border-radius:3px}
@@ -1381,11 +1384,13 @@ function renderEr(){
   bigRing("rgE",R.v,RG[L]);
   bigRing("rgS",S&&S.v,["#aec3f2","#6457c4"]);
   rgDetail(R,S);
+  if(rgOpen==="S")$("#rgD").insertAdjacentHTML("beforeend",'<button class="lnk" data-go="k:vSl">Verlauf ansehen ›</button>');
   $("#rgES").textContent=R.v==null?"–":["bereit","moderat","schonen"][L];
   $("#rgTS").textContent=T?"Ziel "+T[0]+"–"+T[1]+" %":"";
   $("#rgSS").textContent=S?hm_(S.sl):"–";
   const st=calc(today()).st,vo2=(k=>k.length?+HL.vit[k[k.length-1]].vo2:0)(vKeys().filter(d=>HL.vit[d].vo2)),hr=hrrList().pop(),kc=((HL.days||{})[today()]||{}).kc;
   $("#er").innerHTML=[["heart","#e0493e","Ruhepuls",R.r?int(R.r[1]):"–","bpm",R.r?rateRhr(Math.round(R.r[1])):""],["pulse","#2f7cf0","HRV",R.h?int(R.h[1]):"–","ms",R.h?rateHrv(R.h):""],["cardio","#0f9d7a","VO2max",vo2?fmt(vo2):"–","",rateVo2(vo2)],["heartDown","#2f7cf0","Erholungspuls",hr?int(hr[1]):"–","bpm",hr?rateHrr(Math.round(hr[1])):""],["bolt","#e27a2b","Aktive kcal",kc?int(kc):"–","kcal"],["run","#c2569b","Schritte",st==null?"–":int(st),""]].map(t=>tile(...t)).join("");
+  ["k:vRhr","k:vHrv","k:vVo2","k:vHrr","c:gKc","c:gSt"].forEach((to,i)=>{const e=$("#er").children[i];e.dataset.go=to;e.tabIndex=0;e.setAttribute("role","button")});
   const W=[];for(const[k,lim,l,u]of[["resp",1.5,"Atemfrequenz","/min"],["temp",.4,"Temperatur"," °C"]]){const x=vLast(k),b=x&&vBase(k,x[0]);if(b!=null&&x[1]-b>=lim)W.push(l+" +"+fmt(x[1]-b)+u)}
   $("#erW").textContent=W.length?"Frühzeichen: "+W.join(" · "):"";
 }
@@ -1481,7 +1486,7 @@ function trend(id,K,u){TR[id]=[K,u];
 document.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=ls.get("kt.rng",{});r[b.dataset.c]=+b.dataset.r;ls.set("kt.rng",r);trend(b.dataset.c,...TR[b.dataset.c])});
 const VIT=[["vRhr","rhr",""],["vHrv","hrv"," ms"],["vSl","sl"," h"],["vResp","resp",""],["vTemp","temp"," °C"],["vSpo","spo2"," %"]];
 function renderKg(){const K=HL.kgs||[];$("#kgcd").style.display=K.length?"":"none";if(K.length)trend("kgc",K," kg")}
-function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort();["resp","temp","spo2"].forEach(k=>$("#"+k+"C").style.display=ks.some(d=>V[d][k])?"":"none");VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u))}
+function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort(),has=["resp","temp","spo2"].filter(k=>ks.some(d=>V[d][k]));["resp","temp","spo2"].forEach(k=>$("#"+k+"C").style.display=has.includes(k)?"":"none");$("#mehr").style.display=has.length?"":"none";VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u))}
 const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl","vResp","vTemp","vSpo"].forEach(i=>roK.observe($("#"+i)));
 function renderO(){
   const mon=monday(today()),W=week(),t=today();let plan_=0,done=0;
@@ -1616,6 +1621,15 @@ async function importHealth(file){
   renderAll();
 }
 $("#impF").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importHealth(f);e.target.value=""});
+
+/* ---------- Statistik-Bereiche ---------- */
+function stShow(g){ls.set("kt.sp",g);document.querySelectorAll("#stSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sp===g));
+  document.querySelectorAll("#verlauf [data-grp]").forEach(e=>e.classList.toggle("off",e.dataset.grp!==g))}
+$("#stSeg").addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(b)stShow(b.dataset.sp)});
+function go(to){const[g,id]=to.split(":");stShow(g);location.hash="verlauf";setTimeout(()=>$("#"+id).closest(".card").scrollIntoView({block:"start"}),80)}
+$("#heute").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+$("#er").addEventListener("keydown",e=>{const b=e.target.closest("[data-go]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(b.dataset.go)}});
+stShow(ls.get("kt.sp","k"));
 
 /* ---------- Routing & Start ---------- */
 const views=["heute","training","ausdauer","essen","verlauf","uebungen"];
