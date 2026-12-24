@@ -1041,10 +1041,9 @@ $("#list").addEventListener("click",async e=>{const b=e.target.closest("button")
 const MUS={brust:"Brust",vschulter:"Vordere Schulter",sschulter:"Seitliche Schulter",hschulter:"Hintere Schulter",bizeps:"Bizeps",trizeps:"Trizeps",unterarm:"Unterarme, Griff",bauch:"Gerader Bauch",schraeg:"Seitlicher Bauch",lat:"Latissimus",oruecken:"Oberer Rücken, Trapez",uruecken:"Unterer Rücken",gesaess:"Gesäß",quad:"Quadrizeps",beinb:"Beinbeuger",adduk:"Adduktoren",waden:"Waden"};
 const EXM=[[/cossack/i,{adduk:1,quad:.5,gesaess:.5}],[/squat|kniebeuge/i,{quad:1,gesaess:.5,adduk:.5}],[/bulgarian|split/i,{quad:1,gesaess:1,adduk:.5,unterarm:.25}],[/deadlift|kreuzheben|rdl/i,{beinb:1,gesaess:1,uruecken:.5,unterarm:.25}],[/glute|bridge|hip thrust/i,{gesaess:1,beinb:.5}],[/pull ?up|klimm|chin/i,{lat:1,bizeps:.5,oruecken:.5,unterarm:.25}],[/rudern|row/i,{oruecken:1,hschulter:.75,lat:.25,bizeps:.5,unterarm:.25}],[/bench|bankdr|liegest|push ?up|dips/i,{brust:1,trizeps:.5,vschulter:.5}],[/schulterdr|shoulder press|military|arnold|overhead/i,{vschulter:1,sschulter:.5,trizeps:.5,oruecken:.25}],[/seitheb|lateral/i,{sschulter:1}],[/face ?pull|reverse fly|butterfly reverse/i,{hschulter:1,oruecken:.5}],[/handtuch|leg curl|beinbeuger/i,{beinb:1,gesaess:.5}],[/curl/i,{bizeps:1,unterarm:.5}],[/french|trizeps|kickback|close grip/i,{trizeps:1}],[/copenhagen/i,{adduk:1,schraeg:1}],[/dead ?bug|crunch|plank|hollow/i,{bauch:1}],[/russian|twist|pallof|side plank|seitst/i,{schraeg:1}],[/step.?up/i,{quad:1,gesaess:1}],[/lunge|ausfallschritt/i,{quad:1,gesaess:1,adduk:.5}],[/hip thrust/i,{gesaess:1,beinb:.5}],[/wall sit/i,{quad:1}],[/tibialis/i,{}],[/suitcase/i,{unterarm:1,schraeg:1,oruecken:.5}],[/superman/i,{uruecken:1,oruecken:.5,gesaess:.5}],[/unterarmstütz/i,{bauch:1,schraeg:.25}],[/dead ?hang/i,{unterarm:1,lat:.25}],[/seitstütz/i,{schraeg:1,gesaess:.5}],[/bird ?dog/i,{uruecken:1,bauch:.5,gesaess:.5}],[/y-t-w/i,{hschulter:1,oruecken:.5}],[/farmer|carry/i,{unterarm:1,oruecken:1,schraeg:.5}],[/wade|calf/i,{waden:1}]];
 const exMus=n=>{for(const[re,m]of EXM)if(re.test(n))return m;return{}};
-const NEED={oruecken:6,hschulter:4,uruecken:2,schraeg:3,bauch:4,gesaess:6,beinb:4,adduk:3,lat:4,unterarm:3,quad:6,brust:3,vschulter:3,waden:4,trizeps:0,bizeps:0,sschulter:0};
-const EX={oruecken:"Rudern",hschulter:"Y-T-W-Heben",uruecken:"Single Leg Deadlift",schraeg:"Copenhagen Plank",bauch:"Dead Bug",gesaess:"Single Leg Glute Bridge",beinb:"Single Leg Deadlift",adduk:"Copenhagen Plank",lat:"Pullups",unterarm:"Dead Hang",quad:"Squat",brust:"Bench Press",vschulter:"Schulterdrücken",waden:"Wadenheben einbeinig"};
+const NEED={oruecken:6,hschulter:4,uruecken:2,schraeg:3,bauch:4,gesaess:6,beinb:4,adduk:3,lat:4,unterarm:3,quad:6,brust:3,vschulter:3,waden:4,trizeps:4,bizeps:4,sschulter:3};
+const EX={oruecken:"Rudern",hschulter:"Y-T-W-Heben",uruecken:"Single Leg Deadlift",schraeg:"Copenhagen Plank",bauch:"Dead Bug",gesaess:"Single Leg Glute Bridge",beinb:"Single Leg Deadlift",adduk:"Copenhagen Plank",lat:"Pullups",unterarm:"Dead Hang",quad:"Squat",brust:"Bench Press",vschulter:"Schulterdrücken",waden:"Wadenheben einbeinig",bizeps:"Bizeps Curls",trizeps:"French Press",sschulter:"Seitheben"};
 const RUN=new Set(["waden"]);
-const OPTIK=Object.keys(NEED).filter(k=>!NEED[k]);
 let mSel=null;
 function musData(){
   const per=$("#mPer").value,M={},src={};Object.keys(MUS).forEach(k=>{M[k]=0;src[k]={}});
@@ -1056,10 +1055,10 @@ function musData(){
     head=S.length?S.length+" Krafteinheiten seit "+fd(from)+", also "+fmt(S.length/(days/7))+" pro Woche.":"Keine Krafteinheiten in diesem Zeitraum."}
   return{M,src,head}
 }
-// Stufe relativ zum Ziel der Muskelgruppe; -1 = ohne Ziel
-const lvl=(v,k)=>!NEED[k]?-1:v<NEED[k]*.5?0:v<NEED[k]?1:v<NEED[k]*1.5?2:3;
-const STF=["fehlt","ausbaufähig","gut","exzellent"],MIT="#9b8ad4";
-const lcol=["var(--red)","var(--orange)","var(--green)","var(--blue)"],grey="color-mix(in srgb,var(--mut) 30%,var(--pan))",lc=L=>L<0?grey:lcol[L];
+// Stufe nach Anteil am Satzziel: unter 25 / 50 / 75 / 100 / 150 %, darüber exzellent
+const lvl=(v,k)=>[.25,.5,.75,1,1.5].filter(g=>v>=NEED[k]*g).length;
+const STF=["fehlt","schwach","ausbaufähig","solide","gut","exzellent"];
+const lcol=["#d64539","#e8742c","#e9a23b","#b5a51f","var(--green)","var(--blue)"];
 const BODY={
  sil:'<circle cx="100" cy="36" r="20"/><rect x="92" y="52" width="16" height="16" rx="4"/><path d="M60 70 Q100 62 140 70 Q150 74 148 96 L136 150 Q130 200 134 232 L66 232 Q70 200 64 150 L52 96 Q50 74 60 70Z"/><path d="M58 74 Q44 80 44 108 L38 200 Q38 216 48 216 Q58 216 58 202 L68 118Z"/><path d="M142 74 Q156 80 156 108 L162 200 Q162 216 152 216 Q142 216 142 202 L132 118Z"/><path d="M66 228 L99 234 L97 330 L94 408 Q92 418 82 418 Q70 418 72 406 L68 330Z"/><path d="M134 228 L101 234 L103 330 L106 408 Q108 418 118 418 Q130 418 128 406 L132 330Z"/>',
  front:[["vschulter",'<ellipse cx="66" cy="86" rx="12" ry="15"/>'],["sschulter",'<ellipse cx="55" cy="92" rx="6" ry="12"/>'],["brust",'<path d="M99 76 L74 80 Q68 100 78 114 Q90 120 99 115Z"/>'],["bizeps",'<ellipse cx="56" cy="130" rx="8" ry="20"/>'],["unterarm",'<ellipse cx="50" cy="178" rx="7" ry="22"/>'],["bauch",'<rect x="89" y="122" width="11" height="76" rx="5"/>'],["schraeg",'<path d="M86 126 Q74 150 76 196 L87 198 Z"/>'],["quad",'<ellipse cx="82" cy="282" rx="13" ry="42"/>'],["adduk",'<ellipse cx="94" cy="262" rx="5" ry="24"/>'],["waden",'<ellipse cx="80" cy="364" rx="7" ry="26"/>']],
@@ -1072,15 +1071,15 @@ function renderM(){
   const per=$("#mPer").value,days=per==="plan"?28:+per,from=addD(today(),-days),rk=acts().filter(a=>a.type==="Lauf"&&a.date>from&&a.date<=today()).reduce((s,a)=>s+(+a.km||0),0)/(days/7);
   if(rk)RUN.forEach(k=>{M[k]+=rk/2.5;src[k]["Laufen"]=rk/2.5});
   $("#mRunTxt").textContent=rk?"Laufen: "+fmt(rk)+" km/Woche, zählt für Waden mit":"";
-  $("#mLeg").innerHTML=STF.map((t,i)=>`<span><i style="background:${lcol[i]}"></i>${t}</span>`).join("")+`<span><i style="background:${MIT}"></i>mitbelastet</span>`;
-  const shp=(list,dx)=>list.map(([k,d])=>{const L=lvl(M[k],k),mit=L<0&&M[k]>0,c=mit?MIT:lc(L),cl="m"+(mSel===k?" sel":"");return`<g transform="translate(${dx},0)"><g class="${cl}" data-m="${k}" fill="${c}">${d}<title>${MUS[k]}: ${mit?"mitbelastet":L<0?"":STF[L]}</title></g><g transform="translate(200,0) scale(-1,1)"><g class="${cl}" data-m="${k}" fill="${c}">${d}</g></g></g>`}).join("");
+  $("#mLeg").innerHTML=STF.map((t,i)=>`<span><i style="background:${lcol[i]}"></i>${t}</span>`).join("");
+  const shp=(list,dx)=>list.map(([k,d])=>{const L=lvl(M[k],k),c=lcol[L],cl="m"+(mSel===k?" sel":"");return`<g transform="translate(${dx},0)"><g class="${cl}" data-m="${k}" fill="${c}">${d}<title>${MUS[k]}: ${STF[L]}</title></g><g transform="translate(200,0) scale(-1,1)"><g class="${cl}" data-m="${k}" fill="${c}">${d}</g></g></g>`}).join("");
   $("#bodySvg").innerHTML=`<g class="sil">${BODY.sil}</g><g class="sil" transform="translate(230,0)">${BODY.sil}</g>`+shp(BODY.front,0)+shp(BODY.back,230)+'<text x="100" y="442">Vorne</text><text x="330" y="442">Hinten</text>';
   mInfo(mSel,M,src);
   const push=M.brust+M.vschulter,pull=M.lat+M.oruecken,q=M.quad,h=M.beinb;
   $("#mRatio").innerHTML=[[pull?fmt(push/pull)+" : 1":"–","Drücken zu Ziehen (Ziel etwa 1 : 1 oder weniger)"],[h?fmt(q/h)+" : 1":"–","Quadrizeps zu Beinbeuger (Ziel unter 1,5 : 1)"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
-  const q_=k=>NEED[k]?M[k]/NEED[k]:9,ord=Object.keys(MUS).sort((a,b)=>q_(a)-q_(b)),sug=ord.filter(k=>lvl(M[k],k)>=0&&lvl(M[k],k)<2);
+  const q_=k=>NEED[k]?M[k]/NEED[k]:9,ord=Object.keys(MUS).sort((a,b)=>q_(a)-q_(b)),sug=ord.filter(k=>lvl(M[k],k)<4);
   const row=(k,tip)=>{const L=lvl(M[k],k);
-    return`<div class="mrow${mSel===k?" sel":""}" data-m="${k}"><b>${MUS[k]}${tip&&EX[k]?`<small> · ${esc(EX[k])}</small>`:""}</b><span class="stf" style="color:${lcol[L]}">${STF[L]}</span></div>`};
+    return`<div class="mrow${mSel===k?" sel":""}" data-m="${k}"><b>${MUS[k]}${tip&&EX[k]?`<small> · ${esc(EX[k])}</small>`:""}</b><span class="stf" style="color:${lcol[L]}">${fmt(M[k])} / ${NEED[k]} · ${STF[L]}</span></div>`};
   $("#mList").innerHTML=`<h3 class="pgh" style="margin-top:0">Vorschläge</h3>`+(sug.length?sug.map(k=>row(k,1)).join(""):'<p class="ago">Alles mindestens gut.</p>')
    +`<details><summary class="lnk" style="display:inline">Alle Muskelgruppen anzeigen</summary>${ord.filter(k=>NEED[k]).map(k=>row(k,0)).join("")}</details>`;
 }
