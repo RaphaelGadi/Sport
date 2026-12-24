@@ -242,8 +242,8 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <div class="card"><h3 class="gh">km pro Woche <span>dunkel Laufen · hell Gehen</span></h3>
 <div class="wk" id="aWk"></div><div class="wkl" id="aWkl"></div></div>
 <div class="card"><h3 class="gh">Zone-2-Pace <span id="z2h"></span></h3><div class="fig2"><svg id="z2c" role="img" aria-label="Pace bei Zone-2-Puls über die Zeit"></svg></div><p class="mnote">Höher = langsamer</p></div>
-<div class="card"><h3 class="gh">Schwelle <span id="thH"></span></h3><div class="fig2"><svg id="thc" role="img" aria-label="Pace im Schwellenbereich"></svg></div><p class="mnote" id="th20"></p></div>
-<div class="card"><h3 class="gh">HIIT &amp; Intervalle <span id="hiH"></span></h3><div id="hiit"></div><p class="mnote" id="cov"></p></div>
+<div class="card"><h3 class="gh">Schwelle <span id="thH"></span></h3><p class="mnote" id="thZ"></p><div class="fig2"><svg id="thc" role="img" aria-label="Pace im Schwellenbereich"></svg></div><p class="mnote" id="th20"></p></div>
+<div class="card"><h3 class="gh">HIIT &amp; Intervalle <span id="hiH"></span></h3><p class="mnote" id="hiZ"></p><div class="fig2"><svg id="hiC" role="img" aria-label="Pace der schnellen Blöcke"></svg></div><p class="mnote" id="hiL"></p><details><summary class="lnk" style="display:inline">Alle Einheiten</summary><div id="hiit"></div></details><p class="mnote" id="cov"></p></div>
 <div class="card"><h2 class="sec">Alle Aktivitäten</h2>
 <div class="al" id="aTab"></div></div>
 </section>
@@ -364,7 +364,7 @@ details.ses summary::-webkit-details-marker{display:none}
 <div class="card"><h2 class="sec">Wochenplan</h2><div class="pf" id="wplan" style="grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr))"></div></div>
 <div class="box"><h3>Profil</h3>
 <div class="pf"><label class="fl">Geburtsdatum<input type="date" id="pDob"></label><label class="fl">Geschlecht<select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label></div>
-<div class="pf"><label class="fl">Größe cm<input type="number" id="pCm" inputmode="decimal"></label><label class="fl">Gewicht kg<input type="number" id="pKg" inputmode="decimal" step="0.1"></label><label class="fl">Zone-2 bis bpm<input type="number" id="pZ2" inputmode="numeric"></label><label class="fl">Maximalpuls<input type="number" id="pMax" inputmode="numeric"></label><label class="fl">Eiweiß g pro kg<input type="number" id="pProt" inputmode="decimal" step="0.1"></label></div>
+<div class="pf"><label class="fl">Größe cm<input type="number" id="pCm" inputmode="decimal"></label><label class="fl">Gewicht kg<input type="number" id="pKg" inputmode="decimal" step="0.1"></label><label class="fl">Zone-2 bis bpm<input type="number" id="pZ2" inputmode="numeric"></label><label class="fl">Maximalpuls<input type="number" id="pMax" inputmode="numeric"></label><label class="fl">Eiweiß g pro kg<input type="number" id="pProt" inputmode="decimal" step="0.1"></label><label class="fl">5-km-Zeit<input type="text" id="pT5" placeholder="mm:ss" autocomplete="off"></label></div>
 <div class="pf"><label class="fl" style="grid-column:1/-1">Ziel<select id="pGoal"><option value="0">Gewicht halten</option><option value="-300">Leichtes Defizit (−300 kcal)</option><option value="-500">Defizit (−500 kcal)</option><option value="250">Aufbau (+250 kcal)</option></select></label></div>
 <p class="mnote" id="pWt"></p></div>
 <div class="card"><h2 class="sec">Datensicherung</h2><div class="row"><button class="btn" id="bkGo">Sichern</button><button class="btn ghost" id="bkIn">Wiederherstellen</button></div><input type="file" id="bkF" accept=".json,application/json" hidden><p class="mnote" id="bkMsg">Datei landet über Teilen in „Dateien“, z. B. iCloud Drive</p></div>
@@ -1058,7 +1058,7 @@ function musData(){
 }
 // Stufe relativ zum Ziel der Muskelgruppe; -1 = ohne Ziel
 const lvl=(v,k)=>!NEED[k]?-1:v<NEED[k]*.5?0:v<NEED[k]?1:v<NEED[k]*1.5?2:3;
-const STF=["fehlt","ausbaufähig","gut","exzellent"];
+const STF=["fehlt","ausbaufähig","gut","exzellent"],MIT="#9b8ad4";
 const lcol=["var(--red)","var(--orange)","var(--green)","var(--blue)"],grey="color-mix(in srgb,var(--mut) 30%,var(--pan))",lc=L=>L<0?grey:lcol[L];
 const BODY={
  sil:'<circle cx="100" cy="36" r="20"/><rect x="92" y="52" width="16" height="16" rx="4"/><path d="M60 70 Q100 62 140 70 Q150 74 148 96 L136 150 Q130 200 134 232 L66 232 Q70 200 64 150 L52 96 Q50 74 60 70Z"/><path d="M58 74 Q44 80 44 108 L38 200 Q38 216 48 216 Q58 216 58 202 L68 118Z"/><path d="M142 74 Q156 80 156 108 L162 200 Q162 216 152 216 Q142 216 142 202 L132 118Z"/><path d="M66 228 L99 234 L97 330 L94 408 Q92 418 82 418 Q70 418 72 406 L68 330Z"/><path d="M134 228 L101 234 L103 330 L106 408 Q108 418 118 418 Q130 418 128 406 L132 330Z"/>',
@@ -1072,8 +1072,8 @@ function renderM(){
   const per=$("#mPer").value,days=per==="plan"?28:+per,from=addD(today(),-days),rk=acts().filter(a=>a.type==="Lauf"&&a.date>from&&a.date<=today()).reduce((s,a)=>s+(+a.km||0),0)/(days/7);
   if(rk)RUN.forEach(k=>{M[k]+=rk/2.5;src[k]["Laufen"]=rk/2.5});
   $("#mRunTxt").textContent=rk?"Laufen: "+fmt(rk)+" km/Woche, zählt für Waden mit":"";
-  $("#mLeg").innerHTML=STF.map((t,i)=>`<span><i style="background:${lcol[i]}"></i>${t}</span>`).join("");
-  const shp=(list,dx)=>list.map(([k,d])=>{const L=lvl(M[k],k),c=lc(L),cl="m"+(mSel===k?" sel":"");return`<g transform="translate(${dx},0)"><g class="${cl}" data-m="${k}" fill="${c}">${d}<title>${MUS[k]}: ${L<0?"":STF[L]}</title></g><g transform="translate(200,0) scale(-1,1)"><g class="${cl}" data-m="${k}" fill="${c}">${d}</g></g></g>`}).join("");
+  $("#mLeg").innerHTML=STF.map((t,i)=>`<span><i style="background:${lcol[i]}"></i>${t}</span>`).join("")+`<span><i style="background:${MIT}"></i>mitbelastet</span>`;
+  const shp=(list,dx)=>list.map(([k,d])=>{const L=lvl(M[k],k),mit=L<0&&M[k]>0,c=mit?MIT:lc(L),cl="m"+(mSel===k?" sel":"");return`<g transform="translate(${dx},0)"><g class="${cl}" data-m="${k}" fill="${c}">${d}<title>${MUS[k]}: ${mit?"mitbelastet":L<0?"":STF[L]}</title></g><g transform="translate(200,0) scale(-1,1)"><g class="${cl}" data-m="${k}" fill="${c}">${d}</g></g></g>`}).join("");
   $("#bodySvg").innerHTML=`<g class="sil">${BODY.sil}</g><g class="sil" transform="translate(230,0)">${BODY.sil}</g>`+shp(BODY.front,0)+shp(BODY.back,230)+'<text x="100" y="442">Vorne</text><text x="330" y="442">Hinten</text>';
   mInfo(mSel,M,src);
   const push=M.brust+M.vschulter,pull=M.lat+M.oruecken,q=M.quad,h=M.beinb;
@@ -1171,7 +1171,8 @@ function renderSug(){
   const lim=runLimits();
   const typ=ty==="core"?"core":"kraft",show=L!==2&&!run&&ty!=="frei";
   const{R,ctx}=show?suggest(typ):{R:[],ctx:""};
-  const info=[ctx,!did&&run&&L!==2&&lim.single?"Einzellauf max. "+fmt(lim.single)+" km":"",!did&&run&&L!==2?"Zone 2 bis "+int(+prof().z2||140)+" bpm":""].filter(Boolean).join(" · ");
+  const PT=!did&&L!==2&&(ty==="intervall"||ty==="hiit")&&L!==1?paceTargets():null;
+  const info=[PT&&PT.I?"schnell "+pfmt(PT.I)+"/km · "+trab():"",ctx,!did&&run&&L!==2&&lim.single?"Einzellauf max. "+fmt(lim.single)+" km":"",!did&&run&&L!==2?"Zone 2 bis "+int(+prof().z2||140)+" bpm":""].filter(Boolean).join(" · ");
   $("#sug").innerHTML=(info?`<p class="mnote" style="margin:0 0 6px">${esc(info)}</p>`:"")+R.map((x,i)=>`<div class="sgr"><div><b>${esc(x.n)}</b><span>${esc(x.s)}</span>${x.why[1]?`<span class="gap">${esc(x.why[1])}</span>`:""}</div><button class="btn ghost" data-sg="${i}" aria-label="${esc(x.n)} zur Einheit">+</button></div>`).join("");
   $("#sugC")._R=R;
 }
@@ -1301,6 +1302,25 @@ function runEval(a){
   const over=a.km>L*1.1+.05;return{k:"Long Run",s:Math.min(r(c(a.km/L)),over?70:100),t:`${fmt(a.km)} km · Grenze ${fmt(L*1.1)} km${over?" · darüber":""}`}}
 const mPace=L=>{const d=L.reduce((s,x)=>s+(+x[2]||0),0);return d?L.length/(d/1000):null};
 const byDate=(a,b)=>a.date<b.date?-1:1;
+// Läufe nach harter Arbeit: Intervall = mind. 2 Blöcke unter 6 min im Mittel, sonst zählt das Schwellen-Pulsband (83-92 %)
+function hardRuns(){const hm=hfMax(),lo=Math.round(hm*.83),hi=Math.round(hm*.92),I=[],T=[];
+  for(const a of acts()){if(a.type!=="Lauf")continue;const{B}=workBlocks(a),all_=B.flat();
+    if(B.length>=2&&all_.length/B.length<6){const p=mPace(all_);if(p)I.push({date:a.date,p,n:B.length,min:all_.length,peak:Math.max(...mins(a).map(x=>x[1]||0))});continue}
+    const L=mins(a).slice(3,-1).filter(x=>x[1]>=lo&&x[1]<=hi&&x[2]>50),p=L.length>=8&&mPace(L);if(p)T.push({date:a.date,p})}
+  return{I:I.sort(byDate),T:T.sort(byDate)}}
+// Schnellste 5 km der letzten 90 Tage als Ersatz für eine Testzeit
+function auto5(){let best=null;const from=addD(today(),-90);
+  for(const a of acts()){if(a.type!=="Lauf"||a.date<from)continue;const c=[];if(+a.km>=5&&a.min)c.push(a.min/a.km);
+    const m=mins(a);let j=0,d=0;for(let i=0;i<m.length;i++){d+=+m[i][2]||0;while(d-(+m[j][2]||0)>=5000)d-=+m[j++][2]||0;if(d>=5000)c.push((i-j+1)/(d/1000))}
+    for(const p of c)if(!best||p<best)best=p}
+  return best}
+// Ziel-Pace: Testzeit (Schwelle = 5-km-Pace + 16 s) gemittelt mit den letzten 3 Einheiten; ohne Testzeit zählen die Einheiten
+function paceTargets(R=hardRuns()){const m=/^(\d{1,2}):([0-5]\d)$/.exec(prof().t5||""),p5=m?(+m[1]+m[2]/60)/5:null,from=addD(today(),-90);
+  const last=L=>{const l=L.filter(x=>x.date>=from).slice(-3);return l.length?l.reduce((s,x)=>s+x.p,0)/l.length:null};
+  const li=last(R.I),lt=last(R.T),a=p5||(li&&lt?null:auto5()),mixP=(f,r)=>p5?(r?(f+r)/2:f):r||f;
+  const I=mixP(a,li);let T=mixP(a&&a+16/60,lt);if(T&&I&&T<=I)T=I+16/60;
+  return{I,T}}
+const trab=()=>Z2P?"Trab "+pfmt(Z2P)+" oder langsamer":"Trab bis Puls unter "+int(+prof().z2||140);
 function z2Runs(){const z=+prof().z2||140,R=[];for(const a of acts()){if(a.type!=="Lauf")continue;const m=mins(a);
   if(m.length){const L=m.slice(5,-1).filter(x=>x[1]>=z-20&&x[1]<=z&&x[2]>50);if(L.length>=10)R.push({date:a.date,p:mPace(L)})}
   else if(a.hr&&a.hr<=z&&a.hr>=z-20&&a.km>=3&&a.min)R.push({date:a.date,p:a.min/a.km})}
@@ -1420,12 +1440,12 @@ function renderFit(){
   trend("vVo2",vKeys().filter(d=>V[d].vo2).map(d=>[d,+V[d].vo2]),"");
   trend("vHrr",hrrList()," bpm");
   // Schwelle: 83–92 % vom Maximalpuls
-  const lo=Math.round(hm*.83),hi=Math.round(hm*.92),T=[];let best=null;
-  for(const a of A){if(a.type!=="Lauf")continue;const m=mins(a).slice(0,-1),L=m.slice(3).filter(x=>x[1]>=lo&&x[1]<=hi&&x[2]>50);
-    if(L.length>=8&&a.date>addD(t,-366))T.push({date:a.date,p:mPace(L)});
+  const lo=Math.round(hm*.83),hi=Math.round(hm*.92),HR=hardRuns(),PT=paceTargets(HR);let best=null;
+  for(const a of A){if(a.type!=="Lauf")continue;const m=mins(a).slice(0,-1);
     if(a.date>addD(t,-91))for(let i=0;i+20<=m.length;i++){const w=m.slice(i,i+20),p=mPace(w),h=w.filter(x=>x[1]);if(p&&h.length>=15&&(!best||p<best.p))best={p,hr:h.reduce((n,x)=>n+x[1],0)/h.length,date:a.date}}}
   $("#thH").textContent=lo+"–"+hi+" bpm";
-  paceChart($("#thc"),T.sort(byDate),"Noch zu wenig Läufe im Schwellenbereich");
+  paceTrend("thc",HR.T,"Noch keine Läufe im Schwellenbereich");
+  $("#thZ").innerHTML=PT.T?`Ziel <b>${pfmt(PT.T)}/km</b>`:"";
   $("#th20").textContent=best?"Beste 20 min (90 Tage): "+pfmt(best.p)+"/km · ø "+int(best.hr)+" bpm · "+fd(best.date):"";
   // HIIT: Blöcke ab 2 Minuten über 85 %
   const h85=Math.round(hm*.85),H=[];
@@ -1434,6 +1454,9 @@ function renderFit(){
       H.push(`<div class="hi"><b>${esc(fd(a.date))} · ${esc(a.type)}</b><span>${B.length} ${B.length===1?"Block":"Blöcke"} · ${all_.length} min ${sp?"schnell":"ab "+h85+" bpm"} · Spitze ${int(Math.max(0,...m.map(x=>x[1]||0)))}${p?" · "+pfmt(p)+"/km":""}</span></div>`)}
     if(H.length>=8)break}
   $("#hiit").innerHTML=H.join("")||'<p class="ago">Noch keine Intervalle erkannt</p>';
+  paceTrend("hiC",HR.I,"Noch keine Intervalle erkannt");
+  $("#hiZ").innerHTML=PT.I?`schnell <b>${pfmt(PT.I)}/km</b> · ${trab()}`:"";
+  const li=HR.I[HR.I.length-1];$("#hiL").textContent=li?"Zuletzt "+fd(li.date)+": "+li.n+" Blöcke · "+li.min+" min · Spitze "+int(li.peak):"";
   const L1=A.filter(a=>a.type==="Lauf"&&a.date>addD(t,-365));
   $("#cov").textContent=L1.length?L1.filter(a=>mins(a).length>=5).length+" von "+L1.length+" Läufen ausgewertet (1 Jahr)":"";
 }
@@ -1446,7 +1469,7 @@ async function setSt(a,b,s){const L=[];for(let d=a;d<=b;d=addD(d,1)){const x=day
   renderAll();for(const[d,x]of L)try{await put("d_"+d,x)}catch(e){}}
 $("#verlauf").addEventListener("click",e=>{const x=e.target.closest("[data-sx]");if(x)return void setSt(...x.dataset.sx.split(","),null);
   const k=e.target.closest("[data-st]");if(!k)return;const a=$("#stV").value,b=$("#stB").value||a,ok=a&&b>=a&&b<=addD(a,92);$("#stM").textContent=ok?"":a?"Zeitraum prüfen":"Von wählen";if(ok)setSt(a,b,k.dataset.st)});
-const roF=new ResizeObserver(()=>renderFit());["vVo2","thc","vHrr"].forEach(i=>roF.observe($("#"+i)));
+const roF=new ResizeObserver(()=>{renderFit();renderZ()});["vVo2","thc","vHrr","hiC","z2c"].forEach(i=>roF.observe($("#"+i)));
 
 // Verlauf: Linie mit Punkten und Fläche, Zeitraum je Diagramm; ab 6 M Wochenmittel
 const RNG=[["30 T",30],["3 M",91],["6 M",182],["1 J",365]],TR={};
@@ -1460,10 +1483,14 @@ function zones(id){const c=["red","orange","green","blue"],up=b=>({b,l:RTW.map((
   if(id==="vSl")return{b:[7],l:[["kurz","orange"],["gut","green"]]};
   if(id==="vHrv"){const x=vKeys().filter(d=>+HL.vit[d].hrv>0),d=x[x.length-1],s=d&&hrvBand(d);return s?{b:s,l:[["niedrig","orange"],["normal","green"],["hoch","blue"]]}:null}
   return null}
+function rngBtns(id,n){const fig=$("#"+id).parentElement;
+  if(!fig.parentElement.querySelector(`.rng [data-c="${id}"]`))fig.insertAdjacentHTML("afterend",`<div class="seg rng" role="group" aria-label="Zeitraum">${RNG.map(([l,d])=>`<button data-r="${d}" data-c="${id}">${l}</button>`).join("")}</div>`);
+  document.querySelectorAll(`[data-c="${id}"]`).forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r===n))}
+function paceTrend(id,R,empty){TR[id]=[R,empty,paceTrend];const n=ls.get("kt.rng",{})[id]||365;rngBtns(id,n);paceChart($("#"+id),R.filter(x=>x.date>addD(today(),-n)),empty)}
 function trend(id,K,u){TR[id]=[K,u];
   const t=today(),svg=$("#"+id),c=svg.closest(".card"),fig=svg.parentElement,n=ls.get("kt.rng",{})[id]||91;
-  if(!c.querySelector(".rng")){fig.insertAdjacentHTML("beforebegin",'<div class="big"></div>');fig.insertAdjacentHTML("afterend",`<div class="seg rng" role="group" aria-label="Zeitraum">${RNG.map(([l,d])=>`<button data-r="${d}" data-c="${id}">${l}</button>`).join("")}</div>`)}
-  c.querySelectorAll("[data-r]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r===n));
+  if(!c.querySelector(".big"))fig.insertAdjacentHTML("beforebegin",'<div class="big"></div>');
+  rngBtns(id,n);
   K=K.filter(k=>k[0]>addD(t,-n));
   const last=K[K.length-1],col=TC[id];
   c.querySelector(".big").innerHTML=last?`<b>${d1(last[1])}<small>${esc(u)}</small></b><span>${esc(fd(last[0]))}</span>`:"";
@@ -1483,7 +1510,7 @@ function trend(id,K,u){TR[id]=[K,u];
   g+=P.slice(0,-1).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#fff" stroke="${col}" stroke-width="${r<4?1.5:2.5}"/>`).join("")+`<circle cx="${e[0]}" cy="${e[1]}" r="10" fill="${col}" opacity=".22"/><circle cx="${e[0]}" cy="${e[1]}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/>`;
   [0,1,2,3].forEach(i=>{const d=addD(t,Math.round((1-n)*(3-i)/3));g+=`<text x="${L+iw*i/3}" y="${H-5}" text-anchor="${i?i<3?"middle":"end":"start"}">${esc(pd(d).toLocaleDateString("de-AT",{day:"numeric",month:"short"}))}</text>`});
   svg.innerHTML=g}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=ls.get("kt.rng",{});r[b.dataset.c]=+b.dataset.r;ls.set("kt.rng",r);trend(b.dataset.c,...TR[b.dataset.c])});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-r][data-c]");if(!b)return;const r=ls.get("kt.rng",{}),c=b.dataset.c,[x,y,f]=TR[c];r[c]=+b.dataset.r;ls.set("kt.rng",r);(f||trend)(c,x,y)});
 const VIT=[["vRhr","rhr",""],["vHrv","hrv"," ms"],["vSl","sl"," h"],["vResp","resp",""],["vTemp","temp"," °C"],["vSpo","spo2"," %"]];
 function renderKg(){const K=HL.kgs||[];$("#kgcd").style.display=K.length?"":"none";if(K.length)trend("kgc",K," kg")}
 function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort(),has=["resp","temp","spo2"].filter(k=>ks.some(d=>V[d][k]));["resp","temp","spo2"].forEach(k=>$("#"+k+"C").style.display=has.includes(k)?"":"none");$("#mehr").style.display=has.length?"":"none";VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u))}
@@ -1501,9 +1528,9 @@ function renderO(){
 function kw(d){const x=new Date(d);x.setDate(x.getDate()+3-((x.getDay()+6)%7));const w1=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
 function paceChart(svg,R,empty){
   const W=svg.clientWidth,H=svg.clientHeight;
-  if(!W)return;if(R.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">${empty}</text>`;return}
+  if(!W)return;if(!R.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">${empty}</text>`;return}
   const L=44,Rr=8,T=10,B=22,iw=W-L-Rr,ih=H-T-B,t0=+pd(R[0].date),t1=Math.max(+pd(R[R.length-1].date),t0+864e5);
-  const ps=R.map(r=>r.p),lo=Math.floor(Math.min(...ps)*2)/2,hi=Math.ceil(Math.max(...ps)*2)/2||lo+1;
+  const ps=R.map(r=>r.p),lo=Math.floor(Math.min(...ps)*2)/2,hi=Math.max(Math.ceil(Math.max(...ps)*2)/2,lo+.5);
   const X=d=>L+(+pd(d)-t0)/(t1-t0)*iw,Y=p=>T+(p-lo)/(hi-lo)*ih;
   let g="";for(let p=lo;p<=hi+1e-9;p+=.5)g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(p)+4}" text-anchor="end">${pfmt(p)}</text>`;
   g+=R.map(r=>`<circle cx="${X(r.date)}" cy="${Y(r.p)}" r="3" fill="color-mix(in srgb,var(--blue) 45%,transparent)"/>`).join("");
@@ -1514,9 +1541,9 @@ function paceChart(svg,R,empty){
   svg.innerHTML=g;
 }
 function renderZ(){
-  const R=z2Runs().filter(r=>r.date>addD(today(),-366)),a=z2Avg(R,addD(today(),-30),today());
+  const R=z2Runs(),a=z2Avg(R,addD(today(),-30),today());
   $("#z2h").textContent=a?"30 Tage "+pfmt(a)+"/km":"";
-  paceChart($("#z2c"),R,"Noch zu wenig Zone-2-Läufe");
+  paceTrend("z2c",R,"Noch keine Zone-2-Läufe");
 }
 function renderWP(){$("#wplan").innerHTML=week().map((t,i)=>`<label class="fl">${WD[i]}<select data-wd="${i}">${Object.entries(WT).map(([k,v])=>`<option value="${k}"${k===t?" selected":""}>${v}</option>`).join("")}</select></label>`).join("")}
 $("#wplan").addEventListener("change",e=>{const s=e.target.closest("[data-wd]");if(!s)return;const w=week().slice();w[+s.dataset.wd]=s.value;WEEK=w;savePlan()});
@@ -1524,7 +1551,7 @@ $("#wplan").addEventListener("change",e=>{const s=e.target.closest("[data-wd]");
 /* ---------- Plan & Profil ---------- */
 function renderP(){
   const P=plan(),p=prof();
-  [["#pDob","dob"],["#pSex","sex"],["#pCm","cm"],["#pKg","kg"],["#pZ2","z2"],["#pMax","hfmax"],["#pGoal","goal"],["#pProt","prot"]].forEach(([s,k])=>{if(document.activeElement!==$(s))$(s).value=p[k]??""});
+  [["#pDob","dob"],["#pSex","sex"],["#pCm","cm"],["#pKg","kg"],["#pZ2","z2"],["#pMax","hfmax"],["#pGoal","goal"],["#pProt","prot"],["#pT5","t5"]].forEach(([s,k])=>{if(document.activeElement!==$(s))$(s).value=p[k]??""});
   $("#pMax").placeholder=DEFPROF.hfmax;
   const kh=[IMP.kg,HL.kg].filter(Boolean).sort((a,b)=>a.d<b.d?1:-1)[0];$("#pWt").textContent=kh?"Health: "+fmt(kh.v)+" kg am "+fd(kh.d)+", der neuere Wert zählt.":"Gewicht aus Health, sobald vorhanden.";
   $("#plan").innerHTML=["kraft","core"].map(t=>`<h3 class="pgh">${TYPN[t]}</h3>`+P.map((q,i)=>[q,i]).filter(([q])=>grp(q)===t).map(([q,i])=>`<div class="pl" data-i="${i}"><b>${esc(q.n)}</b><button class="ib u" data-a="g" aria-label="In andere Einheit verschieben">${t==="kraft"?"→ Core":"→ Kraft"}</button><button class="ib u" data-a="u" aria-label="Einheit umschalten">${esc(q.u)}</button><button class="ib" data-a="up" aria-label="Nach oben"${i?"":" disabled"}>${IC.up}</button><button class="ib" data-a="dn" aria-label="Nach unten"${i<P.length-1?"":" disabled"}>${IC.dn}</button><button class="ib" data-a="x" aria-label="Entfernen">${IC.x}</button></div>`).join("")).join("");
@@ -1534,8 +1561,8 @@ function renderP(){
   $("#alTo").innerHTML=N.map(n=>`<option>${esc(n)}</option>`).join("");
   $("#alList").innerHTML=Object.keys(ALIAS).length?"<table><tbody>"+Object.entries(ALIAS).map(([a,b])=>`<tr><td>${esc(a)} → ${esc(b)}</td><td class="n"><button class="lnk" data-al="${esc(a)}">aufheben</button></td></tr>`).join("")+"</tbody></table>":"";
 }
-["#pDob","#pSex","#pCm","#pKg","#pZ2","#pMax","#pGoal","#pProt"].forEach(s=>$(s).addEventListener("change",()=>{const n=v=>+String(v).replace(",",".");
-  PROF={dob:$("#pDob").value,sex:$("#pSex").value,cm:n($("#pCm").value),kg:n($("#pKg").value),z2:n($("#pZ2").value),hfmax:n($("#pMax").value)||null,goal:+$("#pGoal").value,prot:n($("#pProt").value),kgSet:s==="#pKg"?today():(PROF?.kgSet||"")};savePlan()}));
+["#pDob","#pSex","#pCm","#pKg","#pZ2","#pMax","#pGoal","#pProt","#pT5"].forEach(s=>$(s).addEventListener("change",()=>{const n=v=>+String(v).replace(",",".");
+  PROF={t5:$("#pT5").value.trim(),dob:$("#pDob").value,sex:$("#pSex").value,cm:n($("#pCm").value),kg:n($("#pKg").value),z2:n($("#pZ2").value),hfmax:n($("#pMax").value)||null,goal:+$("#pGoal").value,prot:n($("#pProt").value),kgSet:s==="#pKg"?today():(PROF?.kgSet||"")};savePlan()}));
 $("#plan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.closest(".pl").dataset.i,P=plan().map(q=>({...q}));
   if(b.dataset.a==="u"){P[i].u=P[i].u==="Wdh"?"Sek":"Wdh";P[i].uSet=true}
   if(b.dataset.a==="g")P[i].g=grp(P[i])==="kraft"?"core":"kraft";
