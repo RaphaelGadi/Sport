@@ -264,22 +264,38 @@ $("#exD").addEventListener("click",e=>{if(e.target.id==="exD")$("#exD").close()}
 
 /* ---------- Aktivität im Detail ---------- */
 const ZF=["#a9adb3","#2bbbe6","#9ad63a","#f7d000","#f07c1d"];
-// pts: [Minute, Wert]; flip: kleiner Wert oben (Pace)
-function miniLine(pts,col,fmtV,flip){
-  if(pts.length<3)return"";const W=480,H=120,xm=pts[pts.length-1][0]||1,v=pts.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),d=mx-mn||1;
-  const X=m=>4+m/xm*(W-60),Y=y=>10+(flip?y-mn:mx-y)/d*(H-30);
-  return`<svg class="ml" viewBox="0 0 ${W} ${H}"><path d="${pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
-<text x="${W}" y="14" text-anchor="end">${fmtV(flip?mn:mx)}</text><text x="${W}" y="${H-18}" text-anchor="end">${fmtV(flip?mx:mn)}</text><text x="4" y="${H-2}">0</text><text x="${W-56}" y="${H-2}" text-anchor="end">${int(xm)} min</text></svg>`}
+// pts: [Minute, Wert, Min, Max] (Min/Max optional, ergibt das Band); flip: kleiner Wert oben (Pace)
+function miniLine(pts,col,fmtV,xm,steps,flip){
+  if(pts.length<3)return"";const W=480,H=160,R=W-52,lo=pts.map(p=>p[2]||p[1]),hi=pts.map(p=>p[3]||p[1]),mn=Math.min(...lo),mx=Math.max(...hi),d=mx-mn||1;
+  const X=m=>4+m/(xm||1)*(R-4),Y=y=>10+(flip?y-mn:mx-y)/d*(H-36),line=a=>a.map(([m,y])=>X(m).toFixed(1)+","+Y(y).toFixed(1)).join("L");
+  const st=steps.find(s=>d/s<=4)||steps[steps.length-1],g=[];for(let y=Math.ceil(mn/st)*st;y<=mx;y+=st)g.push(y);
+  const hl=(y,t)=>`<path d="M4,${Y(y).toFixed(1)}H${R}" style="stroke:var(--mut);opacity:.2"/>`+(t?`<text x="${W}" y="${(Y(y)+4).toFixed(1)}" text-anchor="end">${fmtV(y)}</text>`:"");
+  const xs=xm>90?20:10,xt=[0];for(let m=xs;m<xm-xs*.6;m+=xs)xt.push(m);
+  const band=pts.some(p=>p[3]>p[2])?`<path d="M${line(pts.map((p,i)=>[p[0],hi[i]]))}L${line(pts.map((p,i)=>[p[0],lo[i]]).reverse())}Z" fill="${col}" opacity=".18"/>`:"";
+  return`<svg class="ml" viewBox="0 0 ${W} ${H}">${g.map(y=>hl(y,Math.abs(Y(y)-Y(mn))>13&&Math.abs(Y(y)-Y(mx))>13)).join("")}${hl(mn,1)}${hl(mx,1)}${band}<path d="M${line(pts)}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>
+${xt.map(m=>`<text x="${X(m)}" y="${H-4}" text-anchor="${m?"middle":"start"}">${m}</text>`).join("")}<text x="${R}" y="${H-4}" text-anchor="end">${int(xm)} min</text></svg>`}
+// angebrochene oder ausgelaufene Schlussminuten: deutlich langsamer als der Rest
+function ohneAuslauf(p){const v=p.map(x=>x[1]).sort((a,b)=>a-b),grenze=v[v.length>>1]*1.3;let n=p.length;while(n&&p[n-1][1]>grenze)n--;return p.slice(0,n)}
+// Aerobe Entkopplung in %: Meter je Herzschlag, 1. gegen 2. Hälfte; ohne 10 min Einlaufen und Auslauf, nur gleichmäßige Läufe
+function entkopplung(m){
+  let p=m.filter(x=>x[0]>=10&&x[1]&&x[2]>40);
+  const mw=a=>a.reduce((s,v)=>s+v,0)/a.length,med=p.map(x=>x[2]).sort((a,b)=>a-b)[p.length>>1];
+  while(p.length&&p[p.length-1][2]<med/1.3)p.pop();
+  if(p.length<35)return null;
+  const v=p.map(x=>x[2]),av=mw(v);if(Math.sqrt(mw(v.map(x=>(x-av)**2)))/av>.1)return null;
+  const ef=a=>mw(a.map(x=>x[2]))/mw(a.map(x=>x[1])),h=p.length>>1,a=ef(p.slice(0,h));
+  return(a-ef(p.slice(-h)))/a*100}
 function actShow(id){
   const a=acts().find(x=>x.id===id);if(!a)return;
-  const m=a.m||[],hr=m.filter(x=>x[1]).map(x=>[x[0],x[1]]),foot=/^(Lauf|Gehen|Wandern)$/.test(a.type),R=a.rec||[];
+  const m=mins(a),xm=m.length?m[m.length-1][0]:0,hr=m.filter(x=>x[1]).map(x=>[x[0],x[1],x[3],x[4]]),foot=/^(Lauf|Gehen|Wandern)$/.test(a.type),R=a.rec||[];
   const e=R.length&&R[0][0]<=15?R[0][1]:hr.length?hr[hr.length-1][1]:null,r1=R.filter(r=>r[0]>=45&&r[0]<=75).sort((p,q)=>Math.abs(p[0]-60)-Math.abs(q[0]-60))[0];
   const K=[["Dauer",a.min?hms(+a.min):"–"],["Distanz",a.km?fmt(a.km)+" km":"–"]];
   if(a.km&&a.min)K.push(foot?["Ø Pace",pace(a.min,a.km)+"/km"]:["Ø Tempo",d1(a.km/a.min*60)+" km/h"]);
   K.push(["Ø Puls",a.hr?int(a.hr):"–"],["Max. Puls",a.hx?int(a.hx):"–"],["kcal",a.kcal?int(a.kcal):"–"],["Erholung 1 min",e&&r1&&e>r1[1]?"−"+int(e-r1[1]):"–"]);
+  if(a.type==="Lauf"){const k=entkopplung(m);K.push(["Entkopplung",k==null?"–":d1(k)+" %"])}
   let h=`<div class="ak">${K.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>`;
-  if(hr.length>2)h+=`<h4>Puls</h4>${miniLine(hr,"#e5604d",int)}`;
-  if(foot){const P=m.filter(x=>x[2]>40).map(x=>[x[0],1000/x[2]]);if(P.length>2)h+=`<h4>Pace</h4>${miniLine(P,"#2383e2",v=>pace(v,1),true)}`}
+  if(hr.length>2)h+=`<h4>Puls</h4>${miniLine(hr,"#e5604d",int,xm,[5,10,20,30])}`;
+  if(foot){const P=ohneAuslauf(m.filter(x=>x[2]>40).map(x=>[x[0],1000/x[2]]));if(P.length>2)h+=`<h4>Pace</h4>${miniLine(P,"#2383e2",v=>pace(v,1),xm,[1/12,1/6,.25,.5,1,2,5],true)}`}
   if(hr.length){const mh=hfMax(),z=[0,0,0,0,0];hr.forEach(x=>z[Math.max(0,Math.min(4,Math.floor(x[1]/mh*10)-5))]++);
     h+=`<h4>Pulszonen</h4>${z.map((n,i)=>`<div class="zr"><span>Z${i+1} ${i?"ab "+int(mh*(.5+i/10)):"unter "+int(mh*.6)}</span><i><u style="width:${n/hr.length*100}%;background:${ZF[i]}"></u></i><span class="n">${n} min</span></div>`).join("")}`}
   $("#acT").textContent=a.type+" · "+fdl(a.date);$("#acB").innerHTML=h;$("#acD").showModal()}
@@ -580,7 +596,7 @@ function doneOn(d,t){const S=all().filter(s=>s.date===d),A=acts().filter(a=>a.da
   return false}
 function dayDid(d){const S=all().filter(s=>s.date===d),A=acts().filter(a=>a.date===d&&a.type!=="Gehen");if(S.some(s=>s.typ!=="core"))return"Kraft";if(A.length)return A[0].type;if(S.length)return"Core";return""}
 // Minutenwerte [Minute, Puls, Meter]; aufsummierte Meter werden auf Minutenwerte zurückgerechnet
-function mins(a){const m=a.m||[];return m.length>2&&m[m.length-1][2]>800&&m.every((x,i)=>!i||x[2]>=m[i-1][2])?m.map((x,i)=>[x[0],x[1],x[2]-(i?m[i-1][2]:0)]):m}
+function mins(a){const m=a.m||[];return m.length>2&&m[m.length-1][2]>800&&m.every((x,i)=>!i||x[2]>=m[i-1][2])?m.map((x,i)=>[x[0],x[1],x[2]-(i?m[i-1][2]:0),...x.slice(3)]):m}
 const hiBlocks=(m,h)=>{const B=[];let c=[];for(const x of m){if(x[1]>=h)c.push(x);else{if(c.length>=2)B.push(c);c=[]}}if(c.length>=2)B.push(c);return B};
 // Harte Blöcke: Pace mind. 20 % schneller als Zone 2 (ab 1 min, Puls bis 80 % HFmax, mind. 2 Blöcke), sonst Puls über 85 % (ab 2 min)
 let Z2P;
