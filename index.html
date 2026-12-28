@@ -297,7 +297,8 @@ details.ses summary::-webkit-details-marker{display:none}
 .mus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
 .body{position:relative;width:100%;aspect-ratio:430/450;max-height:520px}
 .body svg{position:absolute;inset:0;width:100%;height:100%}
-.body .sil{fill:var(--pan);stroke:var(--line);stroke-width:1.2}
+.body .sil{fill:var(--pan);stroke:none}
+.body .deko{fill:var(--line)}
 .body .m{stroke:var(--bg);stroke-width:1.2;cursor:pointer;transition:opacity .15s}
 .body .m.sel{stroke:var(--ink);stroke-width:2.4}
 .body text{font:13px var(--sans);fill:var(--mut);text-anchor:middle;paint-order:normal;stroke:none}
@@ -322,6 +323,11 @@ details.ses summary::-webkit-details-marker{display:none}
 <div data-grp="k" class="card"><h3 class="gh">Ruhepuls <span></span></h3><div class="fig2"><svg id="vRhr" role="img" aria-label="Ruhepuls 90 Tage"></svg></div></div>
 <div data-grp="k" class="card"><h3 class="gh">HRV <span></span></h3><div class="fig2"><svg id="vHrv" role="img" aria-label="HRV 90 Tage"></svg></div></div>
 <div data-grp="k" class="card"><h3 class="gh">Schlaf <span></span></h3><div class="fig2"><svg id="vSl" role="img" aria-label="Schlaf 90 Tage"></svg></div></div>
+<div data-grp="k" class="card"><h3 class="gh">Schlafbilanz <span></span></h3><div class="fig2"><svg id="vBal" role="img" aria-label="Schlafbilanz"></svg></div><p class="mnote">7 Nächte, Ziel je 8 h</p></div>
+<div data-grp="k" class="card"><h3 class="gh">Einschlafzeit <span></span></h3><div class="fig2"><svg id="vBed" role="img" aria-label="Einschlafzeit"></svg></div></div>
+<div data-grp="k" class="card"><h3 class="gh">Aufwachzeit <span></span></h3><div class="fig2"><svg id="vWake" role="img" aria-label="Aufwachzeit"></svg></div></div>
+<div data-grp="k" class="card" id=shrC><h3 class="gh">Schlafpuls <span></span></h3><div class="fig2"><svg id="vShr" role="img" aria-label="Schlafpuls"></svg></div></div>
+<div data-grp="k" class="card" id=dipC><h3 class="gh">Pulsabfall im Schlaf <span></span></h3><div class="fig2"><svg id="vDip" role="img" aria-label="Pulsabfall im Schlaf"></svg></div><p class="mnote">gegenüber den wachen Stunden</p></div>
 <div data-grp="k" class="card"><h3 class="gh">VO2max <span></span></h3><div class="fig2"><svg id="vVo2" role="img" aria-label="VO2max"></svg></div></div>
 <div data-grp="k" class="card"><h3 class="gh">Erholungspuls <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Erholungspuls"></svg></div><p class="mnote">Pulsabfall 60 s nach Training · höher = fitter</p></div>
 <details class="pdet" data-grp="k" id="mehr"><summary>Weitere Werte</summary>

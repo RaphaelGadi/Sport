@@ -35,7 +35,10 @@ const setTxt=ss=>ss.map(x=>x.w?x.r+"×"+fmt(x.w):x.r).join(" · ");
 const exNames=()=>{const s=new Set(plan().map(p=>p.n));all().forEach(x=>x.items.forEach(i=>s.add(i.ex)));return[...s].sort((a,b)=>a.localeCompare(b,"de"))};
 const day=d=>DAYS[d]||{kind:"day",date:d,steps:null,food:[],acts:[]};
 const hm2m=x=>{const m=String(x||"").match(/(\d{1,2}):?(\d{2})/);return m?+m[1]*60+ +m[2]:null};
-function acts(){const m=[];for(const d of Object.values(DAYS))for(const a of d.acts||[])m.push({...a,date:d.date,src:"hand"});const U=IMP.w.map(w=>({...w,src:"uhr"})),ids=new Set(U.map(w=>w.id));const st={},sh={},kb=w=>w.k||w.t==="Training";for(const w of IMP.w){const t=hm2m(w.id.slice(11,16));if(t!=null)(st[w.date]=st[w.date]||[]).push(t)}for(const w of HL.w||[])if(!kb(w)){const t=hm2m(w.hm);if(t!=null)(sh[w.d]=sh[w.d]||[]).push(t)}let S;for(const w of HL.w||[]){const t=hm2m(w.hm),near=L=>(L[w.d]||[]).some(x=>Math.abs(x-t)<=10);if(t!=null&&(near(st)||kb(w)&&near(sh))){const u=(w.m||w.rec||w.hx)&&U.find(x=>x.date===w.d&&Math.abs((hm2m(x.id.slice(11,16))??-99)-t)<=10);if(u){u.m=w.m;u.rec=w.rec;u.hx=w.hx}continue}let type=typeDe(w.t);if(w.t==="Training"){S=S||all();const L=S.filter(s=>s.date===w.d);type=L.some(s=>s.typ!=="core")?"Kraft":L.length?"Core":"Sonstiges"}const id="w"+w.d+w.hm+type;if(ids.has(id))continue;ids.add(id);U.push({id,date:w.d,type,io:w.io||null,km:w.km?Math.round(w.km*100)/100:null,min:w.min||null,hr:w.hr?Math.round(w.hr):null,kcal:w.kcal?Math.round(w.kcal):null,m:w.m,rec:w.rec,hx:w.hx,src:"uhr"})}
+// Während des Zeichnens nur einmal zusammensetzen
+let actsM=null,drawing=false;
+function acts(){if(!drawing)return actsNeu();return(actsM||(actsM=actsNeu())).slice()}
+function actsNeu(){const m=[];for(const d of Object.values(DAYS))for(const a of d.acts||[])m.push({...a,date:d.date,src:"hand"});const U=IMP.w.map(w=>({...w,src:"uhr"})),ids=new Set(U.map(w=>w.id));const st={},sh={},kb=w=>w.k||w.t==="Training";for(const w of IMP.w){const t=hm2m(w.id.slice(11,16));if(t!=null)(st[w.date]=st[w.date]||[]).push(t)}for(const w of HL.w||[])if(!kb(w)){const t=hm2m(w.hm);if(t!=null)(sh[w.d]=sh[w.d]||[]).push(t)}let S;for(const w of HL.w||[]){const t=hm2m(w.hm),near=L=>(L[w.d]||[]).some(x=>Math.abs(x-t)<=10);if(t!=null&&(near(st)||kb(w)&&near(sh))){const u=(w.m||w.rec||w.hx)&&U.find(x=>x.date===w.d&&Math.abs((hm2m(x.id.slice(11,16))??-99)-t)<=10);if(u){u.m=w.m;u.rec=w.rec;u.hx=w.hx}continue}let type=typeDe(w.t);if(w.t==="Training"){S=S||all();const L=S.filter(s=>s.date===w.d);type=L.some(s=>s.typ!=="core")?"Kraft":L.length?"Core":"Sonstiges"}const id="w"+w.d+w.hm+type;if(ids.has(id))continue;ids.add(id);U.push({id,date:w.d,type,io:w.io||null,km:w.km?Math.round(w.km*100)/100:null,min:w.min||null,hr:w.hr?Math.round(w.hr):null,kcal:w.kcal?Math.round(w.kcal):null,m:w.m,rec:w.rec,hx:w.hx,src:"uhr"})}
   // Uhr meldet Kraft, in der App steht an dem Tag nur Core: als Core zählen
   S=S||all();for(const u of U)if(u.type==="Kraft"){const L=S.filter(s=>s.date===u.date);if(L.length&&L.every(s=>s.typ==="core"))u.type="Core"}
   const hid=new Set(HIDE);return m.concat(U).filter(a=>!hid.has(a.id)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
@@ -51,11 +54,14 @@ async function flush(){const g=GS(),q=ls.get("kt.q",{}),ids=Object.keys(q);if(!g
   catch(e){mode="off"}flushing=false;status();if(mode==="db"&&Object.keys(ls.get("kt.q",{})).length)flush()}
 async function pull(){const g=GS();if(!g){mode="local";status();return}
   if(loading)return;loading=true;status();
-  try{const r=await fetch(g.url.split("?")[0],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,load:true})});const j=await r.json();
+  try{const r=await fetch(g.url.split("?")[0],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,load:true,have:ls.get("kt.hl",null)?HL.key:undefined})});const j=await r.json();
     if(!j.ok||!j.docs){mode=j.err==="code"?"code":"off";return}
-    if(j.health){HL=j.health;ls.set("kt.hl",HL)}
+    const neu=!!j.health&&JSON.stringify(j.health)!==JSON.stringify(HL);if(j.health){HL=j.health;ls.set("kt.hl",HL)}
     const q=ls.get("kt.q",{}),o=j.docs;for(const[id,op]of Object.entries(q)){if(op.del)delete o[id];else o[id]=op.doc}
-    ls.set("kt.own",o);mode="db";absorb(Object.entries(o));fresh();renderAll();flush()}
+    mode="db";
+    // Unverändert: nichts neu zeichnen
+    if(neu||drawn!==today()||JSON.stringify(o)!==JSON.stringify(ls.get("kt.own",{}))){ls.set("kt.own",o);absorb(Object.entries(o));fresh();renderAll()}
+    flush()}
   catch(e){mode="off"}
   finally{loading=false;status()}}
 async function put(id,doc){queue(id,{doc})}
@@ -334,10 +340,32 @@ function musData(){
 const lvl=(v,k)=>[.25,.5,.75,1,1.25,1.5].filter(g=>v>=NEED[k]*g).length;
 const STF=["minimal","schwach","ausbaufähig","solide","gut","sehr gut","exzellent"];
 const lcol=["#a9adb3","#f07c1d","#f7d000","#9ad63a","#12763a","#2bbbe6","#2436b8"];
+// Eigene Zeichnung, nur linke Körperhälfte; die rechte wird gespiegelt
 const BODY={
- sil:'<circle cx="100" cy="36" r="20"/><rect x="92" y="52" width="16" height="16" rx="4"/><path d="M60 70 Q100 62 140 70 Q150 74 148 96 L136 150 Q130 200 134 232 L66 232 Q70 200 64 150 L52 96 Q50 74 60 70Z"/><path d="M58 74 Q44 80 44 108 L38 200 Q38 216 48 216 Q58 216 58 202 L68 118Z"/><path d="M142 74 Q156 80 156 108 L162 200 Q162 216 152 216 Q142 216 142 202 L132 118Z"/><path d="M66 228 L99 234 L97 330 L94 408 Q92 418 82 418 Q70 418 72 406 L68 330Z"/><path d="M134 228 L101 234 L103 330 L106 408 Q108 418 118 418 Q130 418 128 406 L132 330Z"/>',
- front:[["vschulter",'<ellipse cx="66" cy="86" rx="12" ry="15"/>'],["sschulter",'<ellipse cx="55" cy="92" rx="6" ry="12"/>'],["brust",'<path d="M99 76 L74 80 Q68 100 78 114 Q90 120 99 115Z"/>'],["bizeps",'<ellipse cx="56" cy="130" rx="8" ry="20"/>'],["unterarm",'<ellipse cx="50" cy="178" rx="7" ry="22"/>'],["bauch",'<rect x="89" y="122" width="11" height="76" rx="5"/>'],["schraeg",'<path d="M86 126 Q74 150 76 196 L87 198 Z"/>'],["quad",'<ellipse cx="82" cy="282" rx="13" ry="42"/>'],["adduk",'<ellipse cx="94" cy="262" rx="5" ry="24"/>'],["waden",'<ellipse cx="80" cy="364" rx="7" ry="26"/>']],
- back:[["oruecken",'<path d="M100 60 L78 76 L86 122 L100 132Z"/>'],["hschulter",'<ellipse cx="66" cy="86" rx="12" ry="15"/>'],["lat",'<path d="M82 102 Q70 132 82 172 L97 156 L92 120Z"/>'],["trizeps",'<ellipse cx="56" cy="130" rx="8" ry="20"/>'],["unterarm",'<ellipse cx="50" cy="178" rx="7" ry="22"/>'],["uruecken",'<rect x="89" y="150" width="11" height="48" rx="5"/>'],["gesaess",'<ellipse cx="86" cy="226" rx="15" ry="17"/>'],["beinb",'<ellipse cx="83" cy="290" rx="12" ry="38"/>'],["waden",'<ellipse cx="81" cy="362" rx="10" ry="27"/>']]
+ sil:'M100 55L91 55L90 68C83 75 72 75 63 79C51 82 44 93 44 108C44 122 42 134 39 148C35 160 33 176 31 192L28 214C23 222 22 233 26 238L32 240C37 235 38 226 38 218C44 201 50 184 52 168C57 153 60 138 62 123C65 132 68 140 70 150C73 164 74 178 74 192C70 204 66 218 66 232C64 264 68 294 74 316C76 326 74 332 74 340C70 358 72 376 78 397L80 416C78 423 70 427 70 432L90 434C93 428 92 420 90 414C92 394 97 370 95 348C95 338 92 332 93 322C96 296 99 266 100 240Z',
+ front:{deko:"M91 67C86 72 78 76 71 78L90 79L96 70ZM82 340C85 360 86 386 84 410L80 410C82 388 81 362 80 342ZM72 196C78 200 86 214 98 226L84 221C78 214 73 206 72 196Z",
+  sschulter:"M58 82C50 85 46 95 45 108C45 112 47 116 50 117C51 103 55 91 62 83Z",
+  vschulter:"M64 82C69 79 75 80 78 83C69 90 63 101 59 114C56 117 53 119 51 117C52 101 56 87 64 82Z",
+  brust:"M99 82C91 80 84 80 79 83C71 90 64 101 62 113C68 122 77 127 87 125C94 124 98 121 99 118Z",
+  bizeps:"M52 120C56 114 61 116 61 123C60 136 56 149 49 155C45 156 43 150 44 143C45 133 48 126 52 120Z",
+  unterarm:"M43 157C46 160 50 159 52 162C50 180 44 199 37 214L30 213C32 197 35 180 38 167C39 162 41 159 43 157Z",
+  bauch:"M89 129Q94 126 99 128L99 143L88 144Q88 135 89 129ZM88 147L99 146L99 160L88 161ZM88 164L99 163L99 177L89 178ZM89 181L99 180L99 212Q92 205 89 181Z",
+  schraeg:"M70 129C75 130 81 128 86 128C84 148 84 172 86 195C82 196 78 194 76 192C76 171 74 149 70 129Z",
+  adduk:"M98 232C94 233 89 230 85 226C87 248 90 268 94 284C97 270 99 252 98 232Z",
+  quad:"M72 219C66 237 67 272 74 309C77 313 80 311 80 305C76 275 74 247 78 222ZM80 224C78 250 79 282 83 307C86 309 88 305 89 299C90 271 88 244 82 224ZM91 279C88 292 85 304 86 315C90 321 94 315 94 305C95 293 94 285 91 279Z",
+  waden:"M76 339C70 355 72 375 78 395C80 396 81 392 81 386C78 369 78 353 79 341ZM89 340C94 352 93 368 89 383C86 372 85 357 87 344Z"},
+ back:{deko:"M75 90C68 96 62 103 60 112C68 117 78 116 87 110C85 101 81 94 75 90ZM80 390C83 398 86 398 89 390L87 412L82 412Z",
+  oruecken:"M99 58L93 60C90 72 80 76 68 80C78 84 86 92 90 106C93 121 96 133 99 144Z",
+  hschulter:"M65 82C55 82 46 92 45 108C49 112 53 112 56 110C61 100 69 92 77 87C73 83 69 82 65 82Z",
+  trizeps:"M55 114C60 115 61 121 60 128C58 140 54 150 49 155C46 153 43 148 44 141C45 129 48 118 55 114Z",
+  unterarm:"M43 157C46 160 50 159 52 162C50 180 44 199 37 214L30 213C32 197 35 180 38 167C39 162 41 159 43 157Z",
+  lat:"M66 118C72 122 82 120 88 114C91 128 95 144 98 156C95 167 91 177 85 181C79 173 74 163 72 149C69 137 66 128 66 118Z",
+  uruecken:"M99 152C96 167 91 180 87 187L88 204L99 209Z",
+  schraeg:"M73 167C76 176 81 182 85 186L77 197C76 187 75 177 73 167Z",
+  gesaess:"M98 213C90 204 77 204 71 215C66 228 67 244 74 251C84 256 95 251 98 242Z",
+  beinb:"M69 258C68 278 72 300 78 320L82 317C80 297 80 277 80 258ZM83 258C84 278 84 298 87 322C92 320 94 306 95 294C96 278 96 266 95 256C91 258 87 259 83 258Z",
+  adduk:"M97 250C94 254 92 262 93 272L95 290C97 278 99 262 97 250Z",
+  waden:"M76 335C71 346 71 366 78 379C82 377 84 367 84 357C84 346 81 338 76 335ZM86 335C93 342 96 361 89 377C85 373 84 363 84 355C84 346 85 340 86 335Z"}
 };
 function renderM(){
   document.querySelectorAll("#mSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===$("#mPer").value));
@@ -347,8 +375,9 @@ function renderM(){
   if(rk)RUN.forEach(k=>{M[k]+=rk/2.5;src[k]["Laufen"]=rk/2.5});
   $("#mRunTxt").textContent=rk?"Laufen: "+fmt(rk)+" km/Woche, zählt für Waden mit":"";
   $("#mLeg").innerHTML=STF.map((t,i)=>`<span><i style="background:${lcol[i]}"></i>${t}</span>`).join("");
-  const shp=(list,dx)=>list.map(([k,d])=>{const L=lvl(M[k],k),c=lcol[L],cl="m"+(mSel===k?" sel":"");return`<g transform="translate(${dx},0)"><g class="${cl}" data-m="${k}" fill="${c}">${d}<title>${MUS[k]}: ${STF[L]}</title></g><g transform="translate(200,0) scale(-1,1)"><g class="${cl}" data-m="${k}" fill="${c}">${d}</g></g></g>`}).join("");
-  $("#bodySvg").innerHTML=`<g class="sil">${BODY.sil}</g><g class="sil" transform="translate(230,0)">${BODY.sil}</g>`+shp(BODY.front,0)+shp(BODY.back,230)+'<text x="100" y="442">Vorne</text><text x="330" y="442">Hinten</text>';
+  const two=h=>h+`<g transform="translate(200,0) scale(-1,1)">${h}</g>`;
+  const fig=(S,dx)=>{const{deko,...G}=S;return`<g transform="translate(${dx},0)">${two(`<path class="sil" d="${BODY.sil}"/>`)}<circle class="sil" cx="100" cy="34" r="19"/>${two(`<path class="deko" d="${deko}"/>`)}${Object.entries(G).map(([k,d])=>{const L=lvl(M[k],k);return two(`<path class="m${mSel===k?" sel":""}" data-m="${k}" fill="${lcol[L]}" d="${d}"><title>${MUS[k]}: ${STF[L]}</title></path>`)}).join("")}</g>`};
+  $("#bodySvg").innerHTML=fig(BODY.front,0)+fig(BODY.back,230)+'<text x="100" y="448">Vorne</text><text x="330" y="448">Hinten</text>';
   mInfo(mSel,M,src);
   const push=M.brust+M.vschulter,pull=M.lat+M.oruecken,q=M.quad,h=M.beinb;
   $("#mRatio").innerHTML=[[pull?fmt(push/pull)+" : 1":"–","Drücken zu Ziehen (Ziel etwa 1 : 1 oder weniger)"],[h?fmt(q/h)+" : 1":"–","Quadrizeps zu Beinbeuger (Ziel unter 1,5 : 1)"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
@@ -362,7 +391,8 @@ function mInfo(k,M,src){
   if(!k){$("#mInfo").innerHTML="";return}
   const names=[...new Set([...Object.keys(src[k]),...plan().map(p=>p.n),...LIB.map(x=>x.n)])].filter(n=>n!=="Laufen"&&exMus(n)[k]&&!/farmer|carry|suitcase/i.test(n));
   names.sort((a,b)=>(src[k][b]||0)-(src[k][a]||0)||exMus(b)[k]-exMus(a)[k]);
-  $("#mInfo").innerHTML=`<h3 class="pgh">${MUS[k]} · ${fmt(M[k])}${NEED[k]?" / "+NEED[k]:""} Sätze</h3>`+names.slice(0,8).map(n=>`<div class="mx"><div><b>${esc(n)}</b> <span>${src[k][n]?fmt(src[k][n])+" Sätze":exMus(n)[k]<1?"hilft mit":""}</span></div><button class="ib" data-mx="${esc(n)}" aria-label="${esc(n)} zur Einheit">+</button></div>`).join("");
+  const last=all().filter(s=>s.items.some(i=>(exMus(i.ex)[k]||0)>=.5)).map(s=>s.date).sort().pop(),ago=last?Math.round((pd(today())-pd(last))/864e5):null;
+  $("#mInfo").innerHTML=`<h3 class="pgh">${MUS[k]} · ${fmt(M[k])}${NEED[k]?" / "+NEED[k]:""} Sätze</h3><p class="mnote">Zuletzt trainiert: ${ago==null?"–":ago===0?"heute":ago===1?"gestern":"vor "+ago+" Tagen"}</p>`+names.slice(0,8).map(n=>`<div class="mx"><div><b>${esc(n)}</b> <span>${src[k][n]?fmt(src[k][n])+" Sätze":exMus(n)[k]<1?"hilft mit":""}</span></div><button class="ib" data-mx="${esc(n)}" aria-label="${esc(n)} zur Einheit">+</button></div>`).join("");
 }
 function addEx(n){
   const x=LIB.find(y=>y.n===n),t=x?x.t:grp(plan().find(p=>p.n===n)||{n});
@@ -668,8 +698,10 @@ const rate=(i,w=RTW[i])=>`<em class="r${i}">${w}</em>`;
 function rateVo2(v){const p=prof();if(!v||p.sex==="w"||!p.dob)return"";const g=VO2R[Math.floor((pd(today())-pd(p.dob))/315576e5/10)];return g?rate(g.filter(x=>v>=x).length):""}
 const rateRhr=v=>rate(v<60?3:v<70?2:v<=80?1:0),rateHrr=v=>rate(v>30?3:v>=20?2:v>12?1:0);
 // HRV gegen die eigenen letzten 60 Tage: außerhalb Mittel ± 1 Standardabweichung
-function hrvBand(day_){const L=vKeys().filter(d=>d<day_&&d>=addD(day_,-60)).map(d=>+HL.vit[d].hrv).filter(v=>v>0);if(L.length<14)return null;
+// Normalbereich: Mittel ± Standardabweichung der 60 Tage davor, ab 14 Werten
+function band(k,day_){const L=vKeys().filter(d=>d<day_&&d>=addD(day_,-60)).map(d=>+HL.vit[d][k]).filter(v=>v>0);if(L.length<14)return null;
   const m=L.reduce((a,b)=>a+b,0)/L.length,sd=Math.sqrt(L.reduce((a,b)=>a+(b-m)**2,0)/L.length);return[m-sd,m+sd]}
+const hrvBand=d=>band("hrv",d);
 function rateHrv(h){const s=hrvBand(h[0]);if(!s)return"";return h[1]<s[0]?rate(1,"niedrig"):h[1]>s[1]?rate(3,"hoch"):rate(2,"normal")}
 function renderEr(){
   const R=recovery(),L=recLvl(R.v),T=R.v==null?null:TGT[L];
@@ -747,14 +779,18 @@ const roF=new ResizeObserver(()=>{renderFit();renderZ()});["vVo2","thc","vHrr","
 
 // Verlauf: Linie mit Punkten und Fläche, Zeitraum je Diagramm; ab 6 M Wochenmittel
 const RNG=[["30 T",30],["3 M",91],["6 M",182],["1 J",365]],TR={};
-const TC={vVo2:"#f0a23c",vHrr:"#2383e2",vRhr:"#e5604d",vHrv:"#3b82f6",vSl:"#6a5ae0",vResp:"#0f9d8a",vTemp:"#d9730d",vSpo:"#2a9fd6",kgc:"#0f7b6c"};
+const TC={vVo2:"#f0a23c",vHrr:"#2383e2",vRhr:"#e5604d",vHrv:"#3b82f6",vSl:"#6a5ae0",vResp:"#0f9d8a",vTemp:"#d9730d",vSpo:"#2a9fd6",kgc:"#0f7b6c",vBed:"#6a5ae0",vWake:"#d9730d",vBal:"#0f7b6c",vShr:"#e5604d",vDip:"#2383e2"};
+// Minuten seit 12:00 als Uhrzeit
+const clk=v=>{const m=(Math.round(v)+720)%1440;return String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const FM={vBed:clk,vWake:clk,vBal:v=>(v>0?"+":"")+d1(v)};
 const d1=v=>v.toLocaleString("de-AT",{maximumFractionDigits:1});
 // Zonen im Diagramm: Grenzen aufsteigend, dazu Wort und Farbe je Abschnitt von unten
 function zones(id){const c=["red","orange","green","blue"],up=b=>({b,l:RTW.map((w,i)=>[w,c[i]])});
   if(id==="vVo2"){const p=prof(),g=p.sex!=="w"&&p.dob&&VO2R[Math.floor((pd(today())-pd(p.dob))/315576e5/10)];return g?up(g):null}
   if(id==="vHrr")return up([12,20,30]);
-  if(id==="vRhr")return{b:[60,70,80],l:RTW.map((w,i)=>[w,c[i]]).reverse()};
-  if(id==="vSl")return{b:[7],l:[["kurz","orange"],["gut","green"]]};
+  if(id==="vBal")return{b:[0],l:[["Defizit","orange"],["Überschuss","green"]]};
+  const N={vRhr:["rhr","niedrig","blue","erhöht","orange"],vSl:["sl","kurz","orange","lang","blue"],vResp:["resp","niedrig","blue","erhöht","orange"],vTemp:["temp","niedrig","blue","erhöht","orange"],vSpo:["spo2","niedrig","orange","hoch","blue"],vShr:["shr","niedrig","blue","erhöht","orange"]}[id];
+  if(N){const[k,a,ca,z,cz]=N,x=vKeys().filter(d=>+HL.vit[d][k]>0),d=x[x.length-1],s=d&&band(k,d);return s?{b:s,l:[[a,ca],["normal","green"],[z,cz]]}:null}
   if(id==="vHrv"){const x=vKeys().filter(d=>+HL.vit[d].hrv>0),d=x[x.length-1],s=d&&hrvBand(d);return s?{b:s,l:[["niedrig","orange"],["normal","green"],["hoch","blue"]]}:null}
   return null}
 function rngBtns(id,n){const fig=$("#"+id).parentElement;
@@ -767,7 +803,8 @@ function trend(id,K,u){TR[id]=[K,u];
   rngBtns(id,n);
   K=K.filter(k=>k[0]>addD(t,-n));
   const last=K[K.length-1],col=TC[id];
-  c.querySelector(".big").innerHTML=last?`<b>${d1(last[1])}<small>${esc(u)}</small></b><span>${esc(fd(last[0]))}</span>`:"";
+  const F=FM[id]||d1;
+  c.querySelector(".big").innerHTML=last?`<b>${F(last[1])}<small>${esc(u)}</small></b><span>${esc(fd(last[0]))}</span>`:"";
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Keine Daten im Zeitraum</text>`;return}
   if(n>91){const w={};K.forEach(([d,v])=>(w[monday(d)]=w[monday(d)]||[]).push(v));K=Object.keys(w).sort().map(d=>[d,w[d].reduce((a,b)=>a+b,0)/w[d].length])}
@@ -778,17 +815,22 @@ function trend(id,K,u){TR[id]=[K,u];
   let g=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
   if(Z)Z.l.forEach(([w,c],i)=>{const a=Math.max(lo,i?Z.b[i-1]:lo),b=Math.min(hi,i<Z.b.length?Z.b[i]:hi);if(b<=a)return;const y=Y(b),h=Y(a)-y;
     g+=`<rect x="0" y="${y}" width="${W}" height="${h}" style="fill:var(--${c});opacity:.09"/>`+(h>=13?`<text x="2" y="${y+11}" style="fill:var(--${c});font-size:11px;font-weight:600">${w}</text>`:"")});
-  [hi,(hi+lo)/2,lo].forEach(v=>g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${d1(v)}</text>`);
+  [hi,(hi+lo)/2,lo].forEach(v=>g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${F(v)}</text>`);
   const P=K.map(k=>[X(k[0]),Y(k[1])]),line=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(""),e=P[P.length-1],r=P.length>45?2.2:4;
   g+=`<path d="${line}L${e[0]},${H-B}L${P[0][0]},${H-B}Z" fill="url(#g${id})"/><path d="${line}" fill="none" stroke="${col}" stroke-width="${r<4?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`;
   g+=P.slice(0,-1).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#fff" stroke="${col}" stroke-width="${r<4?1.5:2.5}"/>`).join("")+`<circle cx="${e[0]}" cy="${e[1]}" r="10" fill="${col}" opacity=".22"/><circle cx="${e[0]}" cy="${e[1]}" r="5.5" fill="${col}" stroke="#fff" stroke-width="2"/>`;
   [0,1,2,3].forEach(i=>{const d=addD(t,Math.round((1-n)*(3-i)/3));g+=`<text x="${L+iw*i/3}" y="${H-5}" text-anchor="${i?i<3?"middle":"end":"start"}">${esc(pd(d).toLocaleDateString("de-AT",{day:"numeric",month:"short"}))}</text>`});
   svg.innerHTML=g}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-r][data-c]");if(!b)return;const r=ls.get("kt.rng",{}),c=b.dataset.c,[x,y,f]=TR[c];r[c]=+b.dataset.r;ls.set("kt.rng",r);(f||trend)(c,x,y)});
-const VIT=[["vRhr","rhr",""],["vHrv","hrv"," ms"],["vSl","sl"," h"],["vResp","resp",""],["vTemp","temp"," °C"],["vSpo","spo2"," %"]];
+const VIT=[["vRhr","rhr",""],["vHrv","hrv"," ms"],["vSl","sl"," h"],["vResp","resp",""],["vTemp","temp"," °C"],["vSpo","spo2"," %"],["vShr","shr"," bpm"],["vDip","dip"," %"]];
 function renderKg(){const K=HL.kgs||[];$("#kgcd").style.display=K.length?"":"none";if(K.length)trend("kgc",K," kg")}
-function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort(),has=["resp","temp","spo2"].filter(k=>ks.some(d=>V[d][k]));["resp","temp","spo2"].forEach(k=>$("#"+k+"C").style.display=has.includes(k)?"":"none");$("#mehr").style.display=has.length?"":"none";VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u))}
-const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl","vResp","vTemp","vSpo"].forEach(i=>roK.observe($("#"+i)));
+function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort(),has=["resp","temp","spo2"].filter(k=>ks.some(d=>V[d][k]));["resp","temp","spo2"].forEach(k=>$("#"+k+"C").style.display=has.includes(k)?"":"none");$("#mehr").style.display=has.length?"":"none";VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u));
+  ["shr","dip"].forEach(k=>$("#"+k+"C").style.display=ks.some(d=>V[d][k]!=null)?"":"none");
+  trend("vBed",ks.filter(d=>V[d].bed!=null).map(d=>[d,+V[d].bed])," Uhr");
+  trend("vWake",ks.filter(d=>V[d].bed!=null&&V[d].inbed).map(d=>[d,+V[d].bed+V[d].inbed*60])," Uhr");
+  // Schlafbilanz: Summe der letzten 7 Nächte gegenüber 8 h, ab 4 Nächten
+  trend("vBal",ks.map(d=>{const L=ks.filter(x=>x<=d&&x>addD(d,-7)&&V[x].sl);return V[d].sl&&L.length>=4?[d,L.reduce((s,x)=>s+(V[x].sl-8),0)]:null}).filter(Boolean)," h")}
+const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl","vResp","vTemp","vSpo","vBed","vWake","vBal","vShr","vDip"].forEach(i=>roK.observe($("#"+i)));
 function renderO(){
   const mon=monday(today()),W=week(),t=today();let plan_=0,done=0;
   $("#wkT").textContent="KW "+kw(pd(mon));
@@ -936,9 +978,16 @@ stShow(ls.get("kt.sp","k"));
 const views=["heute","training","ausdauer","essen","verlauf","uebungen"];
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"heute";document.body.dataset.tab=v;
   views.forEach(x=>$("#"+x).classList.toggle("on",x===v));document.querySelectorAll("nav a,.gear").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
-  window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
+  draw(v);window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 addEventListener("hashchange",route);
-function renderAll(){Z2P=undefined;renderSt();status();renderEr();renderLP();renderFit();renderKg();renderVit();renderH();renderO();renderMot();renderSp();renderT();renderA();renderZ();renderV();renderP();renderWP();renderShoes()}
+// Gezeichnet wird nur der sichtbare Reiter, die anderen beim Wechsel
+let dirty=new Set(),drawn="";
+function draw(v){
+  if(!dirty.delete(v))return;
+  const F={heute:[renderEr,renderLP,renderFit,renderO,renderT],training:[renderT,renderV],ausdauer:[renderFit,renderA,renderZ],essen:[renderH],verlauf:[renderSt,renderFit,renderKg,renderVit,renderMot,renderSp,renderV],uebungen:[renderP,renderWP,renderShoes]}[v];
+  actsM=null;drawing=true;try{F.forEach(f=>f())}finally{drawing=false;actsM=null}
+}
+function renderAll(){Z2P=undefined;drawn=today();status();dirty=new Set(views);draw(document.body.dataset.tab)}
 function local(){mode="local";absorb(Object.entries(ls.get("kt.own",{})));fresh();status();renderAll()}
 
 draft=ls.get("kt.draft",null);
