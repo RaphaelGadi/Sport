@@ -71,6 +71,19 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mnote{font-size:13px;color:var(--mut);margin:6px 0}
 .warn{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
 h2.sec{font-size:28px;margin:26px 0 6px}
+.food .fe{background:none;border:0;padding:0;min-height:44px;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.food{cursor:pointer}
+.msum{margin:0}
+.undo{display:flex;justify-content:space-between;align-items:center;background:var(--pan);border-radius:10px;padding:0 12px;margin:6px 0}
+.undo[hidden],#stepsRow[hidden],#aF[hidden]{display:none}
+.set button.i{background:none;border:0;padding:0;min-height:40px;cursor:pointer}
+.set button.i.warm{color:var(--orange);font-weight:700}
+input[type=text].note{height:36px;min-height:36px;margin:2px 0;border-color:transparent;background:var(--pan)}
+input[type=text].note:placeholder-shown{background:none;padding:0}
+.seg.seg4{grid-template-columns:repeat(4,1fr);margin:0 0 8px}
+.amo{margin:14px 0 2px;font-size:14px;color:var(--mut)}
+#scV{width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;border-radius:10px}
+svg.ml,.fig2 svg{cursor:pointer}
 </style>
 <header><div class="wrap">
 <div class="top"><h1 id="hd"></h1><div class="hr1"><div id="st">Lade…</div><a class="gear" href="#uebungen" aria-label="Einstellungen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></a></div></div>
@@ -130,7 +143,7 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </style>
 <section id="heute">
 <h1 class="pt">Heute</h1>
-<div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div><div class="rb"><div class="ring" id="rgE"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgS" role="button" tabindex="0" aria-label="Aufschlüsselung Schlaf"></div><b>Schlaf</b><span id="rgSS"></span></div></div><div id="rgD" hidden></div><p class="mnote old" id="erW"></p></div>
+<div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div><div class="rb"><div class="ring" id="rgE" role="button" tabindex="0" aria-label="Aufschlüsselung Erholung"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgS" role="button" tabindex="0" aria-label="Aufschlüsselung Schlaf"></div><b>Schlaf</b><span id="rgSS"></span></div></div><div id="rgD" hidden></div><p class="mnote old" id="erW"></p></div>
 <div class="card" id="wkc"><div class="split"><span id="wkT"></span><span id="wkS"></span></div><div class="wkb" id="wk"></div><p class="mnote" style="padding:6px 8px 0">Tag antippen: krank oder Urlaub</p></div>
 <h2 class="th">Gesundheit</h2><div class="tiles" id="er"></div>
 <h2 class="th">Laufpensum</h2><div id="lp"></div>
@@ -179,19 +192,19 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </div>
 <div class="mac" id="kMac"></div>
 <div class="chips" id="chips"></div>
-<div class="row" style="margin-top:12px"><label class="fl" style="flex:0 1 12em">Schritte<input type="number" id="steps" inputmode="numeric" placeholder="z. B. 8000"></label><span class="ago" id="stepsSrc" style="align-self:end;padding-bottom:12px">händisch</span></div>
+<div class="row" id="stepsRow" style="margin-top:12px"><label class="fl" style="flex:0 1 12em">Schritte<input type="number" id="steps" inputmode="numeric" placeholder="z. B. 8000"></label><span class="ago" id="stepsSrc" style="align-self:end;padding-bottom:12px">händisch</span></div>
 <details style="margin-top:12px"><summary class="lnk" style="display:inline">So ist der Verbrauch gerechnet</summary><table id="kTab"></table><p class="mnote">Mifflin-St Jeor + 15 %, Schritte ca. 0,5 kcal pro 1.000 Schritte und kg, Training laut Uhr oder geschätzt.</p></details></div>
 <div class="card"><h2 class="sec">Gegessen</h2>
 <div class="fs"><input type="text" id="fQ" placeholder="Lebensmittel" autocomplete="off" enterkeyhint="search" aria-label="Lebensmittel suchen"><button class="btn ghost" id="fScan" aria-label="Barcode scannen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button><button class="btn" id="fNew" aria-label="Neues Lebensmittel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <div id="fRes"></div>
 <div class="fpan" id="fPan" hidden>
-<div class="pf"><label class="fl fn">Name<input type="text" id="fpN"></label><label class="fl">Portion g<input type="number" id="fpG" inputmode="decimal"></label></div>
+<div class="pf"><label class="fl fn">Name<input type="text" id="fpN"></label><label class="fl">Portion g<input type="text" id="fpG" inputmode="decimal" autocomplete="off"></label></div>
 <p class="mnote">pro 100 g</p>
 <div class="pf fv"><label class="fl">kcal<input type="number" id="fpk" inputmode="decimal"></label><label class="fl">Eiweiß g<input type="number" id="fpp" inputmode="decimal"></label><label class="fl">KH g<input type="number" id="fpc" inputmode="decimal"></label><label class="fl">Zucker g<input type="number" id="fps" inputmode="decimal"></label><label class="fl">Fett g<input type="number" id="fpf" inputmode="decimal"></label><label class="fl">Ballaststoffe g<input type="number" id="fpfi" inputmode="decimal"></label></div>
 <div class="row fpb"><span class="ago" id="fpSum"></span><button class="btn ghost" id="fpX">Abbrechen</button><button class="btn" id="fpAdd">Hinzufügen</button></div></div>
 <div class="chips" id="meals"></div>
-<div id="foods"></div><button class="lnk" id="mSave">Einträge als Mahlzeit speichern</button></div>
+<div class="undo" id="undo" role="status" hidden><span>Gelöscht</span><button class="lnk" id="undoB">Rückgängig</button></div><div id="foods"></div><button class="lnk" id="mPrev" hidden style="margin-right:16px">Vom Vortag übernehmen</button><button class="lnk" id="mSave">Einträge als Mahlzeit speichern</button></div>
 </section>
 
 <section id="training">
@@ -237,6 +250,9 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 </style>
 <section id="ausdauer">
 <h1 class="pt">Ausdauer</h1>
+<div class="card"><h2 class="sec">Aktivitäten</h2>
+<div class="seg seg4" id="aF" hidden role="group" aria-label="Art"><button data-af="Alle">Alle</button><button data-af="Lauf">Lauf</button><button data-af="Gehen">Gehen</button><button data-af="Andere">Andere</button></div>
+<div class="al" id="aTab"></div><button class="lnk" id="aMore" hidden style="margin-right:16px">Mehr anzeigen</button><button class="lnk" id="aLess" hidden>Weniger</button></div>
 <div class="card"><h3 class="gh">Bestzeiten <span>aus Ø Pace</span></h3><div class="motg m3" id="aBest"></div></div>
 <div class="kpi" id="aK"></div>
 <div class="card"><h3 class="gh">Intensität <span>4 Wochen</span></h3><div id="int"></div></div>
@@ -245,8 +261,6 @@ h2.sec{font-size:28px;margin:26px 0 6px}
 <div class="card"><h3 class="gh">Zone-2-Pace <span id="z2h"></span></h3><div class="fig2"><svg id="z2c" role="img" aria-label="Pace bei Zone-2-Puls über die Zeit"></svg></div><p class="mnote">Höher = langsamer</p></div>
 <div class="card"><h3 class="gh">Schwelle <span id="thH"></span></h3><p class="mnote" id="thZ"></p><div class="fig2"><svg id="thc" role="img" aria-label="Pace im Schwellenbereich"></svg></div><p class="mnote" id="th20"></p></div>
 <div class="card"><h3 class="gh">HIIT &amp; Intervalle <span id="hiH"></span></h3><p class="mnote" id="hiZ"></p><div class="fig2"><svg id="hiC" role="img" aria-label="Pace der schnellen Blöcke"></svg></div><p class="mnote" id="hiL"></p><details><summary class="lnk" style="display:inline">Alle Einheiten</summary><div id="hiit"></div></details><p class="mnote" id="cov"></p></div>
-<div class="card"><h2 class="sec">Alle Aktivitäten</h2>
-<div class="al" id="aTab"></div></div>
 </section>
 
 <style>
@@ -319,17 +333,20 @@ details.ses summary::-webkit-details-marker{display:none}
 <section id="verlauf">
 <h1 class="pt">Statistik</h1>
 <div class="seg seg3" id="stSeg" role="group" aria-label="Bereich"><button data-sp="k">Körper</button><button data-sp="t">Training</button><button data-sp="c">Kalorien</button></div>
-<div data-grp="k" class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
+<h2 class="th" data-grp="k">Herz</h2>
 <div data-grp="k" class="card"><h3 class="gh">Ruhepuls <span></span></h3><div class="fig2"><svg id="vRhr" role="img" aria-label="Ruhepuls 90 Tage"></svg></div></div>
 <div data-grp="k" class="card"><h3 class="gh">HRV <span></span></h3><div class="fig2"><svg id="vHrv" role="img" aria-label="HRV 90 Tage"></svg></div></div>
+<div data-grp="k" class="card" id=shrC><h3 class="gh">Schlafpuls <span></span></h3><div class="fig2"><svg id="vShr" role="img" aria-label="Schlafpuls"></svg></div></div>
+<div data-grp="k" class="card" id=dipC><h3 class="gh">Pulsabfall im Schlaf <span></span></h3><div class="fig2"><svg id="vDip" role="img" aria-label="Pulsabfall im Schlaf"></svg></div><p class="mnote">gegenüber den wachen Stunden</p></div>
+<div data-grp="k" class="card"><h3 class="gh">Erholungspuls <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Erholungspuls"></svg></div><p class="mnote">Pulsabfall 60 s nach Training · höher = fitter</p></div>
+<h2 class="th" data-grp="k">Schlaf</h2>
 <div data-grp="k" class="card"><h3 class="gh">Schlaf <span></span></h3><div class="fig2"><svg id="vSl" role="img" aria-label="Schlaf 90 Tage"></svg></div></div>
 <div data-grp="k" class="card"><h3 class="gh">Schlafbilanz <span></span></h3><div class="fig2"><svg id="vBal" role="img" aria-label="Schlafbilanz"></svg></div><p class="mnote">7 Nächte, Ziel je 8 h</p></div>
 <div data-grp="k" class="card"><h3 class="gh">Einschlafzeit <span></span></h3><div class="fig2"><svg id="vBed" role="img" aria-label="Einschlafzeit"></svg></div></div>
 <div data-grp="k" class="card"><h3 class="gh">Aufwachzeit <span></span></h3><div class="fig2"><svg id="vWake" role="img" aria-label="Aufwachzeit"></svg></div></div>
-<div data-grp="k" class="card" id=shrC><h3 class="gh">Schlafpuls <span></span></h3><div class="fig2"><svg id="vShr" role="img" aria-label="Schlafpuls"></svg></div></div>
-<div data-grp="k" class="card" id=dipC><h3 class="gh">Pulsabfall im Schlaf <span></span></h3><div class="fig2"><svg id="vDip" role="img" aria-label="Pulsabfall im Schlaf"></svg></div><p class="mnote">gegenüber den wachen Stunden</p></div>
+<h2 class="th" data-grp="k">Körper</h2>
+<div data-grp="k" class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
 <div data-grp="k" class="card"><h3 class="gh">VO2max <span></span></h3><div class="fig2"><svg id="vVo2" role="img" aria-label="VO2max"></svg></div></div>
-<div data-grp="k" class="card"><h3 class="gh">Erholungspuls <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Erholungspuls"></svg></div><p class="mnote">Pulsabfall 60 s nach Training · höher = fitter</p></div>
 <details class="pdet" data-grp="k" id="mehr"><summary>Weitere Werte</summary>
 <div class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
 <div class="card" id=tempC><h3 class="gh">Temperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Temperatur"></svg></div></div>
@@ -385,13 +402,15 @@ details.ses summary::-webkit-details-marker{display:none}
 <div class="box"><h3>Übungen zusammenführen</h3><p>Alter Name → neuer Name, Verlauf zählt dann gemeinsam.</p>
 <div class="row"><select id="alFrom" aria-label="Alter Name"></select><select id="alTo" aria-label="Neuer Name"></select><button class="btn" id="alBtn">Zuordnen</button></div><div id="alList"></div></div>
 </details>
+<p class="mnote">Übungsbilder: <a href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a> · free-exercise-db</p>
 <div class="box"><h3>Google-Tabelle</h3>
 <div class="pf"><label class="fl" style="grid-column:1/-1">Web-App-Adresse<input type="url" id="gsUrl" placeholder="https://script.google.com/…" autocomplete="off"></label><label class="fl">Zugangscode<input type="password" id="gsCode" autocomplete="off"></label><label class="fl" style="align-self:end"><button class="btn" id="gsGo" type="button">Verbinden</button></label></div>
 <p class="mnote" id="gsMsg"></p></div>
 </section>
 </main>
 
-<dialog id="exD"><div class="dh"><h3 id="exDT"></h3><button class="ib" id="exDX" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="anim" id="exDA"></div><p class="mnote" id="exDM"></p></dialog>
+<dialog id="exD"><div class="dh"><h3 id="exDT"></h3><button class="ib" id="exDX" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="anim" id="exDA"></div><p class="mnote" id="exDH"></p><p class="mnote" id="exDM"></p></dialog>
+<dialog id="scD"><div class="dh"><h3>Barcode</h3><button class="ib" id="scX" aria-label="Schließen">×</button></div><video id="scV" playsinline muted></video><p class="mnote" id="scM" role="status"></p><button class="btn ghost" id="scF">Foto aufnehmen</button></dialog>
 <dialog id="acD"><div class="dh"><h3 id="acT"></h3><button class="ib" id="acX" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="acB"></div></dialog>
 
 <style>
