@@ -787,13 +787,15 @@ nav a[aria-current]{background:#fff;box-shadow:var(--sh);font-weight:700}
  nav a[aria-current]{background:var(--pan);box-shadow:none}
  section{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 }
-.wd b{width:22px;height:22px;border-radius:50%;background:var(--pan);border:1px solid var(--line)}
+.wd b{width:14px;height:14px;border-radius:50%;background:var(--pan);border:1px solid var(--line)}
 .wd,.wd.ok,.wd.sick,.wd.vac{background:none}
-.wd.ok b{background:var(--green);border-color:var(--green)}
-.wd.walk b{background:linear-gradient(90deg,var(--green) 50%,var(--pan) 50%);border-color:var(--green)}
+.wd.ok b{background:color-mix(in srgb,var(--green) 60%,var(--pan));border-color:transparent}
+.wd.walk b{background:linear-gradient(90deg,color-mix(in srgb,var(--green) 60%,var(--pan)) 50%,var(--pan) 50%);border-color:color-mix(in srgb,var(--green) 60%,var(--pan))}
 .wd.sick b{background:var(--rbg);border-color:var(--red)}
 .wd.vac b{background:var(--bbg);border-color:var(--blue)}
-.wd.now,.wd.now.ok{background:var(--ink)}
+.wd.now,.wd.now.ok{background:none}
+.wd.now span,.wd.now.ok span{color:var(--ink);font-weight:800}
+.wd.now b{outline:1.5px solid var(--ink);outline-offset:2px}
 </style>
 <script src="app.js"></script>
 </body>
