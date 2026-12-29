@@ -32,6 +32,8 @@ function all(){
 function lastOf(ex,skipId){const a=all();for(let i=a.length-1;i>=0;i--){if(a[i].id===skipId)continue;const it=a[i].items.find(t=>t.ex===ex);if(it)return{date:a[i].date,sets:it.sets}}return null}
 function best(ex){let w=0,e=0,r=0;for(const s of all())for(const it of s.items)if(it.ex===ex)for(const x of work(it.sets)){if(x.w)w=Math.max(w,x.w);if(x.w)e=Math.max(e,x.w*(1+x.r/30));r=Math.max(r,x.r)}return{w,e,r}}
 const work=ss=>ss.filter(x=>!x.a);
+// Übungen mit nur einer Hantel, alle anderen zählen für die Tonnage doppelt
+const EINE=/cossack|goblet|russian|single leg|einbein|hip thrust|bridge|pullover/i;
 const setTxt=ss=>ss.map(x=>(x.a?"A ":"")+(x.w?x.r+"×"+fmt(x.w):x.r)).join(" · ");
 const exNames=()=>{const s=new Set(plan().map(p=>p.n));all().forEach(x=>x.items.forEach(i=>s.add(i.ex)));return[...s].sort((a,b)=>a.localeCompare(b,"de"))};
 const day=d=>DAYS[d]||{kind:"day",date:d,steps:null,food:[],acts:[]};
@@ -68,8 +70,8 @@ async function pull(){const g=GS();if(!g){mode="local";status();return}
 async function put(id,doc){queue(id,{doc})}
 async function del(id){queue(id,{del:true})}
 async function saveDay(d){const x=day(d);x.saved=Date.now();DAYS[d]=x;renderAll();try{await put("d_"+d,x)}catch(e){}}
-async function savePlan(still){still||renderAll();try{await put("plan",{kind:"plan",items:plan(),alias:ALIAS,target:target(),prof:prof(),week:week(),notes:NOTES,saved:Date.now()})}catch(e){}}
-function absorb(docs){OWN=[];DAYS={};FOODS=[];MEALS=[];for(const[id,d]of docs){if(!d)continue;if(d.kind==="meal"){MEALS.push({...d,id});continue}if(d.kind==="food"){FOODS.push({...d,id});continue}if(id==="imp_w"){IMP={...IMP,w:d.list||[],at:d.at};continue}if(id==="imp_s"){IMP={...IMP,steps:d.map||{},kg:d.kg||null};continue}if(id==="shoes"){SHOES=Array.isArray(d.list)?d.list:null;SHIO=d.io||{};SHSEL=d.sel||{};HIDE=d.hide||[];continue}if(id==="plan"){if(Array.isArray(d.items))PLAN=d.items;ALIAS=d.alias||{};NOTES=d.notes||{};if(d.target)TARGET=d.target;if(d.prof)PROF=d.prof;if(Array.isArray(d.week))WEEK=d.week;continue}if(d.kind==="session")OWN.push({...d,id});if(d.kind==="day"&&d.date)DAYS[d.date]={...d,food:d.food||[],acts:d.acts||[]}}}
+async function savePlan(still){still||renderAll();try{await put("plan",{kind:"plan",items:plan(),alias:ALIAS,target:target(),prof:prof(),week:week(),amin:AMIN,notes:NOTES,saved:Date.now()})}catch(e){}}
+function absorb(docs){OWN=[];DAYS={};FOODS=[];MEALS=[];for(const[id,d]of docs){if(!d)continue;if(d.kind==="meal"){MEALS.push({...d,id});continue}if(d.kind==="food"){FOODS.push({...d,id});continue}if(id==="imp_w"){IMP={...IMP,w:d.list||[],at:d.at};continue}if(id==="imp_s"){IMP={...IMP,steps:d.map||{},kg:d.kg||null};continue}if(id==="shoes"){SHOES=Array.isArray(d.list)?d.list:null;SHIO=d.io||{};SHSEL=d.sel||{};HIDE=d.hide||[];continue}if(id==="plan"){if(Array.isArray(d.items))PLAN=d.items;ALIAS=d.alias||{};NOTES=d.notes||{};if(d.target)TARGET=d.target;if(d.prof)PROF=d.prof;if(Array.isArray(d.week))WEEK=d.week;if(d.amin)AMIN=d.amin;continue}if(d.kind==="session")OWN.push({...d,id});if(d.kind==="day"&&d.date)DAYS[d.date]={...d,food:d.food||[],acts:d.acts||[]}}}
 function status(){const n=Object.keys(ls.get("kt.q",{})).length;$("#hd").textContent=new Date().toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"});$("#st").textContent=loading?"Lädt…":mode==="db"?(n?"Speichert…":HL.at?"":"Synchronisiert"):mode==="off"?"Offline, "+(n?n+" offen":"gespeichert"):mode==="code"?"Zugangscode falsch":mode==="local"?"Nur lokal":"Lade…";if(HL.at){const a=new Date(HL.at);$("#st").insertAdjacentHTML("beforeend",`${$("#st").textContent?" · ":""}<span${Date.now()-HL.at>108e5?' class="old"':""}>Health ${ds(a)===today()?"":a.getDate()+"."+(a.getMonth()+1)+". "}${a.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})}</span>`)}}
 setInterval(status,6e4);
 
@@ -597,7 +599,7 @@ function weekStats(mon){const end=addD(mon,6),S=all().filter(s=>s.date>=mon&&s.d
   return{str,aer,act,who:str>=2&&aer>=150}}
 function yStat(y,end){const kgB=+(kgNow()||{}).v||+prof().kg||62,S=all().filter(s=>s.date.startsWith(y)&&s.date<=end),A=acts().filter(a=>a.date.startsWith(y)&&a.date<=end);
   const km=t=>A.filter(a=>a.type===t).reduce((s,a)=>s+(+a.km||0),0);
-  let ton=0;S.forEach(s=>s.items.forEach(i=>{if(unit(i.ex)==="Sek")return;const bw=/pull ?up|klimm|chin/i.test(i.ex);work(i.sets).forEach(x=>{ton+=x.r*(bw?kgB:(x.w||0)*2)})}));
+  let ton=0;S.forEach(s=>s.items.forEach(i=>{if(unit(i.ex)==="Sek")return;const bw=/pull ?up|klimm|chin/i.test(i.ex);work(i.sets).forEach(x=>{ton+=x.r*(bw?kgB:(x.w||0)*(EINE.test(i.ex)?1:2))})}));
   let kc=A.reduce((s,a)=>s+actKcal(a,kgB),0);const kd=new Set(A.filter(a=>a.type==="Kraft").map(a=>a.date));
   S.filter(s=>!inWatch(s,A)).forEach(s=>{kc+=s.typ==="core"?2.5*kgB*.5:4*kgB*.75});
   return{days:new Set(S.map(s=>s.date).concat(A.filter(a=>a.type!=="Gehen").map(a=>a.date))).size,run:km("Lauf"),walk:km("Gehen"),ton,kc,
@@ -640,7 +642,7 @@ function renderMot(){
 /* ---------- Übersicht: Wochenblatt, Woche, Zone 2 ---------- */
 const WT={kraft:"Kraft",core:"Core",intervall:"Intervall",z2:"Zone 2",long:"Long Run",hiit:"HIIT",frei:"frei"};
 const WDEF=["kraft","frei","intervall","kraft","long","hiit","z2"];
-let WEEK=null;const week=()=>WEEK||WDEF;
+let WEEK=null,AMIN=150;const week=()=>WEEK||WDEF;
 const WD=["Mo","Di","Mi","Do","Fr","Sa","So"];
 function monday(d){const x=pd(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return ds(x)}
 function doneOn(d,t){const S=all().filter(s=>s.date===d),A=acts().filter(a=>a.date===d);
@@ -717,7 +719,7 @@ function loadMap(){const M={},P={},S={},A=acts(),hm=hfMax();
   const rpe=d=>Math.max(0,...(S[d]||[]).filter(x=>x.typ!=="core").map(x=>+x.rpe||0))||6;
   for(const a of A){const m=(a.m||[]).filter(x=>x[1]),walk=a.type==="Gehen"||a.type==="Wandern",min=+a.min||0;
     const hr=m.length?m.reduce((n,x)=>n+zf(x[1]/hm),0):a.hr?min*zf(a.hr/hm):min*(walk?.75:TF[a.type]??1.5);
-    add(a.date,a.type==="Kraft"?(min||60)*rpe(a.date)*KF:a.type==="Core"?(min||20)*1.5:walk?hr*.4:hr,a.type+(min?" "+int(min)+" min":""))}
+    add(a.date,a.type==="Kraft"?(min||60)*rpe(a.date)*KF:a.type==="Core"?(min||20)*1.5:hr,a.type+(min?" "+int(min)+" min":""))}
   for(const[d,L]of Object.entries(S)){const has=t=>A.some(a=>a.date===d&&a.type===t);
     if(!has("Kraft")&&L.some(x=>x.typ!=="core"))add(d,60*rpe(d)*KF,"Kraft (geschätzt 60 min)");
     if(!has("Core")&&L.some(x=>x.typ==="core"))add(d,30,"Core (geschätzt)")}
@@ -726,16 +728,16 @@ function loadMap(){const M={},P={},S={},A=acts(),hm=hfMax();
 const REF=200;
 const vKeys=()=>Object.keys(HL.vit||{}).sort();
 function vLast(k){const V=HL.vit||{},K=vKeys(),from=today();for(let i=K.length-1;i>=0;i--)if(V[K[i]][k]!=null&&V[K[i]][k]!=="")return K[i]>=from?[K[i],+V[K[i]][k]]:null;return null}
-function vBase(k,d){const L=vKeys().filter(x=>x<d&&x>=addD(d,-30)).map(x=>HL.vit[x][k]).filter(v=>v!=null&&v!=="").map(Number);return L.length>=5?median(L):null}
+function vBase(k,d,n=30){const L=vKeys().filter(x=>x<d&&x>=addD(d,-n)).map(x=>HL.vit[x][k]).filter(v=>v!=null&&v!=="").map(Number);return L.length>=5?median(L):null}
 function recovery({M,P:parts}=loadMap()){
-  const t=today(),h=vLast("hrv"),r=vLast("rhr"),sl=vLast("sl"),hb=h&&vBase("hrv",h[0]),rb=r&&vBase("rhr",r[0]),P=[];
-  if(hb)P.push([clamp(75+(h[1]/hb-1)*150),.35]);
-  if(rb)P.push([clamp(75-(r[1]-rb)*7),.25]);
-  if(sl)P.push([clamp((sl[1]-4)*25),.25]);
-  if(P.length){const L=[.6,.3,.1].reduce((n,w,i)=>n+w*(M[addD(t,-i-1)]||0)/REF*100,0);P.push([clamp(100-Math.max(0,L-40)*.6),.15])}
-  return{v:P.length?Math.round(P.reduce((n,[v,w])=>n+v*w,0)/P.reduce((n,[,w])=>n+w,0)):null,h,r,sl,hb,rb,train:Math.round((M[t]||0)/REF*100),parts:parts[t]||[]}}
+  const t=today(),h=vLast("hrv"),w=h?vKeys().filter(x=>x<=h[0]&&x>addD(h[0],-7)).map(x=>HL.vit[x].hrv).filter(v=>v!=null&&v!=="").map(Number):[],h7=w.length?w.reduce((a,b)=>a+b,0)/w.length:0,r=vLast("rhr"),sl=vLast("sl"),hb=h&&vBase("hrv",h[0],60),rb=r&&vBase("rhr",r[0]),P=[];
+  if(hb)P.push([clamp(75+(h7/hb-1)*150),.35,"HRV 7 T",int(h7)+" ms (60 T: "+int(hb)+")"]);
+  if(rb)P.push([clamp(75-(r[1]-rb)*7),.25,"Ruhepuls",int(r[1])+" bpm (30 T: "+int(rb)+")"]);
+  if(sl)P.push([sleepScore().v,.25,"Schlaf",hm_(sl[1])]);
+  if(P.length){const L=[.6,.3,.1].reduce((n,w,i)=>n+w*(M[addD(t,-i-1)]||0)/REF*100,0);P.push([clamp(100-Math.max(0,L-40)*.6),.15,"Vortage",int(L)+" % Last"])}
+  return{P,v:P.length?Math.round(P.reduce((n,[v,w])=>n+v*w,0)/P.reduce((n,[,w])=>n+w,0)):null,h,r,sl,hb,rb,train:Math.round((M[t]||0)/REF*100),parts:parts[t]||[]}}
 const recLvl=v=>v==null?0:v>=67?0:v>=34?1:2;
-const TGT=[[90,110],[50,70],[0,30]],RCOL=["var(--green)","var(--orange)","var(--red)"];
+const TGT=[[50,80],[30,50],[0,30]],RCOL=["var(--green)","var(--orange)","var(--red)"];
 const mix=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,"0")).join("");
 const RG=[["#c9dc6a","#4f9a3a"],["#f5cd6a","#d97d1e"],["#f2a79a","#c8392b"]];
 function bigRing(id,v,[c1,c2],band){const R=50,C=2*Math.PI*R,W=9,x=v||0;
@@ -746,21 +748,20 @@ function bigRing(id,v,[c1,c2],band){const R=50,C=2*Math.PI*R,W=9,x=v||0;
   if(band){const[lo,hi]=band;under=circ(lo,hi-lo,c1,W,'opacity=".45"');
     over=circ(lo,hi-lo,`url(#h${id})`,W)+[lo,hi].map(q=>`<path d="M${60+R-W/2} 60h${W}" stroke="#fff" stroke-width="1.6" transform="rotate(${q*3.6} 60 60)"/>`).join("")}
   $("#"+id).innerHTML=`<svg viewBox="-1 -1 122 122" aria-hidden="true"><defs><pattern id="h${id}" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="2.4" fill="#fff" opacity=".75"/></pattern></defs><g transform="rotate(-90 60 60)" fill="none"><circle cx="60" cy="60" r="${R}" stroke="var(--pan)" stroke-width="${W}"/>${under}${arc(x,c1,c2)}${x>100?arc(x-100,c2,"#b4380c",1)+arc(x-200,"#c92a2a","#8f1d1d",1):""}${over}</g></svg><div class="rc"><b>${v==null?"–":v+"<small>%</small>"}</b></div>`}
-// Schlaf: Dauer (Ziel 8 h) 40 %, Effizienz (75–95 %) 16 %, Tief+REM (Ziel 40 %) 24 %, Regelmäßigkeit der Einschlafzeit 20 % (Streuung 30 min = 100, 90 min = 0, letzte 7 Nächte, ab 4 Werten); fehlende Teile zählen nicht
+// Schlaf: Dauer (Ziel 8 h) 40 %, Effizienz (75–95 %) 16 %, Tief+REM (Ziel 40 %) 14 %, Regelmäßigkeit der Einschlafzeit 30 % (Streuung 30 min = 100, 90 min = 0, letzte 7 Nächte, ab 4 Werten); fehlende Teile zählen nicht
 function sleepScore(){
   const x=vLast("sl");if(!x)return null;
   const V=HL.vit[x[0]],sl=x[1],deep=+V.deep||0,rem=+V.rem||0,core=+V.core||0,awake=+V.awake||0,bed=+V.inbed||(awake?sl+awake:0),P=[["Dauer",clamp(sl/8*100),.4]];
   if(bed)P.push(["Effizienz",clamp((Math.min(1,sl/bed)-.75)*500),.16]);
-  if(deep||rem)P.push(["Tief + REM",clamp((deep+rem)/sl*250),.24]);
+  if(deep||rem)P.push(["Tief + REM",clamp((deep+rem)/sl*250),.14]);
   const B=Object.keys(HL.vit).filter(d=>d<=x[0]&&d>addD(x[0],-7)).map(d=>+HL.vit[d].bed).filter(v=>v>0);let sd=null;
-  if(B.length>=4){const mu=B.reduce((a,b)=>a+b,0)/B.length;sd=Math.sqrt(B.reduce((a,b)=>a+(b-mu)**2,0)/B.length);P.push(["Regelmäßigkeit",clamp(100-(sd-30)/60*100),.2])}
+  if(B.length>=4){const mu=B.reduce((a,b)=>a+b,0)/B.length;sd=Math.sqrt(B.reduce((a,b)=>a+(b-mu)**2,0)/B.length);P.push(["Regelmäßigkeit",clamp(100-(sd-30)/60*100),.3])}
   return{v:Math.round(P.reduce((n,p)=>n+p[1]*p[2],0)/P.reduce((n,p)=>n+p[2],0)),P,sl,bed,deep,rem,core,awake,sd,bt:+V.bed||null}}
 const hm_=h=>{const m=Math.round(h*60);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")+" h"};
 let rgOpen=null;
 function rgDetail(R,S){
   const el=$("#rgD"),row=(l,v)=>`<div class="mx"><span>${esc(l)}</span><b class="n">${v}</b></div>`;el.hidden=!rgOpen;
-  if(rgOpen==="E"){const f1=(v,u)=>fmt(v)+u,L=[R.hb&&["HRV",int(R.h[1])+" ms (30 T: "+int(R.hb)+")"],R.rb&&["Ruhepuls",int(R.r[1])+" bpm (30 T: "+int(R.rb)+")"],R.sl&&["Schlaf",hm_(R.sl[1])]].filter(Boolean);
-    el.innerHTML=L.length?L.map(([l,v])=>row(l,v)).join("")+'<p class="mnote">HRV 35 % · Ruhepuls 25 % · Schlaf 25 % · Vortage 15 %</p>':'<p class="ago">–</p>'}
+  if(rgOpen==="E")el.innerHTML=R.P.length?R.P.map(([v,,l,t])=>row(l+" · "+t,Math.round(v)+" %")).join("")+`<p class="mnote">Gewicht: ${R.P.map(p=>p[2]+" "+Math.round(p[1]*100)+" %").join(" · ")}</p>`:'<p class="ago">–</p>';
   if(rgOpen==="T")el.innerHTML=(R.parts.length?R.parts.map(([l,v])=>row(l,int(v/REF*100)+" %")).join(""):'<p class="ago">Heute noch kein Training</p>')+`<p class="mnote">100 % = ${REF} Punkte</p>`;
   if(rgOpen==="S")el.innerHTML=S?[["Schlaf",S.sl],["Im Bett",S.bed],["Tief",S.deep],["REM",S.rem],["Kern",S.core],["Wach",S.awake]].filter(p=>p[1]).map(([l,v])=>row(l,hm_(v))).join("")+(S.bt?row("Einschlafen",(h=>String(Math.floor(h/60)).padStart(2,"0")+":"+String(h%60).padStart(2,"0"))((S.bt+720)%1440)+" Uhr"):"")+(S.sd!=null?row("Streuung","±"+int(S.sd)+" min"):"")+`<p class="mnote">${S.P.map(p=>p[0]+" "+Math.round(p[1])+" %").join(" · ")}</p>`:'<p class="ago">Keine Schlafdaten</p>';
 }
@@ -794,17 +795,17 @@ function renderEr(){
   const W=[];for(const[k,lim,l,u]of[["resp",1.5,"Atemfrequenz","/min"],["temp",.4,"Temperatur"," °C"]]){const x=vLast(k),b=x&&vBase(k,x[0]);if(b!=null&&x[1]-b>=lim)W.push(l+" +"+fmt(x[1]-b)+u)}
   $("#erW").textContent=W.length?"Frühzeichen: "+W.join(" · "):"";
 }
-// Laufpensum: Einzellauf +10 % auf den längsten der letzten 30 Tage, Woche +30 % auf den Schnitt der letzten 4 Wochen mit Läufen, ohne krank/Urlaub (ab 3 Tagen)
+// Laufpensum: Einzellauf +10 % auf den längsten der letzten 30 Tage, Woche nur als Vergleich zum Schnitt der letzten 4 Wochen mit Läufen, ohne krank/Urlaub (ab 3 Tagen)
 function runLimits(){
   const t=today(),mon=monday(t),R=acts().filter(a=>a.type==="Lauf"&&+a.km),km=(a,b)=>R.filter(x=>x.date>=a&&x.date<b).reduce((n,x)=>n+ +x.km,0),longest=d=>Math.max(0,...R.filter(x=>x.date<d&&x.date>=addD(d,-30)).map(x=>+x.km));
   const Wk=[];for(let i=1;i<=8&&Wk.length<4;i++){const w=addD(mon,-7*i);const k=km(w,addD(w,7));if(k>0&&[0,1,2,3,4,5,6].filter(j=>day(addD(w,j)).status).length<3)Wk.push(k)}
   const long=R.filter(x=>x.date>=mon&&longest(x.date)&&x.km>longest(x.date)*1.1+.05).sort((a,b)=>b.km-a.km)[0];
-  return{single:longest(t)*1.1,week:Wk.length?Wk.reduce((n,v)=>n+v,0)/Wk.length*1.3:0,now:km(mon,addD(mon,7)),long,longMax:long?longest(long.date)*1.1:0}}
+  return{single:longest(t)*1.1,week:Wk.length?Wk.reduce((n,v)=>n+v,0)/Wk.length:0,now:km(mon,addD(mon,7)),long,longMax:long?longest(long.date)*1.1:0}}
 function renderLP(){
-  const L=runLimits(),over=L.week&&L.now>L.week;
+  const L=runLimits();
   const km=v=>v?fmt(v):"–";
-  $("#lp").innerHTML=`<div class="tiles">`+tile("run","#e27a2b","Woche",fmt(L.now),"km",`<div class="meter"><i class="${over?"over":"mid"}" style="width:${L.week?Math.min(100,L.now/L.week*100):0}%"></i></div><em>max. ${km(L.week)} km</em>`)+tile("run","#e27a2b","Einzellauf",km(L.single),"km","<em>max. heute</em>")+`</div>`
-   +(over?`<p class="mnote old">Wochenumfang zu stark gestiegen</p>`:"")+(L.long?`<p class="mnote old">${esc(fd(L.long.date))}: ${fmt(L.long.km)} km, Grenze war ${fmt(L.longMax)} km</p>`:"");
+  $("#lp").innerHTML=`<div class="tiles">`+tile("run","#e27a2b","Woche",fmt(L.now),"km",`<div class="meter"><i class="mid" style="width:${L.week?Math.min(100,L.now/L.week*100):0}%"></i></div><em>ø 4 Wo. ${km(L.week)} km</em>`)+tile("run","#e27a2b","Einzellauf",km(L.single),"km","<em>max. heute</em>")+`</div>`
+   +(L.long?`<p class="mnote old">${esc(fd(L.long.date))}: ${fmt(L.long.km)} km, Grenze war ${fmt(L.longMax)} km</p>`:"");
 }
 function hrrList(){const D={},hm=hfMax();for(const a of acts()){const R=a.rec||[];if(!R.length)continue;const m=(a.m||[]).filter(x=>x[1]);
     const e=R[0][0]<=15?R[0][1]:m.length?m[m.length-1][1]:null,x=R.filter(r=>r[0]>=45&&r[0]<=75).sort((p,q)=>Math.abs(p[0]-60)-Math.abs(q[0]-60))[0];
@@ -906,14 +907,13 @@ function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort(),has=["resp","te
   trend("vBal",ks.map(d=>{const L=ks.filter(x=>x<=d&&x>addD(d,-7)&&V[x].sl);return V[d].sl&&L.length>=4?[d,L.reduce((s,x)=>s+(V[x].sl-8),0)]:null}).filter(Boolean)," h")}
 const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl","vResp","vTemp","vSpo","vBed","vWake","vBal","vShr","vDip"].forEach(i=>roK.observe($("#"+i)));
 function renderO(){
-  const mon=monday(today()),W=week(),t=today();let plan_=0,done=0;
+  const mon=monday(today()),t=today();let kd=0,pts=0;
   $("#wkT").textContent="KW "+kw(pd(mon));
-  let did=0;
-  $("#wk").innerHTML=W.map((ty,i)=>{const d=addD(mon,i),past=d<t,isT=d===t,act=dayDid(d),sx=day(d).status;if(ty!=="frei"&&!sx)plan_++;if(act)did++;
-    const ok=!!act,st=sx&&!ok?sx==="krank"?"sick":"vac":ok?"ok":ty==="frei"?"":past?"miss":"";
-    const lab=sx&&!ok?sx==="krank"?"krank":"Urlaub":ok&&ty!=="frei"&&doneOn(d,ty)?WT[ty]:ok?act:WT[ty];
-    return`<div class="wd ${st}${isT?" now":""}" data-d="${d}"><span>${WD[i]}</span><b>${ok?IC.ck:sx||ty==="frei"?"–":past?IC.no:IC.ring}</b><em>${esc({Volleyball:"Volley",Schwimmen:"Swim",Sonstiges:"Andere"}[lab]||lab)}</em></div>`}).join("");
-  $("#wkS").textContent=Math.min(did,plan_)+" von "+plan_+" Einheiten";
+  $("#wk").innerHTML=WD.map((n,i)=>{const d=addD(mon,i),A=acts().filter(a=>a.date===d&&!/^(Kraft|Core)$/.test(a.type)),sx=day(d).status;
+    if(doneOn(d,"kraft"))kd++;pts+=A.reduce((s,a)=>s+(+a.min||0)*(a.type==="Lauf"||a.type==="HIIT"?2:1),0);
+    const ok=!!dayDid(d),walk=!ok&&A.reduce((s,a)=>s+(+a.min||0),0)>=30,st=ok?"ok":walk?"walk":sx==="krank"?"sick":sx?"vac":"";
+    return`<div class="wd ${st}${d===t?" now":""}" data-d="${d}" title="${ok?"Training":walk?"Gehen":sx==="krank"?"krank":sx?"Urlaub":""}"><span>${n}</span><b></b></div>`}).join("");
+  $("#wkS").innerHTML=[["Kraft",kd,target()],["Ausdauer",Math.round(pts),AMIN]].map(([l,v,z])=>`<div class="mx"><span>${l}</span><b class="n">${v} / ${z}${v>=z?" ✓":""}</b></div>`).join("");
 }
 function kw(d){const x=new Date(d);x.setDate(x.getDate()+3-((x.getDay()+6)%7));const w1=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
 function paceChart(svg,R,empty){
@@ -935,7 +935,8 @@ function renderZ(){
   $("#z2h").textContent=a?"30 Tage "+pfmt(a)+"/km":"";
   paceTrend("z2c",R,"Noch keine Zone-2-Läufe");
 }
-function renderWP(){$("#wplan").innerHTML=week().map((t,i)=>`<label class="fl">${WD[i]}<select data-wd="${i}">${Object.entries(WT).map(([k,v])=>`<option value="${k}"${k===t?" selected":""}>${v}</option>`).join("")}</select></label>`).join("")}
+function renderWP(){$("#wK").value=target();$("#wA").value=AMIN;$("#wplan").innerHTML=week().map((t,i)=>`<label class="fl">${WD[i]}<select data-wd="${i}">${Object.entries(WT).map(([k,v])=>`<option value="${k}"${k===t?" selected":""}>${v}</option>`).join("")}</select></label>`).join("")}
+$("#wK").addEventListener("change",e=>{TARGET=+e.target.value;savePlan()});$("#wA").addEventListener("change",e=>{AMIN=+e.target.value;savePlan()});
 $("#wplan").addEventListener("change",e=>{const s=e.target.closest("[data-wd]");if(!s)return;const w=week().slice();w[+s.dataset.wd]=s.value;WEEK=w;savePlan()});
 
 /* ---------- Plan & Profil ---------- */

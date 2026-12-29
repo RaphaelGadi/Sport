@@ -144,7 +144,7 @@ svg.ml,.fig2 svg{cursor:pointer}
 <section id="heute">
 <h1 class="pt">Heute</h1>
 <div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div><div class="rb"><div class="ring" id="rgE" role="button" tabindex="0" aria-label="Aufschlüsselung Erholung"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgS" role="button" tabindex="0" aria-label="Aufschlüsselung Schlaf"></div><b>Schlaf</b><span id="rgSS"></span></div></div><div id="rgD" hidden></div><p class="mnote old" id="erW"></p></div>
-<div class="card" id="wkc"><div class="split"><span id="wkT"></span><span id="wkS"></span></div><div class="wkb" id="wk"></div><p class="mnote" style="padding:6px 8px 0">Tag antippen: krank oder Urlaub</p></div>
+<div class="card" id="wkc"><div class="split"><span id="wkT"></span></div><div class="wkb" id="wk"></div><div id="wkS" style="padding:4px 8px 0"></div><p class="mnote" style="padding:6px 8px 0">Tag antippen: krank oder Urlaub</p></div>
 <h2 class="th">Gesundheit</h2><div class="tiles" id="er"></div>
 <h2 class="th">Laufpensum</h2><div id="lp"></div>
 <h2 class="th">Vorschlag für heute</h2><div class="card" id="sugC"><p class="vh" id="vorH"></p><div id="sug"></div></div>
@@ -385,6 +385,7 @@ details.ses summary::-webkit-details-marker{display:none}
 
 <div class="card"><h2 class="sec">Schuhe</h2><div id="shoes"></div>
 <div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="ck2"><input type="checkbox" id="shStd" checked>als Standard</label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></div>
+<div class="card"><h2 class="sec">Wochenziel</h2><div class="pf"><label class="fl">Krafttage<select id="wK"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label class="fl">Ausdauer min<select id="wA"><option>75</option><option>90</option><option>120</option><option>150</option><option>180</option><option>210</option><option>240</option><option>300</option></select></label></div></div>
 <div class="card"><h2 class="sec">Wochenplan</h2><div class="pf" id="wplan" style="grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr))"></div></div>
 <div class="box"><h3>Profil</h3>
 <div class="pf"><label class="fl">Geburtsdatum<input type="date" id="pDob"></label><label class="fl">Geschlecht<select id="pSex"><option value="m">männlich</option><option value="w">weiblich</option></select></label></div>
@@ -786,6 +787,13 @@ nav a[aria-current]{background:#fff;box-shadow:var(--sh);font-weight:700}
  nav a[aria-current]{background:var(--pan);box-shadow:none}
  section{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 }
+.wd b{width:22px;height:22px;border-radius:50%;background:var(--pan);border:1px solid var(--line)}
+.wd,.wd.ok,.wd.sick,.wd.vac{background:none}
+.wd.ok b{background:var(--green);border-color:var(--green)}
+.wd.walk b{background:linear-gradient(90deg,var(--green) 50%,var(--pan) 50%);border-color:var(--green)}
+.wd.sick b{background:var(--rbg);border-color:var(--red)}
+.wd.vac b{background:var(--bbg);border-color:var(--blue)}
+.wd.now,.wd.now.ok{background:var(--ink)}
 </style>
 <script src="app.js"></script>
 </body>
