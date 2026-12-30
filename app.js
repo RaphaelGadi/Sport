@@ -662,7 +662,7 @@ const hiBlocks=(m,h)=>{const B=[];let c=[];for(const x of m){if(x[1]>=h)c.push(x
 let Z2P;
 function workBlocks(a){const m=mins(a).filter(x=>x[1]),hm=hfMax();
   if(Z2P===undefined)Z2P=z2Avg(z2Runs(),addD(today(),-365),today());
-  if(a.type==="Lauf"&&Z2P){const thr=1000/(Z2P*.8),P=[];let c=[],prev;const end=()=>{if(c.length&&Math.max(...c.map(x=>x[1]))>=hm*.8)P.push(c);c=[]};
+  if(a.type==="Lauf"&&Z2P){const thr=1000/(Z2P*.7),P=[];let c=[],prev;const end=()=>{if(c.length>1&&Math.max(...c.map(x=>x[1]))>=hm*.8)P.push(c);c=[]};
     for(const x of m){if(x[0]!==prev+1)end();if(x[2]>=thr)c.push(x);else end();prev=x[0]}end();
     if(P.length>=2)return{B:P,pace:true}}
   return{B:hiBlocks(m,Math.round(hm*.85)),pace:false}}
@@ -914,8 +914,9 @@ function renderO(){
   $("#wk").innerHTML=WD.map((n,i)=>{const d=addD(mon,i),A=acts().filter(a=>a.date===d&&!/^(Kraft|Core)$/.test(a.type)),sx=day(d).status;
     if(doneOn(d,"kraft"))kd++;pts+=A.reduce((s,a)=>s+(+a.min||0)*(a.type==="Lauf"||a.type==="HIIT"?2:1),0);
     const ok=!!dayDid(d),walk=!ok&&A.reduce((s,a)=>s+(+a.min||0),0)>=30,st=ok?"ok":walk?"walk":sx==="krank"?"sick":sx?"vac":"";
-    return`<div class="wd ${st}${d===t?" now":""}" data-d="${d}" title="${ok?"Training":walk?"Gehen":sx==="krank"?"krank":sx?"Urlaub":""}"><span>${n}</span><b></b></div>`}).join("");
-  $("#wkS").innerHTML=[["Kraft",kd,target()],["Ausdauer",Math.round(pts),AMIN]].map(([l,v,z])=>`<div class="mx"><span>${l}</span><b class="n">${v} / ${z}${v>=z?" ✓":""}</b></div>`).join("");
+    return`<div class="wd ${st}${d===t?" now":""}" data-d="${d}" title="${ok?"Training":walk?"Gehen":sx==="krank"?"krank":sx?"Urlaub":""}"><b>${n}</b></div>`}).join("");
+  const z=target(),e=Math.round(pts);
+  $("#wkS").innerHTML=`<span>Kraft<span class="wkseg">${Array.from({length:z},(_,i)=>`<i${i<kd?' class="on"':""}></i>`).join("")}</span><b class="n">${kd}/${z}</b></span><span>Ausdauer<span class="wkbar"><i style="width:${Math.min(100,e/AMIN*100)}%"></i></span><b class="n">${e>=AMIN?"✓":e+"/"+AMIN}</b></span>`;
 }
 function kw(d){const x=new Date(d);x.setDate(x.getDate()+3-((x.getDay()+6)%7));const w1=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
 function paceChart(svg,R,empty){

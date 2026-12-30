@@ -125,13 +125,6 @@ svg.ml,.fig2 svg{cursor:pointer}
 .spr .n{font-family:var(--cond);font-size:20px;font-weight:700;text-align:right}
 .spx{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
 .wkb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
-.wd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:10px;background:var(--pan);text-align:center}
-.wd span{font-size:13px;color:var(--mut);font-weight:600}
-.wd b{font-family:var(--cond);font-size:22px;line-height:1;color:var(--mut)}
-.wd em{font-style:normal;font-size:12px;line-height:1.15;color:var(--mut)}
-.wd.ok{background:var(--ink)}.wd.ok b,.wd.ok span,.wd.ok em{color:var(--bg)}
-.wd.miss b{color:var(--red)}
-.wd.now{outline:2.5px solid var(--red);outline-offset:-2.5px}
 .conn{font-size:14px;margin:10px 0;padding:10px 12px;border-radius:6px;background:var(--pan)}
 .conn button{margin-top:6px}
 .ring{position:relative;width:clamp(104px,28vw,170px);aspect-ratio:1}
@@ -144,7 +137,7 @@ svg.ml,.fig2 svg{cursor:pointer}
 <section id="heute">
 <h1 class="pt">Heute</h1>
 <div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div><div class="rb"><div class="ring" id="rgE" role="button" tabindex="0" aria-label="Aufschlüsselung Erholung"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgS" role="button" tabindex="0" aria-label="Aufschlüsselung Schlaf"></div><b>Schlaf</b><span id="rgSS"></span></div></div><div id="rgD" hidden></div><p class="mnote old" id="erW"></p></div>
-<div class="card" id="wkc"><div class="split"><span id="wkT"></span></div><div class="wkb" id="wk"></div><div id="wkS" style="padding:4px 8px 0"></div><p class="mnote" style="padding:6px 8px 0">Tag antippen: krank oder Urlaub</p></div>
+<div class="card" id="wkc"><div class="split"><span id="wkT"></span></div><div class="wkb" id="wk"></div><div id="wkS"></div></div>
 <h2 class="th">Gesundheit</h2><div class="tiles" id="er"></div>
 <h2 class="th">Laufpensum</h2><div id="lp"></div>
 <h2 class="th">Vorschlag für heute</h2><div class="card" id="sugC"><p class="vh" id="vorH"></p><div id="sug"></div></div>
@@ -459,11 +452,6 @@ input:focus,select:focus{outline:2px solid rgba(35,131,226,.35);outline-offset:0
 .z2{background:var(--bbg);color:#183347;border-radius:4px}
 .pr{color:var(--mut);font-weight:500}
 .lnk{color:var(--mut)}
-.wd{border-radius:6px;background:var(--pan)}
-.wd b{font-family:var(--sans);font-size:18px}
-.wd.ok{background:var(--gbg)}.wd.ok b,.wd.ok span,.wd.ok em{color:#1c3829}
-.wd.miss{background:var(--rbg)}.wd.miss b{color:var(--red)}
-.wd.now{outline:2px solid var(--ink);outline-offset:-2px}
 .sb{border-radius:4px}
 .sb .sk{background:var(--red)}.sb .sc{background:var(--orange);color:#fff}.sb .sa{background:var(--blue)}.sb .sg{background:var(--bbg);color:#183347}.sb .so{background:#9b9a97}
 .spb i{border-radius:4px}
@@ -488,8 +476,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .ib:disabled{opacity:.35;cursor:default}
 .done{display:flex;align-items:center;justify-content:center;color:transparent}
 .done svg{width:22px;height:22px}
-.wd b{display:flex;justify-content:center;height:20px;align-items:center}
-.wd b svg{width:18px;height:18px}
 .frow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 48px;gap:8px;align-items:end}
 .frow .btn{min-height:48px;padding:0;display:flex;align-items:center;justify-content:center}
 .n,.kpi b,.mt b,.big,.rc b,.set input{font-variant-numeric:tabular-nums}
@@ -700,8 +686,6 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 .lpr{margin-bottom:var(--g2)}
 .ibar{display:flex;gap:2px;height:18px;border-radius:6px;overflow:hidden;background:var(--pan);position:relative;margin:var(--g1) 0}
 .ibar i{display:block;height:100%}
-.mx{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
-.mx span{color:var(--mut);font-size:var(--fl)}
 .hi{padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .hi:first-child{border-top:0}
 .hi span{display:block;font-size:var(--fl);color:var(--mut)}
@@ -755,12 +739,6 @@ header{background:var(--page);border:0;box-shadow:none}
 #wkc{padding:14px 8px 8px}
 #wkc .split{padding:0 8px 8px}
 .wkb{gap:2px}
-.wd,.wd.ok,.wd.miss{border-radius:16px;background:none;outline:0;padding:8px 0;gap:4px}
-.wd em{font-size:10.5px;letter-spacing:-.02em}
-.wd.ok{background:var(--gbg)}
-.wd.sick{background:var(--rbg)}.wd.vac{background:var(--bbg)}
-.wd.now,.wd.now.ok{background:var(--ink);outline:0}
-.wd.now span,.wd.now b,.wd.now em{color:#fff}
 #sugC{margin-top:0}
 .vh{margin:0 0 4px;font-weight:700}
 .mt{min-width:0}
@@ -787,15 +765,21 @@ nav a[aria-current]{background:#fff;box-shadow:var(--sh);font-weight:700}
  nav a[aria-current]{background:var(--pan);box-shadow:none}
  section{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 }
-.wd b{width:14px;height:14px;border-radius:50%;background:var(--pan);border:1px solid var(--line)}
-.wd,.wd.ok,.wd.sick,.wd.vac{background:none}
-.wd.ok b{background:color-mix(in srgb,var(--green) 60%,var(--pan));border-color:transparent}
-.wd.walk b{background:linear-gradient(90deg,color-mix(in srgb,var(--green) 60%,var(--pan)) 50%,var(--pan) 50%);border-color:color-mix(in srgb,var(--green) 60%,var(--pan))}
-.wd.sick b{background:var(--rbg);border-color:var(--red)}
-.wd.vac b{background:var(--bbg);border-color:var(--blue)}
-.wd.now,.wd.now.ok{background:none}
-.wd.now span,.wd.now.ok span{color:var(--ink);font-weight:800}
-.wd.now b{outline:1.5px solid var(--ink);outline-offset:2px}
+.wd{display:flex;justify-content:center}
+.wd b{display:flex;align-items:center;justify-content:center;width:100%;max-width:38px;aspect-ratio:1;border-radius:50%;background:var(--pan);color:var(--mut);font-size:13px}
+.wd.ok b{background:var(--green);color:#fff}
+.wd.walk b{background:linear-gradient(90deg,color-mix(in srgb,var(--green) 45%,var(--pan)) 50%,var(--pan) 50%);color:var(--ink)}
+.wd.sick b{background:var(--rbg);color:var(--red)}
+.wd.vac b{background:var(--bbg);color:var(--blue)}
+.wd.now b{outline:2px solid var(--ink);outline-offset:2px;font-weight:800}
+#wkS{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:12px 8px 4px;font-size:13px;color:var(--mut)}
+#wkS>span,.wkseg{display:flex;align-items:center;gap:6px}
+.wkseg{gap:3px}
+.wkseg i,.wkbar{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.wkbar{width:56px;overflow:hidden}
+.wkbar i{display:block;height:100%}
+.wkseg i.on,.wkbar i{background:var(--green)}
+#wkS b{color:var(--ink)}
 </style>
 <script src="app.js"></script>
 </body>
