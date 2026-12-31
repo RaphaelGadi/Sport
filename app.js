@@ -13,7 +13,7 @@ const fdl=s=>pd(s).toLocaleDateString("de-AT",{weekday:"short",day:"numeric",mon
 const fmt=x=>x==null||isNaN(x)?"–":String(Math.round(x*10)/10).replace(".",",");
 const int=x=>x==null||isNaN(x)?"–":Math.round(x).toLocaleString("de-AT");
 const pace=(min,km)=>{if(!min||!km)return"–";const p=min/km,m=Math.floor(p),s=Math.round((p-m)*60);return m+"'"+String(s===60?59:s).padStart(2,"0")+'"'};
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
 let HIST=[],OWN=[],DAYS={},PLAN=null,ALIAS={},TARGET=null,PROF=null,NOTES={},IMP={w:[],steps:{},kg:null,at:null},HL=ls.get("kt.hl",{days:{},w:[],kg:null,at:null}),SHOES=null,SHIO={},SHSEL={},HIDE=[],FOODS=[],MEALS=[],db=null,col=null,mode="load",draft=null,DAY=today();
 const plan=()=>(PLAN||DEF).map(p=>/^(farmer|suitcase)/i.test(p.n)?{...p,n:"Seitstütz",u:"Sek",g:"core"}:/^copenhagen/i.test(p.n)&&!p.uSet?{...p,u:"Wdh"}:p);
@@ -49,24 +49,30 @@ const CARDIO=/Lauf|Gehen|Rad|HIIT|Volleyball|Sonstiges|Schwimmen|Wandern/;
 
 /* ---------- Speicher ---------- */
 const GS=()=>ls.get("kt.gs",null);
-function queue(id,op){const o=ls.get("kt.own",{});if(op.del)delete o[id];else o[id]=op.doc;ls.set("kt.own",o);const q=ls.get("kt.q",{});q[id]={...op,t:Date.now()};ls.set("kt.q",q);flush()}
+// seit: Änderungen, die während eines Ladens passieren, der geladene Stand kennt sie noch nicht
+let seit=null;
+function queue(id,op){const o=ls.get("kt.own",{});if(op.del)delete o[id];else o[id]=op.doc;const q=ls.get("kt.q",{});q[id]={...op,t:Date.now()};if(seit)seit[id]=q[id];
+  const w=()=>ls.set("kt.own",o)&&ls.set("kt.q",q);
+  // Speicher voll: Health-Kopie opfern, sie kommt beim nächsten Laden wieder
+  if(!w()){try{localStorage.removeItem("kt.hl")}catch(e){}if(!w()){$("#st").textContent="Speicher voll, nicht gespeichert";throw new Error("voll")}}
+  flush()}
 let flushing=false,loading=false;
 async function flush(){const g=GS(),q=ls.get("kt.q",{}),ids=Object.keys(q);if(!g||!ids.length||flushing)return;flushing=true;
-  try{const r=await fetch(g.url.split("?")[0],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,ops:ids.map(id=>({id,del:!!q[id].del,doc:q[id].doc}))})});const j=await r.json();
+  try{const r=await fetch(g.url.split("?")[0],{method:"POST",signal:AbortSignal.timeout(6e4),headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,ops:ids.map(id=>({id,del:!!q[id].del,doc:q[id].doc}))})});const j=await r.json();
     if(j.ok){const n=ls.get("kt.q",{});ids.forEach(id=>{if(n[id]&&n[id].t===q[id].t)delete n[id]});ls.set("kt.q",n);mode="db"}else mode=j.err==="code"?"code":"off"}
   catch(e){mode="off"}flushing=false;status();if(mode==="db"&&Object.keys(ls.get("kt.q",{})).length)flush()}
 async function pull(){const g=GS();if(!g){mode="local";status();return}
-  if(loading)return;loading=true;status();
-  try{const r=await fetch(g.url.split("?")[0],{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,load:true,have:ls.get("kt.hl",null)?HL.key:undefined})});const j=await r.json();
+  if(loading)return;loading=true;seit={...ls.get("kt.q",{})};status();
+  try{const r=await fetch(g.url.split("?")[0],{method:"POST",signal:AbortSignal.timeout(6e4),headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({code:g.code,load:true,have:ls.get("kt.hl",null)?HL.key:undefined})});const j=await r.json();
     if(!j.ok||!j.docs){mode=j.err==="code"?"code":"off";return}
     const neu=!!j.health&&JSON.stringify(j.health)!==JSON.stringify(HL);if(j.health){HL=j.health;ls.set("kt.hl",HL)}
-    const q=ls.get("kt.q",{}),o=j.docs;for(const[id,op]of Object.entries(q)){if(op.del)delete o[id];else o[id]=op.doc}
+    const q={...seit,...ls.get("kt.q",{})},o=j.docs;for(const[id,op]of Object.entries(q)){if(op.del)delete o[id];else o[id]=op.doc}
     mode="db";
     // Unverändert: nichts neu zeichnen
     if(neu||drawn!==today()||JSON.stringify(o)!==JSON.stringify(ls.get("kt.own",{}))){ls.set("kt.own",o);absorb(Object.entries(o));fresh();renderAll()}
     flush()}
   catch(e){mode="off"}
-  finally{loading=false;status()}}
+  finally{loading=false;seit=null;status()}}
 async function put(id,doc){queue(id,{doc})}
 async function del(id){queue(id,{del:true})}
 async function saveDay(d){const x=day(d);x.saved=Date.now();DAYS[d]=x;renderAll();try{await put("d_"+d,x)}catch(e){}}
@@ -96,7 +102,8 @@ function calc(d){
   // Schritte im Training: Pakete im Trainingsfenster oder Distanz ÷ Schrittlänge, der größere Wert
   const est=A.filter(a=>(a.type==="Lauf"||a.type==="Gehen")&&a.km).reduce((s,a)=>s+a.km*1e5/(cm*(a.type==="Lauf"?.65:.415)),0);
   const sub=Math.min(st||0,Math.max(H&&!man?H.sw||0:0,est));
-  const stK=Math.max(0,(st||0)-sub)*.0005*kg;
+  // Schrittlänge 0,415 × Größe, 0,5 kcal je kg und km, wie bei Gehen
+  const stK=Math.max(0,(st||0)-sub)*cm*.415/1e5*.5*kg;
   const burn=bmr+tef+stK+tr,goal=burn+(+p.goal||0),F=x.food||[];
   return{kg,age,bmr,tef,st,sub,src,stK,tr,kNote,burn,goal,eat:sum(F,"k"),prot:sum(F,"p"),carb:sum(F,"c"),fat:sum(F,"f"),sug:sum(F,"s"),fib:sum(F,"fi"),protT:kg*(+p.prot||1.8),A,ses}
 }
@@ -172,7 +179,8 @@ $("#fNew").addEventListener("click",()=>fOpen({id:"",n:$("#fQ").value.trim(),g:1
 $("#fPan").addEventListener("input",fSum);
 $("#fpX").addEventListener("click",fClose);
 $("#fpAdd").addEventListener("click",()=>{const n=$("#fpN").value.trim();if(!n){$("#fpN").focus();return}
-  const g=nv($("#fpG").value)||100,f={kind:"food",n,b:fSel.b||"",g};NK.forEach(k=>f[k]=r1(nv($("#fp"+k).value)));
+  const g=nv($("#fpG").value);if(!(g>0)){$("#fpG").focus();return}
+  const f={kind:"food",n,b:fSel.b||"",g};NK.forEach(k=>f[k]=r1(nv($("#fp"+k).value)));
   const x=day(DAY),id=fSel.id||"l"+Date.now(),old=FOODS.find(x=>x.id===id);
   // Beim Ändern eines Eintrags bleibt das gespeicherte Lebensmittel unberührt
   if(!fEdit&&(!old||NK.concat("n","g").some(k=>old[k]!==f[k]))){FOODS=FOODS.filter(x=>x.id!==id).concat([{...f,id}]);put(id,f)}
@@ -208,7 +216,7 @@ $("#scD").addEventListener("close",()=>{if(scStop)scClose()});
 $("#scF").addEventListener("click",()=>{scClose();$("#fCam").click()});
 addEventListener("hashchange",scClose);document.addEventListener("visibilitychange",()=>{if(document.hidden)scClose()});
 $("#fCam").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)scanImg(f)});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ad]");if(!b)return;const d=b.dataset.dd,x=day(d);x.acts=(x.acts||[]).filter(a=>a.id!==b.dataset.ad);DAYS[d]=x;saveDay(d)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ad]");if(!b)return;if(!b.classList.contains("warn")){b.classList.add("warn");b.textContent="Wirklich?";return}const d=b.dataset.dd,x=day(d);x.acts=(x.acts||[]).filter(a=>a.id!==b.dataset.ad);DAYS[d]=x;saveDay(d)});
 
 /* ---------- Ausdauer ---------- */
 const ev=(a=>{const M=new Map;return a=>{if(!M.has(a))M.set(a,runEval(a));return M.get(a)}})();
@@ -259,7 +267,7 @@ function renderT(){
   renderSug();renderKS();
 }
 $("#exs").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)return;const i=+t.closest(".ex").dataset.i,j=+t.closest(".set").dataset.j;const v=t.value.replace(",",".");draft.items[i].sets[j][t.dataset.k]=v===""?"":+v;draft.touched=today();keep()});
-$("#exs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-exn"))return exShow(b.textContent);const ex=b.closest(".ex"),i=+ex.dataset.i,it=draft.items[i];
+$("#exs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-exn"))return exShow(b.textContent);const ex=b.closest(".ex"),i=+ex.dataset.i,it=draft.items[i];draft.touched=today();
   if(b.classList.contains("i")){const s=it.sets[+b.closest(".set").dataset.j];s.a=!s.a;draft.touched=today();keep();renderT();return}
   if(b.classList.contains("done")){const j=+b.closest(".set").dataset.j,s=it.sets[j];s.d=!s.d;keep();renderT();return}
   if(b.dataset.a==="add"){const p=it.sets[it.sets.length-1]||{r:"",w:""};it.sets.push({r:p.r,w:p.w,d:false})}
@@ -276,13 +284,13 @@ $("#exs").addEventListener("change",e=>{const t=e.target;if("note"in t.dataset){
   t.closest(".ex").querySelectorAll('input[data-k="w"]').forEach((inp,i)=>{const s=S[i];if(!i||s.d||s.a||!(num(s.w)===""||num(s.w)===num(wAlt)))return;s.w=S[0].w;inp.value=t.value});wAlt=t.value;keep()});
 $("#rpe").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;draft.rpe=draft.rpe===+b.dataset.r?null:+b.dataset.r;keep();renderT()});
 $("#tSeg").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b||b.dataset.t===draft.t)return;if(draft.items.some(i=>i.sets.some(x=>x.d))&&!draft.id){draft.t=b.dataset.t;keep();renderT();return}const id=draft.id,dt=draft.date;newDraft(b.dataset.t);if(id){draft.id=id;draft.date=dt}keep();renderT()});
-$("#dt").addEventListener("change",e=>{draft.date=e.target.value||today();keep();renderT()});
-$("#addBtn").addEventListener("click",()=>{const n=$("#addSel").value;if(!n)return;draft.items.push(mk(n));keep();renderT()});
+$("#dt").addEventListener("change",e=>{draft.date=e.target.value||today();draft.touched=today();keep();renderT()});
+$("#addBtn").addEventListener("click",()=>{const n=$("#addSel").value;if(!n)return;draft.items.push(mk(n));draft.touched=today();keep();renderT()});
 let rs=0;$("#reset").addEventListener("click",e=>{if(!rs){rs=1;e.target.textContent="Sicher? Nochmal tippen zum Verwerfen";setTimeout(()=>{rs=0;e.target.textContent="Einheit verwerfen und neu aus Plan laden"},4000);return}rs=0;e.target.textContent="Einheit verwerfen und neu aus Plan laden";newDraft();renderT();say("")});
 function say(t){$("#msg").textContent=t}
 $("#save").addEventListener("click",async()=>{
   const items=draft.items.map(it=>({ex:it.ex,sets:it.sets.filter(s=>s.d&&s.r!=="").map(s=>({r:+s.r,w:s.w===""||!s.w?null:+s.w,...(s.a?{a:1}:{})}))})).filter(it=>it.sets.length);
-  if(!items.length){say("Noch kein Satz abgehakt. Tippe auf den Kreis neben einem Satz.");$("#msg").scrollIntoView({block:"center"});return}
+  if(!items.length){say("Noch kein Satz abgehakt");$("#msg").scrollIntoView({block:"center"});return}
   const id=draft.id||"s"+Date.now(),doc={kind:"session",typ:draft.t||"kraft",date:draft.date,items,rpe:draft.rpe||null,saved:Date.now()};
   OWN=OWN.filter(s=>s.id!==id).concat([{...doc,id}]);
   try{await put(id,doc);newDraft();say("Gespeichert: "+items.length+" Übungen, "+items.reduce((a,i)=>a+i.sets.length,0)+" Sätze.");okUntil=Date.now()+2500;$("#save").textContent="Gespeichert ✓";setTimeout(()=>{okUntil=0;renderT()},2600);window.scrollTo(0,0)}catch(e){say("Speichern fehlgeschlagen. Die Einheit bleibt hier, versuch es gleich nochmal.")}
@@ -465,7 +473,7 @@ function addEx(n){
   const x=LIB.find(y=>y.n===n),t=x?x.t:grp(plan().find(p=>p.n===n)||{n});
   if(draft.t!==t&&!draft.id&&draft.items.every(i=>i.sets.every(s=>!s.d)))newDraft(t);
   if(!draft.items.some(i=>i.ex===n)){const l=lastOf(n);draft.items.push({ex:n,sets:l?l.sets.map(s=>({r:s.r,w:s.w,a:s.a,d:false})):[0,1].map(()=>({r:x?x.r:"",w:"",d:false}))})}
-  keep();renderT();say(n+" hinzugefügt");location.hash="training";
+  draft.touched=today();keep();renderT();say(n+" hinzugefügt");location.hash="training";
 }
 $("#mInfo").addEventListener("click",e=>{const b=e.target.closest("[data-mx]");if(b)addEx(b.dataset.mx)});
 document.getElementById("mSeg").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;$("#mPer").value=b.dataset.p;renderM()});
@@ -763,9 +771,9 @@ const hm_=h=>{const m=Math.round(h*60);return Math.floor(m/60)+":"+String(m%60).
 let rgOpen=null;
 function rgDetail(R,S){
   const el=$("#rgD"),row=(l,v)=>`<div class="mx"><span>${esc(l)}</span><b class="n">${v}</b></div>`;el.hidden=!rgOpen;
-  if(rgOpen==="E")el.innerHTML=R.P.length?R.P.map(([v,,l,t])=>row(l+" · "+t,Math.round(v)+" %")).join("")+`<p class="mnote">Gewicht: ${R.P.map(p=>p[2]+" "+Math.round(p[1]*100)+" %").join(" · ")}</p>`:'<p class="ago">–</p>';
+  if(rgOpen==="E")el.innerHTML=R.P.length?R.P.map(([v,,l,t])=>row(l+" · "+t,Math.round(v)+" %")).join("")+`<p class="mnote">Schätzwert · Gewicht: ${R.P.map(p=>p[2]+" "+Math.round(p[1]*100)+" %").join(" · ")}</p>`:'<p class="ago">–</p>';
   if(rgOpen==="T")el.innerHTML=(R.parts.length?R.parts.map(([l,v])=>row(l,int(v/REF*100)+" %")).join(""):'<p class="ago">Heute noch kein Training</p>')+`<p class="mnote">100 % = ${REF} Punkte</p>`;
-  if(rgOpen==="S")el.innerHTML=S?[["Schlaf",S.sl],["Im Bett",S.bed],["Tief",S.deep],["REM",S.rem],["Kern",S.core],["Wach",S.awake]].filter(p=>p[1]).map(([l,v])=>row(l,hm_(v))).join("")+(S.bt?row("Einschlafen",(h=>String(Math.floor(h/60)).padStart(2,"0")+":"+String(h%60).padStart(2,"0"))((S.bt+720)%1440)+" Uhr"):"")+(S.sd!=null?row("Streuung","±"+int(S.sd)+" min"):"")+`<p class="mnote">${S.P.map(p=>p[0]+" "+Math.round(p[1])+" %").join(" · ")}</p>`:'<p class="ago">Keine Schlafdaten</p>';
+  if(rgOpen==="S")el.innerHTML=S?[["Schlaf",S.sl],["Im Bett",S.bed],["Tief",S.deep],["REM",S.rem],["Kern",S.core],["Wach",S.awake]].filter(p=>p[1]).map(([l,v])=>row(l,hm_(v))).join("")+(S.bt?row("Einschlafen",(h=>String(Math.floor(h/60)).padStart(2,"0")+":"+String(h%60).padStart(2,"0"))((S.bt+720)%1440)+" Uhr"):"")+(S.sd!=null?row("Streuung","±"+int(S.sd)+" min"):"")+`<p class="mnote">Schätzwert · ${S.P.map(p=>p[0]+" "+Math.round(p[1])+" %").join(" · ")}</p>`:'<p class="ago">Keine Schlafdaten</p>';
 }
 const TI={heart:"M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 14.5 12 20 12 20z",pulse:"M22 12h-4l-3 9L9 3l-3 9H2",drop:"M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",temp:"M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z",cardio:"M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 14.5 12 20 12 20zM6 12h3l1.5-3 3 6 1.5-3h3",heartDown:"M12 20S3 14.5 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 14.5 12 20 12 20zM12 9.5v6M9.5 13l2.5 2.5 2.5-2.5",bolt:"M13 2 4 14h7l-1 8 9-12h-7z",run:"M13 4a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M7 21l4-5-2-4 4-4 3 4h4M9 12l-4 1M11 16l4 2v4"};
 const tile=(i,c,l,v,u,extra="")=>`<div class="tl"><h3><svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TI[i]}"/></svg>${l}</h3><p><b>${v}</b>${u&&v!=="–"?` <small>${u}</small>`:""}</p>${extra}</div>`;
@@ -962,7 +970,7 @@ $("#plan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   if(b.dataset.a==="g")P[i].g=grp(P[i])==="kraft"?"core":"kraft";
   if(b.dataset.a==="up")[P[i-1],P[i]]=[P[i],P[i-1]];
   if(b.dataset.a==="dn")[P[i+1],P[i]]=[P[i],P[i+1]];
-  if(b.dataset.a==="x")P.splice(i,1);
+  if(b.dataset.a==="x"){if(!b.classList.contains("warn")){b.classList.add("warn");b.textContent="Löschen?";return}P.splice(i,1)}
   PLAN=P;savePlan()});
 $("#newBtn").addEventListener("click",()=>{const n=$("#newEx").value.trim();if(!n||plan().some(q=>q.n===n))return;PLAN=plan().concat([{n,u:/plank|carry/i.test(n)?"Sek":"Wdh",g:$("#newG").value}]);$("#newEx").value="";savePlan()});
 $("#alBtn").addEventListener("click",()=>{const a=$("#alFrom").value,b=$("#alTo").value;if(!a||!b||a===b)return;ALIAS={...ALIAS,[a]:b};PLAN=plan();savePlan()});
@@ -1084,7 +1092,7 @@ $("#bkIn").addEventListener("click",()=>$("#bkF").click());
 $("#bkF").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const d=JSON.parse(await f.text()).docs,E=Object.entries(d||{}).filter(([,v])=>v&&typeof v==="object");if(!E.length)throw 0;
     if(!confirm(E.length+" Einträge wiederherstellen? Vorhandene mit gleicher Kennung werden überschrieben."))return;
-    E.forEach(([id,doc])=>queue(id,{doc}));absorb(Object.entries(ls.get("kt.own",{})));renderAll();$("#bkMsg").textContent=E.length+" Einträge wiederhergestellt"}
+    E.forEach(([id,doc])=>queue(id,{doc:{...doc,saved:Date.now()}}));absorb(Object.entries(ls.get("kt.own",{})));renderAll();$("#bkMsg").textContent=E.length+" Einträge wiederhergestellt"}
   catch(x){$("#bkMsg").textContent="Datei nicht lesbar"}});
 $("#gsGo").addEventListener("click",()=>{const url=$("#gsUrl").value.trim().split("?")[0],code=$("#gsCode").value.trim();if(!/^https:\/\/script\.google\.com\//.test(url)||!code){$("#gsMsg").textContent="Web-App-Adresse und Code eingeben";return}ls.set("kt.gs",{url,code});$("#gsMsg").textContent="";mode="load";status();pull().then(()=>{$("#gsMsg").textContent=mode==="db"?"Verbunden":mode==="code"?"Code stimmt nicht":"Keine Verbindung"})});
 }
