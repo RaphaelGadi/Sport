@@ -251,10 +251,12 @@ function entries(){
   for(const s of all().slice().reverse()){const t=s.typ==="core"?"Core":"Kraft",m=A.find(e=>!e.s&&e.a&&e.date===s.date&&(e.type===t||t==="Core"&&e.type==="Kraft"));
     if(m)m.s=s;else A.push({a:null,s,date:s.date,type:t})}
   return A.sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:0)}
+// dieselbe Rechnung wie in calc(): mit Uhr über die Dauer, sonst Pauschale
+function kcalTxt(a,core){const kg=+(kgNow()?.v||prof().kg)||62;return"ca. "+int(a&&a.min?actKcal(a,kg):core||a?.type==="Core"?1.8*kg*.5:2.5*kg*.75)}
 function eVals(e){const{a,s}=e,hr=["Ø Puls",a&&a.hr?int(a.hr):"–"];
-  if(s){const t=tonnage(s,+(kgNow()?.v||prof().kg)||62);return[["Übungen",s.items.length],["Sätze",s.items.reduce((x,i)=>x+i.sets.length,0)],["Tonnage",t?(t>=1000?fmt(t/1000)+" t":int(t)+" kg"):"–"],hr]}
+  if(s){const t=tonnage(s,+(kgNow()?.v||prof().kg)||62);return[["kcal",kcalTxt(a,s.typ==="core")],["Sätze",s.items.reduce((x,i)=>x+i.sets.length,0)],["Tonnage",t?(t>=1000?fmt(t/1000)+" t":int(t)+" kg"):"–"],hr]}
   const dauer=["Dauer",a.min?hms(+a.min):"–"];
-  if(!+a.km)return[dauer,["kcal",a.kcal?int(a.kcal):"–"],hr];
+  if(!+a.km)return[dauer,["kcal",/^(Kraft|Core)$/.test(a.type)?kcalTxt(a):a.kcal?int(a.kcal):"–"],hr];
   return[["km",fmt(a.km)],dauer,a.type==="Rad"?["km/h",a.min?d1(a.km/a.min*60):"–"]:["Pace",a.min?pace(a.min,a.km):"–"],hr]}
 const vGrid=V=>`<div class="av">${V.map(([l,v])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>`;
 function eHead(e){const{a,s}=e,v=a&&ev(a),badge=[v?v.k:isZ2(a||{})?"Z2":"",a&&a.src==="hand"?"händisch":"",s&&s.imp?"Excel":"",s&&s.rpe?"RPE "+(+s.rpe):""].filter(Boolean);
@@ -301,7 +303,7 @@ function renderT(){
   const a=all().filter(s=>s.id!==draft.id&&s.date<draft.date&&s.typ===draft.t);const lp=a[a.length-1];
   $("#ago").textContent=lp?"Letzte "+(draft.t==="core"?"Core-Einheit":"Krafteinheit")+": "+fdl(lp.date)+" ("+Math.round((pd(draft.date)-pd(lp.date))/864e5)+(Math.round((pd(draft.date)-pd(lp.date))/864e5)===1?" Tag davor)":" Tage davor)"):"";
   $("#exs").innerHTML=draft.items.map((it,i)=>{const l=lastOf(it.ex,draft.id),b=best(it.ex),u=unit(it.ex);
-    return `<div class="ex" data-i="${i}"><div class="exh"><h2>${exImg(it.ex)?`<button class="exn" data-exn>${esc(it.ex)}</button>`:esc(it.ex)}</h2>${b.w?`<span class="pr">Best ${fmt(b.w)} kg</span>`:b.r?`<span class="pr">Best ${b.r} ${u}</span>`:""}</div>
+    return `<div class="ex" data-i="${i}"><div class="exh"><h2><button class="exn" data-exn>${esc(it.ex)}</button></h2>${b.w?`<span class="pr">Best ${fmt(b.w)} kg</span>`:b.r?`<span class="pr">Best ${b.r} ${u}</span>`:""}</div>${musTxt(it.ex)}
     <div class="last">${l?"Zuletzt "+esc(fd(l.date))+": "+esc(setTxt(l.sets)):"Noch kein Eintrag"}</div>
     <input type="text" class="note" data-note value="${esc(NOTES[it.ex]||"")}" placeholder="Notiz" maxlength="80" aria-label="Notiz zu ${esc(it.ex)}" autocomplete="off">
     ${it.sets.map((x,j)=>`<div class="set${x.d?" d":""}" data-j="${j}"><button class="i${x.a?" warm":""}" aria-pressed="${!!x.a}" aria-label="Satz ${j+1} als Aufwärmsatz">${x.a?"A":j+1}</button><input inputmode="decimal" aria-label="${esc(u)} Satz ${j+1}" data-k="r" value="${esc(x.r)}" placeholder="${esc(u)}"><small>×</small><input inputmode="decimal" aria-label="kg Satz ${j+1}" data-k="w" value="${esc(x.w??"")}" placeholder="kg"><button class="done" aria-label="Satz ${j+1} erledigt" aria-pressed="${x.d}">${IC.ck}</button></div>`).join("")}
@@ -354,16 +356,17 @@ const FG=o=>(o.x||"")+'<g fill="none" stroke-width="7" stroke-linecap="round" st
 const SVGX={};
 SVGX.tib=[FG({x:WALL,k:[72,22],l:[["f","96,90 122,118 146,146 140,150 182,150"],["f","76,40 98,62 114,94"],["n","92,92 72,40 72,35"],["n","90,92 116,118 140,146 134,150 176,150"],["n","72,42 92,64 106,98"]],h:[[115,98,"f"],[107,102,"n"]]}),
   FG({x:WALL,k:[72,22],l:[["f","96,90 122,118 146,146 140,150 176,122"],["f","76,40 98,62 114,94"],["n","92,92 72,40 72,35"],["n","90,92 116,118 140,146 134,150 170,122"],["n","72,42 92,64 106,98"]],h:[[115,98,"f"],[107,102,"n"]],a:ARW("M196 146 Q206 128 192 112","M188 107 l-1 12 10-6z")})];
-function exShow(n){const id=exImg(n);if(!id)return;$("#exDT").textContent=n;
+function exShow(n){const id=exImg(n)||"";$("#exD").classList.remove("big");$("#exDT").textContent=n;
   const B="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/",RDB="https://raw.githubusercontent.com/sergei-argutin/exercise-dataset/main/images/flat/";
   const img=(u,i)=>`<img class="${i?"f2":""}" src="${u}" alt="" loading="lazy">`,[p,q,one]=id.split(":");
   $("#exDA").innerHTML=p==="svg"?SVGX[q].map((g,i)=>`<svg class="${i?"f2":""}" viewBox="0 0 360 200" aria-hidden="true" style="background:#fff"><path d="M20 150H340" stroke="#e9e9e7" stroke-width="3"/>${g}</svg>`).join("")
     :p==="rdb"?(one?img(RDB+q+"-main.webp",0):["start","peak"].map((x,i)=>img(RDB+q+"-"+x+".webp",i)).join(""))
-    :q?img(B+p+"/"+q+".jpg",0):[0,1].map(i=>img(B+p+"/"+i+".jpg",i)).join("");
+    :q?img(B+p+"/"+q+".jpg",0):p?[0,1].map(i=>img(B+p+"/"+i+".jpg",i)).join(""):"";
   $("#exDH").textContent=p==="svg"?"Rücken an die Wand, Fersen am Boden, Zehen hochziehen":"";
-  const M=Object.entries(exMus(n)).filter(([,f])=>f>=.5).map(([k])=>MUS[k]);$("#exDM").textContent=M.join(", ");
+  $("#exDM").innerHTML=Object.keys(exMus(n)).length?musFig([n])+musTxt(n):"";
   $("#exD").showModal()}
 $("#exDX").addEventListener("click",()=>$("#exD").close());
+$("#exDA").addEventListener("click",()=>$("#exD").classList.toggle("big"));
 $("#exD").addEventListener("click",e=>{if(e.target.id==="exD")$("#exD").close()});
 
 /* ---------- Aktivität im Detail ---------- */
@@ -396,20 +399,33 @@ function actShow(id,sid){
   shown=[id,sid];
   const e0={a,s:ses,date:(a||ses).date,type:a?a.type:ses.typ==="core"?"Core":"Kraft"};
   let h="";
-  if(ses)h+=`<div class="dc">${vGrid(eVals(e0))}</div><div class="dc ses"><table><tbody>${ses.items.map(i=>`<tr><td>${esc(i.ex)}</td><td class="n">${esc(setTxt(i.sets))}</td></tr>`).join("")}</tbody></table>${ses.imp?"":`<div class="acts"><button class="btn ghost" data-ed="${esc(ses.id)}">Bearbeiten</button><button class="btn ghost" data-dl="${esc(ses.id)}">Löschen</button></div>`}</div>`;
+  if(ses){const it=ses.items,kg=+(kgNow()?.v||prof().kg)||62,L=all(),vor=L.slice(0,L.findIndex(x=>x.id===ses.id)).reverse(),t=tonnage(ses,kg);
+    const row=i=>{const bw=/pull ?up|klimm|chin/i.test(i.ex),old=vor.map(s=>s.items.find(x=>x.ex===i.ex)).find(x=>x&&work(x.sets).length),wt=bw||[...i.sets,...(old?.sets||[])].some(x=>x.w),
+        top=S=>Math.max(0,...work(S).map(x=>wt?((x.w||0)+(bw?kg:0))*(1+x.r/30):x.r)),q=old&&top(old.sets)&&top(i.sets)?top(i.sets)/top(old.sets):null,z=q==null?"":q>1.01?'<b class="up">↑</b>':q<.99?'<b class="dn">↓</b>':'<b>=</b>';
+      return`<div class="xr"><div class="xh"><strong>${esc(i.ex)}</strong>${z}</div>${musTxt(i.ex)}<div class="xs">${i.sets.map(x=>`<span${x.a?' class="a"':""}>${x.a?"A ":""}${x.w?fmt(x.w)+" kg × "+x.r:x.r+(unit(i.ex)==="Sek"?" s":" Wdh")}</span>`).join("")}</div></div>`};
+    h+=`<div class="dc">${musFig(it.map(i=>i.ex))}<p class="mnote mleg"><i class="mp"></i>Hauptmuskel<i class="ms"></i>hilft mit</p>${vGrid([["Übungen",it.length],["Tonnage",t?(t>=1000?fmt(t/1000)+" t":int(t)+" kg"):"–"],["kcal",kcalTxt(a,ses.typ==="core")],["Ø Puls",a&&a.hr?int(a.hr):"–"]])}</div><div class="dc">${it.map(row).join("")}<p class="mnote">↑ = ↓ gegenüber dem letzten Mal</p>${ses.imp?"":`<div class="acts"><button class="btn ghost" data-ed="${esc(ses.id)}">Bearbeiten</button><button class="btn ghost" data-dl="${esc(ses.id)}">Löschen</button></div>`}</div>`}
   if(a)h+=actBody(a);
-  $("#acT").innerHTML=eHead(e0);$("#acB").innerHTML=h;if(!$("#acD").open)$("#acD").showModal()}
+  const v=a&&ev(a),badge=[v?v.k:isZ2(a||{})?"Z2":"",a&&a.src==="hand"?"händisch":"",ses&&ses.imp?"Excel":"",ses&&ses.rpe?"RPE "+(+ses.rpe):""].filter(Boolean);
+  const big=ses?[ses.items.reduce((x,i)=>x+i.sets.length,0),"Sätze"]:+a.km?[fmt(a.km),"km"]:[a.min?hms(+a.min):"–",""];
+  $("#acD").style.setProperty("--c",{Kraft:"var(--red)",Core:"#c9740f",Lauf:"var(--blue)",Gehen:"#4a86c9",Wandern:"#4a86c9",Rad:"#0f7b6c"}[e0.type]||"#5f5f66");
+  $("#acT").innerHTML=`${esc(ANAME[e0.type]||e0.type)}<small>${esc(fdl(e0.date))}${badge.map(b=>" · "+esc(b)).join("")}${v?" · "+v.s+" Punkte":""}</small><span>${big[0]}<em>${big[1]}</em></span>`;
+  $("#acB").innerHTML=h;if(!$("#acD").open)$("#acD").showModal()}
+// Minuten je vollem Kilometer aus den Minutenwerten (x[2] = Meter in der Minute), auf die Distanz skaliert
+function kmSplits(m,km){const sum=m.reduce((s,x)=>s+(+x[2]||0),0);if(!km||sum<km*700)return[];const f=km*1000/sum,R=[];let d=0,t=0,last=0;
+  for(const x of m){const v=(+x[2]||0)*f;let rest=1;while(v>0&&d+v*rest>=(R.length+1)*1000-.01){const part=((R.length+1)*1000-d)/v;t+=part;d+=v*part;rest-=part;R.push(t-last);last=t}d+=v*rest;t+=rest}
+  return R}
 function actBody(a){
   const m=mins(a),xm=m.length?m[m.length-1][0]:0,hr=m.filter(x=>x[1]).map(x=>[x[0],x[1],x[3],x[4]]),foot=/^(Lauf|Gehen|Wandern)$/.test(a.type),R=a.rec||[];
   const e=R.length&&R[0][0]<=15?R[0][1]:hr.length?hr[hr.length-1][1]:null,r1=R.filter(r=>r[0]>=45&&r[0]<=75).sort((p,q)=>Math.abs(p[0]-60)-Math.abs(q[0]-60))[0];
   const K=[["Dauer",a.min?hms(+a.min):"–"],["Distanz",a.km?fmt(a.km)+" km":"–"]];
   if(a.km&&a.min)K.push(foot?["Ø Pace",pace(a.min,a.km)+"/km"]:["Ø Tempo",d1(a.km/a.min*60)+" km/h"]);
-  K.push(["Ø Puls",a.hr?int(a.hr):"–"],["Max. Puls",a.hx?int(a.hx):"–"],["kcal",a.kcal?int(a.kcal):"–"],["Erholung 1 min",e&&r1&&e>r1[1]?"−"+int(e-r1[1]):"–"]);
+  K.push(["Ø Puls",a.hr?int(a.hr):"–"],["Max. Puls",a.hx?int(a.hx):"–"],[/^(Kraft|Core)$/.test(a.type)?"kcal laut Uhr":"kcal",a.kcal?int(a.kcal):"–"],["Erholung 1 min",e&&r1&&e>r1[1]?"−"+int(e-r1[1]):"–"]);
   if(a.type==="Lauf"){const k=entkopplung(m);K.push(["Entkopplung",k==null?"–":d1(k)+" %"])}
   if(foot||a.type==="Rad"){const z=(v,e)=>v==null?"–":int(v)+e;
     if(foot)K.push(["Kadenz",z(a.cad,"/min")]);
     K.push(["Temperatur",z(a.temp," °C")],["Feuchte",z(a.rf," %")],["Höhenmeter",z(a.up," m")])}
   const v=ev(a);let h=`<div class="dc ak">${K.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>${v?`<p class="dc mnote">${esc(v.t)}</p>`:""}`;
+  if(foot){const S=kmSplits(m,+a.km);if(S.length>1){const best=Math.min(...S);h+=`<div class="dc"><h4>Kilometer <small>ungefähr</small></h4>${S.map((p,i)=>`<div class="kmr"><span>${i+1}</span><i><u style="width:${best/p*100}%"></u></i><b>${pfmt(p)}</b></div>`).join("")}</div>`}}
   if(hr.length>2)h+=`<div class="dc"><h4>Puls</h4>${miniLine(hr,"#e5604d",int,xm,[5,10,15,20,30])}</div>`;
   if(foot){const P=ohneAuslauf(m.filter(x=>x[2]>40).map(x=>[x[0],1000/x[2]]));if(P.length>2)h+=`<div class="dc"><h4>Pace</h4>${miniLine(P,"#2383e2",v=>pace(v,1),xm,[1/12,1/6,.25,.5,1,2,5],true)}</div>`}
   if(hr.length){const mh=hfMax(),z=[0,0,0,0,0];hr.forEach(x=>z[Math.max(0,Math.min(4,Math.floor(x[1]/mh*10)-5))]++);
@@ -489,6 +505,13 @@ const BODY={
   adduk:"M97 250C94 254 92 262 93 272L95 290C97 278 99 262 97 250Z",
   waden:"M76 335C71 346 71 366 78 379C82 377 84 367 84 357C84 346 81 338 76 335ZM86 335C93 342 96 361 89 377C85 373 84 363 84 355C84 346 85 340 86 335Z"}
 };
+// Hauptmuskel ab 0,75, darunter „hilft mit“
+const musOf=names=>{const F={};names.forEach(n=>{for(const[k,f]of Object.entries(exMus(n)))F[k]=Math.max(F[k]||0,f)});return F};
+const musTxt=n=>{const F=Object.entries(musOf([n])),t=L=>L.map(([k])=>MUS[k]).join(" · "),p=F.filter(x=>x[1]>=.75),s=F.filter(x=>x[1]<.75);
+  return F.length?`<span class="mxt">${t(p)}${s.length?`<small>${t(s)}</small>`:""}</span>`:""};
+function musFig(names){const F=musOf(names),two=x=>x+`<g transform="translate(200,0) scale(-1,1)">${x}</g>`;
+  const fig=(S,dx)=>{const{deko,...G}=S;return`<g transform="translate(${dx},0)">${two(`<path class="sil" d="${BODY.sil}"/>`)}<circle class="sil" cx="100" cy="34" r="19"/>${two(`<path class="deko" d="${deko}"/>`)}${Object.entries(G).map(([k,d])=>two(`<path class="${!F[k]?"deko":F[k]>=.75?"mp":"ms"}" d="${d}"><title>${MUS[k]}</title></path>`)).join("")}</g>`};
+  return`<svg class="body mfig" viewBox="0 0 430 448" role="img" aria-label="Trainierte Muskeln">${fig(BODY.front,0)}${fig(BODY.back,230)}</svg>`}
 function renderM(){
   document.querySelectorAll("#mSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===$("#mPer").value));
   const{M,src,head}=musData();$("#mHead").textContent=head;$("#tgW").style.display=$("#mPer").value==="plan"?"flex":"none";$("#tg").value=String(target());
@@ -574,7 +597,11 @@ function drawG(){if(!G.length)return;const b=G[gSel];
   big("gSt",b.steps,"Schritte",wann);
   barSvg($("#gKc"),G,"burn",gSel);barSvg($("#gSt"),G,"steps",gSel)}
 ["gKc","gSt"].forEach(id=>$("#"+id).addEventListener("click",e=>{const s=e.currentTarget;if(!s._x)return;const i=Math.floor((e.clientX-s.getBoundingClientRect().left-s._x[0])/s._x[1]);if(i<0||i>=G.length)return;gSel=i;drawG()}));
-const roG=new ResizeObserver(drawG);roG.observe($("#gKc"));
+const roG=new ResizeObserver(drawG);roG.observe($("#gKc"));roG.observe($("#gSt"));
+document.querySelectorAll(".fig2").forEach(f=>f.closest(".card").insertAdjacentHTML("afterbegin",'<button type="button" class="zb" aria-label="Diagramm groß">⤢</button>'));
+const zoomOff=()=>{const c=$(".card.zoom");if(c){c.classList.remove("zoom");c.querySelector(".zb").textContent="⤢"}document.body.classList.remove("zoomed")};
+document.addEventListener("click",e=>{const b=e.target.closest(".zb");if(!b)return;const c=b.closest(".card"),on=!c.classList.contains("zoom");zoomOff();if(on){c.classList.add("zoom");b.textContent="×";document.body.classList.add("zoomed")}});
+addEventListener("hashchange",zoomOff);document.addEventListener("keydown",e=>{if(e.key==="Escape")zoomOff()});
 $("#gSeg").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;gMode=b.dataset.g;ls.set("kt.g",gMode);renderG()});
 
 /* ---------- Vorschläge Core & Ergänzung ---------- */

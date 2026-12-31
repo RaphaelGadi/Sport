@@ -19,6 +19,7 @@
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+*{touch-action:manipulation}
 body{background:var(--page);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.num{font-family:var(--sans);font-weight:700;letter-spacing:-.01em;line-height:1.2}
 button,input,select{font:inherit;color:inherit}
@@ -145,6 +146,22 @@ svg.ml,.fig2 svg{cursor:pointer}
 .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .rc b{font-family:var(--cond);font-size:clamp(22px,6vw,30px);line-height:1}
 .rc span{font-size:13px;color:var(--mut)}
+.mxt{display:block;font-size:12px;font-weight:600;color:var(--red);line-height:1.4;margin:2px 0}.mxt small{display:block;margin:0;padding:0;font-weight:400;color:var(--mut);font-size:12px}
+.anim:empty{display:none}
+.body .mp,.mleg i.mp{fill:var(--red);background:var(--red)}.body .ms,.mleg i.ms{fill:color-mix(in srgb,var(--red) 38%,#fff);background:color-mix(in srgb,var(--red) 38%,#fff)}
+.body.mfig{display:block;width:auto;height:200px;margin:0 auto}
+.mleg{text-align:center;margin:4px 0 10px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 5px 0 12px}
+#acD .dh{background:var(--c);color:#fff;margin:-16px -16px 10px;padding:14px 16px;align-items:flex-start}
+#acD .dh h3{font-size:18px;line-height:1.3}#acD .dh h3 small{display:block;font-size:13px;font-weight:500;opacity:.85}#acD .dh h3 span{display:block;font-size:40px;font-weight:800;line-height:1.1;margin-top:4px}#acD .dh h3 em{font-style:normal;font-size:15px;font-weight:600;margin-left:6px}
+#acD .dh .ib{background:rgb(255 255 255/.25);color:#fff;border:0}
+#acD .ak>div{background:var(--pan);border-radius:12px;padding:8px 10px}
+.xr{padding:10px 0;border-top:1px solid var(--line)}.xr:first-child{border-top:0;padding-top:0}.xh{display:flex;justify-content:space-between;gap:8px;font-size:15px}.xh b{color:var(--mut);font-size:18px}.xh .up{color:var(--green)}.xh .dn{color:var(--red)}
+.xs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.xs span{background:var(--pan);border-radius:9px;padding:4px 9px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}.xs span.a{font-weight:400;color:var(--mut)}
+.kmr{display:grid;grid-template-columns:20px 1fr 46px;gap:8px;align-items:center;margin-top:5px;font-size:13px;font-variant-numeric:tabular-nums}.kmr span{color:var(--mut)}.kmr i{display:block;height:12px;border-radius:6px;background:var(--pan);overflow:hidden}.kmr u{display:block;height:100%;background:var(--blue)}.kmr b{text-align:right}
+#exD .mfig{height:170px;margin-top:8px}#exD .mxt{text-align:center}#exDA{cursor:zoom-in}
+dialog#exD.big{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}#exD.big #exDA{cursor:zoom-out;display:block;aspect-ratio:auto;height:auto;overflow:visible}#exD.big #exDA>*{position:static;display:block;width:100%;height:auto;opacity:1;animation:none}#exD.big #exDM,#exD.big #exDH{display:none}
+.card:has(.fig2){position:relative}.zb{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:12px;background:var(--pan);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;z-index:1}
+.card.zoom{position:fixed!important;inset:0;z-index:1000;margin:0!important;border-radius:0;overflow:auto;padding-top:max(16px,env(safe-area-inset-top))}.card.zoom .fig2{height:max(260px,calc(100dvh - 300px))}.card.zoom .zb{top:max(10px,env(safe-area-inset-top))}body.zoomed{overflow:hidden}
 </style>
 <section id="heute">
 <h1 class="pt">Heute</h1>
