@@ -297,17 +297,19 @@ function newDraft(t){t=t||(draft&&draft.t)||"kraft";draft={id:null,t,date:today(
 function mk(ex){const l=lastOf(ex);return{ex,sets:l?l.sets.map(x=>({r:x.r,w:x.w,a:x.a,d:false})):[0,1,2].map(()=>({r:"",w:"",d:false}))}}
 function keep(){ls.set("kt.draft",draft)}
 const fresh=()=>{if(!draft.id&&draft.touched!==today()&&draft.items.every(i=>i.sets.every(s=>!s.d)))newDraft()};
+const openX=new Set(); // erledigte Übungen, die wieder aufgeklappt wurden
 function renderT(){
   $("#dt").value=draft.date;
-  draft.t=draft.t||"kraft";document.querySelectorAll("#tSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===draft.t));
+  draft.t=draft.t||"kraft";document.body.dataset.kt=draft.t;document.querySelectorAll("#tSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===draft.t));
   const a=all().filter(s=>s.id!==draft.id&&s.date<draft.date&&s.typ===draft.t);const lp=a[a.length-1];
   $("#ago").textContent=lp?"Letzte "+(draft.t==="core"?"Core-Einheit":"Krafteinheit")+": "+fdl(lp.date)+" ("+Math.round((pd(draft.date)-pd(lp.date))/864e5)+(Math.round((pd(draft.date)-pd(lp.date))/864e5)===1?" Tag davor)":" Tage davor)"):"";
   $("#exs").innerHTML=draft.items.map((it,i)=>{const l=lastOf(it.ex,draft.id),b=best(it.ex),u=unit(it.ex);
+    if(!draft.id&&!openX.has(it.ex)&&it.sets.length&&it.sets.every(x=>x.d))return`<div class="ex mini" data-i="${i}"><button type="button" data-open aria-expanded="false"><i>${IC.ck}</i><b>${esc(it.ex)}</b><span>${esc(setTxt(it.sets))}</span></button></div>`;
     return `<div class="ex" data-i="${i}"><div class="exm"><div class="exi"><div class="exh"><h2><button class="exn" data-exn>${esc(it.ex)}</button></h2>${b.w?`<span class="pr">Best ${fmt(b.w)} kg</span>`:b.r?`<span class="pr">Best ${b.r} ${u}</span>`:""}</div>
     <div class="last">${l?"Zuletzt "+esc(fd(l.date))+": "+esc(setTxt(l.sets)):"Noch kein Eintrag"}</div></div>${Object.keys(exMus(it.ex)).length?`<button type="button" class="exf" data-exf aria-label="${esc(it.ex)}: trainierte Muskeln">${musFig([it.ex])}</button>`:""}</div>
-    <input type="text" class="note" data-note value="${esc(NOTES[it.ex]||"")}" placeholder="Notiz" maxlength="80" aria-label="Notiz zu ${esc(it.ex)}" autocomplete="off">
+    <input type="text" class="note" data-note${NOTES[it.ex]?"":" hidden"} value="${esc(NOTES[it.ex]||"")}" placeholder="Notiz" maxlength="80" aria-label="Notiz zu ${esc(it.ex)}" autocomplete="off">
     ${it.sets.map((x,j)=>`<div class="set${x.d?" d":""}" data-j="${j}"><button class="i${x.a?" warm":""}" aria-pressed="${!!x.a}" aria-label="Satz ${j+1} als Aufwärmsatz">${x.a?"A":j+1}</button><input inputmode="decimal" aria-label="${esc(u)} Satz ${j+1}" data-k="r" value="${esc(x.r)}" placeholder="${esc(u)}"><small>×</small><input inputmode="decimal" aria-label="kg Satz ${j+1}" data-k="w" value="${esc(x.w??"")}" placeholder="kg"><button class="done" aria-label="Satz ${j+1} erledigt" aria-pressed="${x.d}">${IC.ck}</button></div>`).join("")}
-    <div class="ft"><button class="lnk" data-a="add">+ Satz</button>${it.sets.length>1?'<button class="lnk" data-a="del">− Satz</button>':""}<button class="lnk" data-a="rm">Übung heute weglassen</button></div></div>`}).join("");
+    <div class="ft"><button class="lnk" data-a="add">+ Satz</button>${it.sets.length>1?'<button class="lnk" data-a="del">− Satz</button>':""}${NOTES[it.ex]?"":'<button class="lnk" data-a="note">+ Notiz</button>'}<button class="lnk" data-a="rm" aria-label="Übung heute weglassen">Weglassen</button></div></div>`}).join("");
   const used=new Set(draft.items.map(i=>i.ex));
   $("#addSel").innerHTML=exNames().filter(n=>!used.has(n)).map(n=>`<option>${esc(n)}</option>`).join("");
   if(Date.now()>okUntil)$("#save").textContent=draft.id?"Änderung speichern":"Speichern";
@@ -316,8 +318,10 @@ function renderT(){
 }
 $("#exs").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)return;const i=+t.closest(".ex").dataset.i,j=+t.closest(".set").dataset.j;const v=t.value.replace(",",".");draft.items[i].sets[j][t.dataset.k]=v===""?"":+v;draft.touched=today();keep()});
 $("#exs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-exn"))return exShow(b.textContent);if(b.hasAttribute("data-exf"))return exShow(draft.items[+b.closest(".ex").dataset.i].ex);const ex=b.closest(".ex"),i=+ex.dataset.i,it=draft.items[i];draft.touched=today();
+  if(b.hasAttribute("data-open")){openX.add(it.ex);renderT();return}
+  if(b.dataset.a==="note"){const n=ex.querySelector(".note");n.hidden=false;n.focus();b.remove();return}
   if(b.classList.contains("i")){const s=it.sets[+b.closest(".set").dataset.j];s.a=!s.a;draft.touched=today();keep();renderT();return}
-  if(b.classList.contains("done")){const j=+b.closest(".set").dataset.j,s=it.sets[j];s.d=!s.d;keep();renderT();return}
+  if(b.classList.contains("done")){const j=+b.closest(".set").dataset.j,s=it.sets[j];s.d=!s.d;openX.delete(it.ex);keep();renderT();return}
   if(b.dataset.a==="add"){const p=it.sets[it.sets.length-1]||{r:"",w:""};it.sets.push({r:p.r,w:p.w,d:false})}
   if(b.dataset.a==="del")it.sets.pop();
   if(b.dataset.a==="rm")draft.items.splice(i,1);
@@ -1141,7 +1145,7 @@ stShow(ls.get("kt.sp","h"));
 
 /* ---------- Routing & Start ---------- */
 const views=["heute","training","ausdauer","essen","verlauf","uebungen"];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"heute";document.body.dataset.tab=v;
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"heute";document.body.dataset.tab=v;requestAnimationFrame(tint);
   views.forEach(x=>$("#"+x).classList.toggle("on",x===v));document.querySelectorAll("nav a,.gear").forEach(a=>a.getAttribute("href")==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   draw(v);window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0))}
 addEventListener("hashchange",route);
@@ -1152,6 +1156,8 @@ function draw(v){
   const F={heute:[renderEr,renderLP,renderFit,renderO,renderT],training:[renderT,renderV],ausdauer:[renderFit,renderA,renderZ,renderShoes],essen:[renderH],verlauf:[renderSt,renderFit,renderKg,renderVit,renderSp,renderV],uebungen:[renderP,renderWP]}[v];
   actsM=null;drawing=true;try{F.forEach(f=>f())}finally{drawing=false;actsM=null}
 }
+// Statusleiste in der Farbe des Reiters
+function tint(){const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).getPropertyValue("--c").trim()}
 function renderAll(){Z2P=undefined;drawn=today();status();dirty=new Set(views);draw(document.body.dataset.tab)}
 function local(){mode="local";absorb(Object.entries(ls.get("kt.own",{})));fresh();status();renderAll()}
 

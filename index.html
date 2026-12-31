@@ -164,6 +164,24 @@ svg.ml,.fig2 svg{cursor:pointer}
 dialog#exD.big{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}#exD.big #exDA{cursor:zoom-out;display:block;aspect-ratio:auto;height:auto;overflow:visible}#exD.big #exDA>*{position:static;display:block;width:100%;height:auto;opacity:1;animation:none}#exD.big #exDM,#exD.big #exDH{display:none}
 .card:has(.fig2){position:relative}.zb{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:12px;background:var(--pan);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;z-index:1}
 .card.zoom{position:fixed!important;inset:0;z-index:1000;margin:0!important;border-radius:0;overflow:auto;padding-top:max(16px,env(safe-area-inset-top))}.card.zoom .fig2{height:max(260px,calc(100dvh - 300px))}.card.zoom .zb{top:max(10px,env(safe-area-inset-top))}body.zoomed{overflow:hidden}
+/* Farbband je Reiter */
+body{--c:#1f2a37;--page:#f4f4f6;font-variant-numeric:tabular-nums}
+body[data-tab=training]{--c:#c93636}body[data-tab=training][data-kt=core]{--c:#8a5424}
+body[data-tab=ausdauer]{--c:#1b6cc0}body[data-tab=essen]{--c:#a85400}body[data-tab=verlauf]{--c:#0f7b6c}body[data-tab=uebungen]{--c:#4a4a52}
+body header{background:var(--c);border:0;box-shadow:none}
+body header .top,body header .top *,body header #st{color:#fff}
+body .pt{background:var(--c);color:#fff;margin:0;padding:4px 0 52px;box-shadow:0 0 0 100vmax var(--c);clip-path:inset(0 -100vmax);font-size:40px;font-weight:800;letter-spacing:-.03em}
+body section>.pt+*{margin-top:-36px!important;position:relative;z-index:1}
+body .seg{box-shadow:0 4px 16px rgb(0 0 0/.12)}
+body .card,body .ex,body .tl{border:0;border-radius:20px;box-shadow:0 2px 10px rgb(20 20 40/.06)}
+body .th{font-size:17px}body .tl p b{font-size:30px;font-weight:800}
+body .set input{border-radius:14px;font-weight:800;font-size:20px}
+.note[hidden]{display:none}
+.ex.mini{padding:0}.ex.mini button{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center;width:100%;min-height:56px;padding:10px 16px;background:none;border:0;text-align:left;cursor:pointer}
+.ex.mini i{grid-row:span 2;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:14px;background:var(--green);color:#fff}.ex.mini i svg{width:16px;height:16px}
+.ex.mini span{font-size:13px;color:var(--mut)}
+@media(max-width:700px){body::before{background:var(--c)}}
+@media(min-width:701px){body header nav a{color:#fff}body header nav a[aria-current]{color:var(--ink);border-color:transparent}body header nav a:hover{background:rgb(255 255 255/.15)}}
 </style>
 <section id="heute">
 <h1 class="pt">Heute</h1>
