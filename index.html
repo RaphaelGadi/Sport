@@ -55,14 +55,20 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),li
 .kpi b{display:block;font-family:var(--cond);font-size:clamp(28px,7vw,38px);line-height:1;white-space:nowrap}
 .kpi span{font-size:14px;color:var(--mut)}
 table{border-collapse:collapse;width:100%;font-size:15px}
-.rcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.rct{background:var(--pan);border-radius:14px;padding:12px;min-width:0;font-variant-numeric:tabular-nums}
-.rct span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
-.rct span i{width:8px;height:8px;border-radius:4px}
-.rct b{display:block;font-size:24px;line-height:1.2;margin-top:4px;white-space:nowrap}
-.rct em{display:block;font-style:normal;font-size:13px;min-height:1.4em;white-space:nowrap}
-.rct small{display:block;font-size:12px;color:var(--mut);margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-@media(min-width:701px){.rcg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dnav h3.vt{margin:0;flex:1;justify-content:center;align-items:baseline}.vt small{font-size:13px;font-weight:500;color:var(--mut)}
+.vg{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr)) 62px;gap:8px 3px;align-items:center;font-variant-numeric:tabular-nums}
+.vd{text-align:center;font-size:11px;color:var(--mut);border-radius:8px;padding:3px 0}.vd b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.vd.now{background:var(--ink);color:#fff}.vd.now b{color:#fff}
+.vl{font-size:12px;color:var(--mut)}
+.vc{height:32px;border-radius:8px;background:var(--pan);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.vc.zu{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.vb{height:50px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}.vb em{font-style:normal;font-size:10px;color:var(--mut)}.vb s{width:100%;border-radius:5px}
+.vs{text-align:right;line-height:1.3}.vs b{display:block;font-size:13px;white-space:nowrap}.vs small{display:block;font-size:10px;color:var(--mut);white-space:nowrap}
+.vhr{grid-column:1/-1;height:1px;background:var(--line);margin:2px 0}
+.vf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;font-variant-numeric:tabular-nums}
+.vf>div{background:var(--pan);border-radius:12px;padding:9px 10px}.vf span,.vf small{display:block;font-size:11px;color:var(--mut)}.vf b{display:block;font-size:17px;white-space:nowrap}
+.vy{margin-bottom:18px}.vyh{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:6px}.vyh i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:8px}.vyh small{color:var(--mut)}.vyh b{font-size:20px}
+.vym{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;text-align:center;font-variant-numeric:tabular-nums}.vym em{display:block;font-style:normal;font-size:10px;color:var(--mut);min-height:14px}.vym s{display:block;border-radius:4px;opacity:.75}.vym span{font-size:10px;color:var(--mut)}.vym .now s{opacity:1}.vym .now span,.vym .now em{color:var(--ink);font-weight:700}
 td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--mut);font-size:14px}
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -350,10 +356,9 @@ details.ses summary::-webkit-details-marker{display:none}
 <div data-grp="k" class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
 <div data-grp="k" class="card" id=tempC><h3 class="gh">Hauttemperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Hauttemperatur"></svg></div></div>
 <div data-grp="k" class="card" id=spo2C><h3 class="gh">SpO2 <span></span></h3><div class="fig2"><svg id="vSpo" role="img" aria-label="Blutsauerstoff"></svg></div></div>
-<div data-grp="t" class="card"><div class="dnav" style="margin:0 0 8px"><button class="ib" id="wrP" aria-label="Woche zurück">‹</button><h3 class="gh" id="wrT" style="margin:0;flex:1;text-align:center"></h3><button class="ib" id="wrN" aria-label="Woche vor">›</button></div><div class="rcg" id="wr"></div></div>
-<div data-grp="t" class="card"><h3 class="gh" style="margin-top:0">Jahr <span id="motY"></span></h3><div class="rcg" id="sp"></div><div id="mot"></div>
-<h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
-<div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
+<div data-grp="t" class="card"><div class="dnav" style="margin:0 0 12px"><button class="ib" id="wrP" aria-label="Woche zurück">‹</button><h3 class="gh vt" id="wrT"></h3><button class="ib" id="wrN" aria-label="Woche vor">›</button></div><div id="wr"></div></div>
+<div data-grp="t" class="card"><div class="dnav" style="margin:0 0 12px"><button class="ib" id="yrP" aria-label="Jahr zurück">‹</button><h3 class="gh vt" id="yrT"></h3><button class="ib" id="yrN" aria-label="Jahr vor">›</button></div><div id="sp"></div><div id="mot"></div>
+<details class="pdet"><summary>Kalender · <span id="calT"></span></summary><div class="cal" id="cal"></div><div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></details></div>
 <details class="pdet" data-grp="t"><summary>Krank / Urlaub</summary>
 <div class="card"><h3 class="gh" style="margin-top:0">Krank / Urlaub</h3>
 <div class="pf" style="grid-template-columns:1fr 1fr"><label class="fl">Von<input type="date" id="stV"></label><label class="fl">Bis<input type="date" id="stB"></label></div>
@@ -637,7 +642,6 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 .whot b{font-size:18px}.whot span{font-size:13px;color:var(--mut)}
 .yh{margin-top:24px}
 #mot .whob{margin-top:8px}
-@media(max-width:700px){.rcg>:last-child:nth-child(odd){grid-column:1/-1}}@media(min-width:701px){#wr>:nth-child(4n+3):last-child{grid-column:span 2}}#verlauf .yh{margin-top:24px}
 .spio{height:8px;border-radius:4px;background:color-mix(in srgb,var(--blue) 20%,var(--pan));overflow:hidden;margin-top:8px}
 .spio i{display:block;height:100%;background:var(--c,var(--blue))}
 .spl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}
