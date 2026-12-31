@@ -346,7 +346,7 @@ $("#save").addEventListener("click",async()=>{
 
 
 /* ---------- Übungsfenster ---------- */
-const EXI=[[/copenhagen/i,"rdb:copenhagen-plank:main"],[/bird ?dog/i,"rdb:bird-dog"],[/tibialis/i,"svg:tib"],[/wall ?sit/i,"rdb:wall-sit:main"],[/cossack/i,"rdb:cossack-squat"],[/(seitstütz|side plank).*(bein|leg)/i,"rdb:side-plank-leg-lift"],[/seitstütz|side plank|side bridge/i,"Side_Bridge"],[/unterarmstütz|^plank/i,"rdb:plank:main"],[/dead ?bug/i,"Dead_Bug"],[/superman/i,"Superman"],[/hip thrust/i,"Barbell_Hip_Thrust"],[/glute|bridge/i,"Single_Leg_Glute_Bridge"],[/bulgarian|split squat/i,"Split_Squat_with_Dumbbells"],[/single leg deadlift|einbeinig.*kreuz/i,"Kettlebell_One-Legged_Deadlift"],[/deadlift|kreuzheben|rdl/i,"Stiff-Legged_Dumbbell_Deadlift"],[/squat|kniebeuge/i,"Dumbbell_Squat"],[/pull ?up|klimm/i,"Pullups"],[/chin/i,"Chin-Up"],[/rudern|row/i,"Bent_Over_Two-Dumbbell_Row"],[/bench|bankdr/i,"Dumbbell_Bench_Press"],[/schulterdr|shoulder press/i,"Dumbbell_Shoulder_Press"],[/farmer|carry/i,"Farmers_Walk:1"],[/step.?up/i,"Dumbbell_Step_Ups"],[/lunge|ausfallschritt/i,"Dumbbell_Rear_Lunge"],[/handtuch|beinbeuger/i,"Ball_Leg_Curl"],[/(wade|calf).*(einbein|single)|(einbein|single).*(wade|calf)/i,"rdb:single-leg-calf-raise"],[/wade|calf/i,"Calf_Raise_On_A_Dumbbell"],[/russian|twist/i,"Russian_Twist"],[/liegest|push ?up/i,"Pushups"],[/seitheb|lateral raise/i,"Side_Lateral_Raise"],[/face ?pull|reverse fly/i,"Reverse_Flyes"],[/curl/i,"Dumbbell_Bicep_Curl"]];
+const EXI=[[/copenhagen/i,"svg:cop"],[/bird ?dog/i,"rdb:bird-dog"],[/tibialis/i,"svg:tib"],[/wall ?sit/i,"rdb:wall-sit:main"],[/cossack/i,"rdb:cossack-squat"],[/(seitstütz|side plank).*(bein|leg)/i,"rdb:side-plank-leg-lift"],[/seitstütz|side plank|side bridge/i,"Side_Bridge"],[/unterarmstütz|^plank/i,"rdb:plank:main"],[/dead ?bug/i,"Dead_Bug"],[/superman/i,"Superman"],[/hip thrust/i,"Barbell_Hip_Thrust"],[/glute|bridge/i,"Single_Leg_Glute_Bridge"],[/bulgarian|split squat/i,"Split_Squat_with_Dumbbells"],[/single leg deadlift|einbeinig.*kreuz/i,"Kettlebell_One-Legged_Deadlift"],[/deadlift|kreuzheben|rdl/i,"Stiff-Legged_Dumbbell_Deadlift"],[/squat|kniebeuge/i,"Dumbbell_Squat"],[/pull ?up|klimm/i,"Pullups"],[/chin/i,"Chin-Up"],[/rudern|row/i,"Bent_Over_Two-Dumbbell_Row"],[/bench|bankdr/i,"Dumbbell_Bench_Press"],[/schulterdr|shoulder press/i,"Dumbbell_Shoulder_Press"],[/farmer|carry/i,"Farmers_Walk:1"],[/step.?up/i,"Dumbbell_Step_Ups"],[/lunge|ausfallschritt/i,"Dumbbell_Rear_Lunge"],[/handtuch|beinbeuger/i,"Ball_Leg_Curl"],[/(wade|calf).*(einbein|single)|(einbein|single).*(wade|calf)/i,"rdb:single-leg-calf-raise"],[/wade|calf/i,"Calf_Raise_On_A_Dumbbell"],[/russian|twist/i,"Russian_Twist"],[/liegest|push ?up/i,"Pushups"],[/seitheb|lateral raise/i,"Side_Lateral_Raise"],[/face ?pull|reverse fly/i,"Reverse_Flyes"],[/curl/i,"Dumbbell_Bicep_Curl"]];
 const exImg=n=>(EXI.find(([r])=>r.test(n))||[])[1];
 // Strichfiguren: f = hintere Seite (hell), n = vordere Seite (dunkel), Hände als Punkte, Füße mit Ferse und Spitze
 const FC={f:"#b4b2ac",n:"#37352f"},WALL='<rect x="40" y="8" width="18" height="142" fill="#e9e9e7"/>';
@@ -356,13 +356,18 @@ const FG=o=>(o.x||"")+'<g fill="none" stroke-width="7" stroke-linecap="round" st
 const SVGX={};
 SVGX.tib=[FG({x:WALL,k:[72,22],l:[["f","96,90 122,118 146,146 140,150 182,150"],["f","76,40 98,62 114,94"],["n","92,92 72,40 72,35"],["n","90,92 116,118 140,146 134,150 176,150"],["n","72,42 92,64 106,98"]],h:[[115,98,"f"],[107,102,"n"]]}),
   FG({x:WALL,k:[72,22],l:[["f","96,90 122,118 146,146 140,150 176,122"],["f","76,40 98,62 114,94"],["n","92,92 72,40 72,35"],["n","90,92 116,118 140,146 134,150 170,122"],["n","72,42 92,64 106,98"]],h:[[115,98,"f"],[107,102,"n"]],a:ARW("M196 146 Q206 128 192 112","M188 107 l-1 12 10-6z")})];
+// Copenhagen: Unterarmstütz seitlich, oberes Bein am Sofa, Hüfte unten / oben
+const SOFA='<path d="M262 150V92a8 8 0 0 1 8-8h62a8 8 0 0 1 8 8v58z" fill="#e9e9e7"/>';
+const cop=(hip,top,low,a)=>FG({x:SOFA,k:[72,97],l:[["f",low],["n",top],["n",`100,106 ${hip}`],["n","136,147 100,146 100,106"],["n",`100,106 134,90 ${hip}`]],h:[[136,147,"n"]],a});
+SVGX.cop=[cop("176,134","176,134 228,108 282,80","176,134 224,146 270,144"),
+  cop("178,98","178,98 230,89 282,80","178,98 226,118 272,124",ARW("M206 142V118","M206 110l-7 11h14z"))];
 function exShow(n){const id=exImg(n)||"";$("#exD").classList.remove("big");$("#exDT").textContent=n;
   const B="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/",RDB="https://raw.githubusercontent.com/sergei-argutin/exercise-dataset/main/images/flat/";
   const img=(u,i)=>`<img class="${i?"f2":""}" src="${u}" alt="" loading="lazy">`,[p,q,one]=id.split(":");
   $("#exDA").innerHTML=p==="svg"?SVGX[q].map((g,i)=>`<svg class="${i?"f2":""}" viewBox="0 0 360 200" aria-hidden="true" style="background:#fff"><path d="M20 150H340" stroke="#e9e9e7" stroke-width="3"/>${g}</svg>`).join("")
     :p==="rdb"?(one?img(RDB+q+"-main.webp",0):["start","peak"].map((x,i)=>img(RDB+q+"-"+x+".webp",i)).join(""))
     :q?img(B+p+"/"+q+".jpg",0):p?[0,1].map(i=>img(B+p+"/"+i+".jpg",i)).join(""):"";
-  $("#exDH").textContent=p==="svg"?"Rücken an die Wand, Fersen am Boden, Zehen hochziehen":"";
+  $("#exDH").textContent=p==="svg"?{tib:"Rücken an die Wand, Fersen am Boden, Zehen hochziehen",cop:"Hüfte kontrolliert senken und heben"}[q]:"";
   $("#exDM").innerHTML=Object.keys(exMus(n)).length?musFig([n])+musTxt(n):"";
   $("#exD").showModal()}
 $("#exDX").addEventListener("click",()=>$("#exD").close());
