@@ -137,7 +137,7 @@ svg.ml,.fig2 svg{cursor:pointer}
 <section id="heute">
 <h1 class="pt">Heute</h1>
 <div class="card" id="ercd"><div class="rings"><div class="rb"><div class="ring" id="rgT" role="button" tabindex="0" aria-label="Aufschlüsselung Training"></div><b>Training</b><span id="rgTS"></span></div><div class="rb"><div class="ring" id="rgE" role="button" tabindex="0" aria-label="Aufschlüsselung Erholung"></div><b>Erholung</b><span id="rgES"></span></div><div class="rb"><div class="ring" id="rgS" role="button" tabindex="0" aria-label="Aufschlüsselung Schlaf"></div><b>Schlaf</b><span id="rgSS"></span></div></div><div id="rgD" hidden></div><p class="mnote old" id="erW"></p></div>
-<div class="card" id="wkc"><div class="split"><span id="wkT"></span></div><div class="wkb" id="wk"></div><div id="wkS"></div></div>
+<div class="card" id="wkc"><div class="split"><span id="wkT"></span></div><div class="wkb" id="wk"></div><p class="mnote" id="wkD" hidden></p><div id="wkS"></div></div>
 <h2 class="th">Gesundheit</h2><div class="tiles" id="er"></div>
 <h2 class="th">Laufpensum</h2><div id="lp"></div>
 <h2 class="th">Vorschlag für heute</h2><div class="card" id="sugC"><p class="vh" id="vorH"></p><div id="sug"></div></div>
@@ -184,9 +184,9 @@ svg.ml,.fig2 svg{cursor:pointer}
 <div class="kt"><div><span>Verbrauch</span><b id="kBurn">–</b></div><div><span id="kGoalL">Ziel</span><b id="kGoal">–</b></div><div><span>Gegessen</span><b id="kEatN">–</b></div></div>
 </div>
 <div class="mac" id="kMac"></div>
-<div class="chips" id="chips"></div>
+<div class="split" id="kSf"></div>
 <div class="row" id="stepsRow" style="margin-top:12px"><label class="fl" style="flex:0 1 12em">Schritte<input type="number" id="steps" inputmode="numeric" placeholder="z. B. 8000"></label><span class="ago" id="stepsSrc" style="align-self:end;padding-bottom:12px">händisch</span></div>
-<details style="margin-top:12px"><summary class="lnk" style="display:inline">So ist der Verbrauch gerechnet</summary><table id="kTab"></table><p class="mnote">Mifflin-St Jeor + 15 %, Schritte ca. 0,5 kcal pro 1.000 Schritte und kg, Training laut Uhr oder geschätzt.</p></details></div>
+<details style="margin-top:12px"><summary class="lnk" style="display:inline">So ist der Verbrauch gerechnet</summary><table id="kTab"></table><p class="mnote">Mifflin-St Jeor + 15 %, Schritte ca. 0,35 kcal pro 1.000 Schritte und kg, Training laut Uhr oder geschätzt.</p></details></div>
 <div class="card"><h2 class="sec">Gegessen</h2>
 <div class="fs"><input type="text" id="fQ" placeholder="Lebensmittel" autocomplete="off" enterkeyhint="search" aria-label="Lebensmittel suchen"><button class="btn ghost" id="fScan" aria-label="Barcode scannen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button><button class="btn" id="fNew" aria-label="Neues Lebensmittel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -203,7 +203,6 @@ svg.ml,.fig2 svg{cursor:pointer}
 <section id="training">
 <h1 class="pt">Kraft</h1>
 <div class="seg" id="tSeg" role="group" aria-label="Art der Einheit"><button data-t="kraft">Krafteinheit</button><button data-t="core">Core &amp; Ergänzung</button></div>
-<div class="card" id="kS"><h3 class="gh" id="kSugH"></h3><div id="kSug"></div></div>
 <div class="meta"><label for="dt">Datum</label><input type="date" id="dt"><span class="ago" id="ago"></span></div>
 <div id="exs"></div>
 <div class="card" id="rpeC"><h3 class="gh">Anstrengung <span>1 leicht · 10 maximal</span></h3><div class="rpe" id="rpe" role="group" aria-label="Anstrengung"></div></div>
@@ -211,12 +210,13 @@ svg.ml,.fig2 svg{cursor:pointer}
 <div class="add"><select id="addSel" aria-label="Übung hinzufügen"></select><button class="btn ghost" id="addBtn">Hinzufügen</button></div>
 <p id="msg" role="status"></p>
 <button class="lnk" id="reset">Einheit verwerfen und neu aus Plan laden</button>
+<div class="card" id="kS"><h3 class="gh" id="kSugH"></h3><div id="kSug"></div></div>
 <div class="card"><h2 class="sec">Muskelgruppen</h2>
 <div class="seg seg3" id="mSeg" role="group" aria-label="Zeitraum" style="margin:8px 0"><button data-p="28">4 Wochen</button><button data-p="84">12 Wochen</button><button data-p="plan">Laut Plan</button></div><input type="hidden" id="mPer" value="28"><div class="goal" style="margin:0"><span id="tgW" style="display:flex;gap:8px;align-items:center"><label for="tg">Krafteinheiten</label><select id="tg"><option value="1">1 Einheit pro Woche</option><option value="2">2 Einheiten pro Woche</option><option value="3">3 Einheiten pro Woche</option><option value="4">4 Einheiten pro Woche</option></select></span></div>
 <p class="mnote" id="mHead"></p><p class="mnote" id="mRunTxt"></p>
 <div class="mus"><div><div class="body"><svg id="bodySvg" viewBox="0 0 430 450" role="img" aria-label="Körpermodell vorne und hinten mit eingefärbten Muskelgruppen"></svg></div>
 <div class="leg" id="mLeg"></div><div id="mInfo"></div>
-<div class="ratio" id="mRatio"></div></div>
+</div>
 <div id="mList"></div></div>
 <p class="mnote">Sätze/Woche · mitarbeitende Muskeln halb · Muskel antippen</p></div>
 
@@ -243,17 +243,22 @@ svg.ml,.fig2 svg{cursor:pointer}
 </style>
 <section id="ausdauer">
 <h1 class="pt">Ausdauer</h1>
+<div class="seg" id="auSeg" role="group" aria-label="Ansicht"><button data-au="a" aria-pressed="true">Aktivitäten</button><button data-au="s" aria-pressed="false">Auswertung</button></div>
+<div data-aup="a">
 <div class="card"><h2 class="sec">Aktivitäten</h2>
 <div class="seg seg4" id="aF" hidden role="group" aria-label="Art"><button data-af="Alle">Alle</button><button data-af="Lauf">Lauf</button><button data-af="Gehen">Gehen</button><button data-af="Andere">Andere</button></div>
 <div class="al" id="aTab"></div><button class="lnk" id="aMore" hidden style="margin-right:16px">Mehr anzeigen</button><button class="lnk" id="aLess" hidden>Weniger</button></div>
-<div class="card"><h3 class="gh">Bestzeiten <span>aus Ø Pace</span></h3><div class="motg m3" id="aBest"></div></div>
-<div class="kpi" id="aK"></div>
-<div class="card"><h3 class="gh">Intensität <span>4 Wochen</span></h3><div id="int"></div></div>
+<div class="card"><h3 class="gh">Bestzeiten <span>schnellster Abschnitt</span></h3><div class="motg" id="aBest"></div></div>
+<div class="card"><h3 class="gh">Schuhe <span id="vSh"></span></h3><div id="shoes"></div>
+<details><summary class="lnk" style="display:inline">Schuh hinzufügen</summary><div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="ck2"><input type="checkbox" id="shStd" checked>als Standard</label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></details></div>
+</div>
+<div data-aup="s" class="off">
+<div class="card"><h3 class="gh">Locker / hart <span>4 Wochen</span></h3><div id="int"></div></div>
 <div class="card"><h3 class="gh">km pro Woche <span>dunkel Laufen · hell Gehen</span></h3>
 <div class="wk" id="aWk"></div><div class="wkl" id="aWkl"></div></div>
 <div class="card"><h3 class="gh">Zone-2-Pace <span id="z2h"></span></h3><div class="fig2"><svg id="z2c" role="img" aria-label="Pace bei Zone-2-Puls über die Zeit"></svg></div><p class="mnote">Höher = langsamer</p></div>
-<div class="card"><h3 class="gh">Schwelle <span id="thH"></span></h3><p class="mnote" id="thZ"></p><div class="fig2"><svg id="thc" role="img" aria-label="Pace im Schwellenbereich"></svg></div><p class="mnote" id="th20"></p></div>
-<div class="card"><h3 class="gh">HIIT &amp; Intervalle <span id="hiH"></span></h3><p class="mnote" id="hiZ"></p><div class="fig2"><svg id="hiC" role="img" aria-label="Pace der schnellen Blöcke"></svg></div><p class="mnote" id="hiL"></p><details><summary class="lnk" style="display:inline">Alle Einheiten</summary><div id="hiit"></div></details><p class="mnote" id="cov"></p></div>
+<div class="card"><h3 class="gh">HIIT &amp; Intervalle <span id="hiH"></span></h3><p class="mnote" id="hiZ"></p><div class="fig2"><svg id="hiC" role="img" aria-label="Pace der schnellen Blöcke"></svg></div><p class="mnote" id="hiL"></p><details><summary class="lnk" style="display:inline">Alle Einheiten</summary><div id="hiit"></div></details></div>
+</div>
 </section>
 
 <style>
@@ -326,15 +331,12 @@ details.ses summary::-webkit-details-marker{display:none}
 <section id="verlauf">
 <h1 class="pt">Statistik</h1>
 <div class="seg seg5" id="stSeg" role="group" aria-label="Bereich"><button data-sp="h">Herz</button><button data-sp="s">Schlaf</button><button data-sp="k">Körper</button><button data-sp="t">Training</button><button data-sp="c">Kalorien</button></div>
-<div class="tiles stt" data-grp="h" id="tl-h"></div>
-<div class="tiles stt" data-grp="s" id="tl-s"></div>
-<div class="tiles stt" data-grp="k" id="tl-k"></div>
 
 <div data-grp="h" class="card"><h3 class="gh">VO2max <span></span></h3><div class="fig2"><svg id="vVo2" role="img" aria-label="VO2max"></svg></div></div>
 <div data-grp="h" class="card"><h3 class="gh">Ruhepuls <span></span></h3><div class="fig2"><svg id="vRhr" role="img" aria-label="Ruhepuls 90 Tage"></svg></div></div>
 <div data-grp="h" class="card"><h3 class="gh">HRV <span></span></h3><div class="fig2"><svg id="vHrv" role="img" aria-label="HRV 90 Tage"></svg></div></div>
 <div data-grp="h" class="card" id=shrC><h3 class="gh">Schlafpuls <span></span></h3><div class="fig2"><svg id="vShr" role="img" aria-label="Schlafpuls"></svg></div></div>
-<div data-grp="h" class="card"><h3 class="gh">Erholungspuls <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Erholungspuls"></svg></div><p class="mnote">Pulsabfall 60 s nach Training · höher = fitter</p></div>
+<div data-grp="h" class="card"><h3 class="gh">Pulsabfall 60 s <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Pulsabfall 60 s"></svg></div><p class="mnote">nach dem Training · höher = fitter</p></div>
 <div data-grp="s" class="card"><h3 class="gh">Schlaf <span></span></h3><div class="fig2"><svg id="vSl" role="img" aria-label="Schlaf 90 Tage"></svg></div></div>
 <div data-grp="s" class="card"><h3 class="gh">Schlafbilanz <span></span></h3><div class="fig2"><svg id="vBal" role="img" aria-label="Schlafbilanz"></svg></div><p class="mnote">7 Nächte, Ziel je 8 h</p></div>
 <div data-grp="s" class="card"><h3 class="gh">Einschlafzeit <span></span></h3><div class="fig2"><svg id="vBed" role="img" aria-label="Einschlafzeit"></svg></div></div>
@@ -343,7 +345,7 @@ details.ses summary::-webkit-details-marker{display:none}
 <div data-grp="k" class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
 <details class="pdet" data-grp="k" id="mehr"><summary>Weitere Werte</summary>
 <div class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
-<div class="card" id=tempC><h3 class="gh">Temperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Temperatur"></svg></div></div>
+<div class="card" id=tempC><h3 class="gh">Hauttemperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Hauttemperatur"></svg></div></div>
 <div class="card" id=spo2C><h3 class="gh">SpO2 <span></span></h3><div class="fig2"><svg id="vSpo" role="img" aria-label="Blutsauerstoff"></svg></div></div>
 </details>
 <div data-grp="t" class="card"><h3 class="gh">Aktivitäten</h3><div id="allActs"></div><button class="lnk" id="allMore" hidden>Mehr anzeigen</button></div>
@@ -351,8 +353,6 @@ details.ses summary::-webkit-details-marker{display:none}
 <h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
 <div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
 <div data-grp="t" class="card"><h3 class="gh">Sportarten <span id="spT"></span></h3><div id="sp"></div></div>
-<div data-grp="t" class="card"><h3 class="gh">Monate <span>Anzahl Einheiten, darunter fehlende Muskeln</span></h3><div id="heat"></div>
-<div class="leg" style="margin-top:10px"><span><i style="background:var(--red)"></i>Kraft</span><span><i style="background:var(--orange)"></i>Core</span><span><i style="background:var(--blue)"></i>Laufen</span><span><i style="background:color-mix(in srgb,var(--blue) 40%,var(--pan))"></i>Gehen</span><span><i style="background:var(--mut)"></i>Rad, HIIT, andere</span></div></div>
 <details class="pdet" data-grp="t"><summary>Krank / Urlaub</summary>
 <div class="card"><h3 class="gh" style="margin-top:0">Krank / Urlaub</h3>
 <div class="pf" style="grid-template-columns:1fr 1fr"><label class="fl">Von<input type="date" id="stV"></label><label class="fl">Bis<input type="date" id="stB"></label></div>
@@ -380,16 +380,12 @@ details.ses summary::-webkit-details-marker{display:none}
 <div class="pf"><label class="fl" style="grid-column:1/-1">Ziel<select id="pGoal"><option value="0">Gewicht halten</option><option value="-300">Leichtes Defizit (−300 kcal)</option><option value="-500">Defizit (−500 kcal)</option><option value="250">Aufbau (+250 kcal)</option></select></label></div>
 <p class="mnote" id="pWt"></p></div></details>
 </div>
-<div class="card sgrp"><details class="sr"><summary><span class="aic a-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><b>Wochenziel</b><span class="sv" id="vWz"></span></summary><div class="srb"><div class="pf"><label class="fl">Krafttage<select id="wK"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label class="fl">Ausdauer min<select id="wA"><option>75</option><option>90</option><option>120</option><option>150</option><option>180</option><option>210</option><option>240</option><option>300</option></select></label></div></div></details>
-<details class="sr"><summary><span class="aic a-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><b>Wochenplan</b></summary><div class="srb"><div class="pf" id="wplan" style="grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr))"></div></div></details>
+<div class="card sgrp"><details class="sr"><summary><span class="aic a-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><b>Woche</b><span class="sv" id="vWz"></span></summary><div class="srb"><div class="pf"><label class="fl">Krafttage<select id="wK"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label class="fl">Ausdauer min<select id="wA"><option>75</option><option>90</option><option>120</option><option>150</option><option>180</option><option>210</option><option>240</option><option>300</option></select></label></div></div><div class="srb"><div class="pf" id="wplan" style="grid-template-columns:repeat(auto-fill,minmax(8.6em,1fr))"></div></div></details>
 <details class="sr"><summary><span class="aic a-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg></span><b>Übungen</b><span class="sv" id="vEx"></span></summary><div class="srb"><div class="seg seg3" id="exSeg" role="group" aria-label="Übungen"><button data-ex="p" aria-pressed="true">Im Plan</button><button data-ex="n" aria-pressed="false">Neu</button><button data-ex="m" aria-pressed="false">Verbinden</button></div><div data-exp="p"><div id="plan"></div></div><div data-exp="n" class="off"><div class="row"><input type="text" id="newEx" placeholder="Übung" list="allEx"><select id="newG" aria-label="Zu welcher Einheit"><option value="kraft">Krafteinheit</option><option value="core">Core &amp; Ergänzung</option></select><button class="btn" id="newBtn">Hinzufügen</button></div><datalist id="allEx"></datalist></div><div data-exp="m" class="off"><p>Alt → neu, Verlauf zählt gemeinsam</p>
 <div class="row"><select id="alFrom" aria-label="Alter Name"></select><select id="alTo" aria-label="Neuer Name"></select><button class="btn" id="alBtn">Zuordnen</button></div><div id="alList"></div></div></div></details>
-<details class="sr"><summary><span class="aic a-orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18v-3l-7-2-3-6-3 3H3z"/></svg></span><b>Schuhe</b><span class="sv" id="vSh"></span></summary><div class="srb"><div id="shoes"></div>
-<div class="pf" style="margin-top:var(--g2)"><label class="fl" style="grid-column:1/-1">Name<input type="text" id="shN" placeholder="z. B. Brooks Ghost 17" autocomplete="off"></label><label class="fl">Art<select id="shT"><option>Lauf</option><option>Gehen outdoor</option><option>Gehen indoor</option></select></label><label class="fl">ab<input type="date" id="shAb"></label><label class="fl">Grenze km<input type="number" id="shLim" inputmode="numeric" placeholder="700"></label><label class="fl">Start-km<input type="number" id="shK0" inputmode="decimal" placeholder="0"></label><label class="ck2"><input type="checkbox" id="shStd" checked>als Standard</label><label class="fl" style="align-self:end"><button class="btn" id="shAdd" type="button">Hinzufügen</button></label></div></div></details>
+
 </div>
 <div class="card sgrp"><details class="sr"><summary><span class="aic a-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span><b>Datensicherung</b></summary><div class="srb"><div class="row"><button class="btn" id="bkGo">Sichern</button><button class="btn ghost" id="bkIn">Wiederherstellen</button></div><input type="file" id="bkF" accept=".json,application/json" hidden><p class="mnote" id="bkMsg"></p></div></details>
-<details class="sr"><summary><span class="aic a-violet"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><b>Health-Import</b></summary><div class="srb"><p>Health → Profilbild → exportieren → entpacken → „Export.xml“</p>
-<label class="btn" style="display:inline-flex;align-items:center" for="impF">Export.xml auswählen</label><input type="file" id="impF" accept=".xml,text/xml,application/xml" style="position:absolute;width:1px;height:1px;opacity:0"><p class="ago" id="impSt" role="status" style="margin-top:10px"></p></div></details>
 <details class="sr"><summary><span class="aic a-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><b>Google-Tabelle</b></summary><div class="srb"><div class="pf"><label class="fl" style="grid-column:1/-1">Web-App-Adresse<input type="url" id="gsUrl" placeholder="https://script.google.com/…" autocomplete="off"></label><label class="fl">Zugangscode<input type="password" id="gsCode" autocomplete="off"></label><label class="fl" style="align-self:end"><button class="btn" id="gsGo" type="button">Verbinden</button></label></div>
 <p class="mnote" id="gsMsg"></p></div></details>
 </div>
