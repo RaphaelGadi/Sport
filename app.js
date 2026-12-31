@@ -134,10 +134,9 @@ function renderH(){
   $("#kGoalL").textContent="Ziel"+(+p.goal?" "+(p.goal>0?"+":"−")+Math.abs(p.goal):"");
   const r=c.goal?c.eat/c.goal:0;$("#kRing").setAttribute("stroke-dasharray",(Math.min(1,r)*327).toFixed(1)+" 327");$("#kRing").setAttribute("stroke",r>1.05?"var(--red)":r>.9?"var(--orange)":"var(--green)");$("#kRing").style.opacity=r>0?1:0;
   const fatT=c.goal*.28/9,carbT=Math.max(0,(c.goal-c.protT*4-fatT*9)/4);
-  $("#kMac").innerHTML=[["Eiweiß",c.prot,c.protT,"var(--blue)"],["KH",c.carb,carbT,"var(--orange)"],["Fett",c.fat,fatT,"color-mix(in srgb,var(--red) 70%,var(--pan))"]].map(([l,v,z,col])=>`<div><span>${l}</span><div class="spb"><i style="width:${Math.min(100,z?v/z*100:0)}%;background:${col}"></i></div><b class="n">${int(v)}<small> / ${int(z)} g</small></b></div>`).join("")+`<p class="mnote msum">Zucker ${c.eat?int(c.sug)+" g":"–"} · Ballaststoffe ${c.eat?int(c.fib)+" g":"–"}</p>`;
+  $("#kMac").innerHTML=[["Eiweiß",c.prot,c.protT,"var(--blue)"],["KH",c.carb,carbT,"var(--orange)"],["Fett",c.fat,fatT,"color-mix(in srgb,var(--red) 70%,var(--pan))"],["Zucker",c.sug,90,"var(--mut)",1],["Ballaststoffe",c.fib,30,"var(--green)",1]].map(([l,v,z,col,leer])=>`<div><span>${l}</span><div class="spb"><i style="width:${Math.min(100,z?v/z*100:0)}%;background:${col}"></i></div><b class="n">${leer&&!c.eat?"–":int(v)}<small> / ${int(z)} g</small></b></div>`).join("");
   $("#kRest").textContent=int(Math.abs(c.goal-c.eat));$("#kRestL").textContent=c.goal-c.eat>=0?"kcal übrig":"kcal drüber";
   $("#kTab").innerHTML="<tbody>"+[["Grundumsatz ("+fmt(c.kg)+" kg "+(kgNow()?"Health":"Profil")+", "+c.age+" J.)",c.bmr],["Reserve (15 % vom Grundumsatz)",c.tef],["Schritte"+(c.st==null?" (noch nicht eingetragen)":" ("+int(c.st)+(c.sub>=1?", −"+int(c.sub)+" im Training":"")+")"),c.stK],["Training"+(c.kNote?" ("+c.kNote+")":""),c.tr],["Verbrauch",c.burn]].map(([l,v],i,a)=>`<tr${i===a.length-1?' style="font-weight:600"':""}><td>${esc(l)}</td><td class="n">${int(v)} kcal</td></tr>`).join("")+"</tbody>";
-  $("#kSf").innerHTML=`<span class="n">Zucker ${int(c.sug)} g</span><span class="n">Ballaststoffe ${int(c.fib)} / 30 g</span>`;
   const sIn=$("#steps");if(document.activeElement!==sIn)sIn.value=x.steps??"";const hs=(HL.days||{})[DAY]?.st??IMP.steps[DAY];sIn.placeholder=hs!=null?String(hs):"z. B. 8000";$("#stepsSrc").textContent=c.src;$("#stepsRow").hidden=(HL.days||{})[DAY]?.st!=null&&(x.steps??"")==="";
   renderMeals();
   $("#foods").innerHTML=(x.food||[]).map(f=>`<div class="food" data-fe="${esc(f.id)}"><button class="fe">${esc(f.t||"Eintrag")}</button><span class="n ago">${f.g?int(f.g)+" g":""}</span><span class="n">${int(f.k)} kcal</span><span class="n ago">${f.p?"E "+fmt(f.p):""}</span><button class="ib" data-fd="${esc(f.id)}" aria-label="Löschen">${IC.x}</button></div>`).join("")||'<p class="ago">Noch nichts eingetragen.</p>';
@@ -539,32 +538,43 @@ document.addEventListener("click",e=>{const s=e.target.closest("svg");if(!s)retu
 let gMode=ls.get("kt.g","w");
 function buckets(){
   const t=pd(today()),B=[];
-  if(gMode==="d"){for(let i=29;i>=0;i--){const d=addD(today(),-i);B.push({l:pd(d).getDate()+"."+(pd(d).getMonth()+1)+".",days:[d]})}}
+  if(gMode==="d"){for(let i=13;i>=0;i--){const d=addD(today(),-i);B.push({l:pd(d).getDate()+"."+(pd(d).getMonth()+1)+".",days:[d]})}}
   else if(gMode==="w"){const m=new Date(t);m.setDate(m.getDate()-((m.getDay()+6)%7));for(let i=15;i>=0;i--){const a=new Date(m);a.setDate(a.getDate()-7*i);const days=[];for(let j=0;j<7;j++){const d=new Date(a);d.setDate(d.getDate()+j);if(d<=t)days.push(ds(d))}B.push({l:a.getDate()+"."+(a.getMonth()+1)+".",days})}}
   else{for(let i=11;i>=0;i--){const a=new Date(t.getFullYear(),t.getMonth()-i,1),dim=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),days=[];for(let j=1;j<=dim;j++){const d=new Date(a.getFullYear(),a.getMonth(),j);if(d<=t)days.push(ds(d))}B.push({l:a.toLocaleDateString("de-AT",{month:"short"}).replace(".",""),days})}}
-  return B.map(b=>{let bs=0,bn=0,es=0,en=0,ss=0,sn=0;for(const d of b.days){const c=calc(d);if(c.st!=null||c.eat||c.A.length||c.ses.length){bs+=c.burn;bn++}if(c.eat){es+=c.eat;en++}if(c.st!=null){ss+=c.st;sn++}}return{l:b.l,burn:bn?bs/bn:null,eat:en?es/en:null,steps:sn?ss/sn:null}})
+  return B.map(b=>{let n=0,g=0,s=0,tr=0,es=0,df=0,en=0,ss=0,sn=0;for(const d of b.days){const c=calc(d);if(c.st!=null||c.eat||c.A.length||c.ses.length){n++;g+=c.bmr+c.tef;s+=c.stK;tr+=c.tr}if(c.eat){es+=c.eat;df+=c.eat-c.burn;en++}if(c.st!=null){ss+=c.st;sn++}}
+    return{l:b.l,now:b.days.includes(today()),g:n?g/n:null,s:n?s/n:0,tr:n?tr/n:0,burn:n?(g+s+tr)/n:null,eat:en?es/en:null,df:en?df/en:null,steps:sn?ss/sn:null}})
 }
-function barSvg(svg,B,key,col,dot){
-  const W=svg.clientWidth,H=svg.clientHeight;svg._p=null;if(!W)return;
-  const vals=B.map(b=>b[key]).filter(v=>v!=null),dv=dot?B.map(b=>b[dot]).filter(v=>v!=null):[];
+const STEPZ=8000,GC=["color-mix(in srgb,var(--red) 40%,var(--pan))","var(--blue)","var(--orange)"];
+function barSvg(svg,B,key,sel){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const kcal=key==="burn",vals=B.map(b=>b[key]).filter(v=>v!=null);
   if(!vals.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Noch keine Daten</text>`;return}
-  const mx=Math.max(...vals,...dv),step=mx>5000?2000:mx>2000?1000:mx>500?250:100,top=Math.ceil(mx/step)*step||1;
-  const L=44,R=6,T=8,Bm=22,iw=W-L-R,ih=H-T-Bm,bw=iw/B.length,Y=v=>T+ih-v/top*ih;
+  const mx=Math.max(...vals,...(kcal?B.map(b=>b.eat||0):[STEPZ])),step=mx>5000?2000:mx>2000?1000:mx>500?250:100,top=Math.ceil(mx/step)*step||1;
+  const L=34,R=6,T=14,Bm=22,iw=W-L-R,ih=H-T-Bm,bw=iw/B.length,Y=v=>T+ih-v/top*ih,ev=Math.ceil(B.length/(W<520?5:8));
   let g="";for(let v=0;v<=top;v+=step*(top/step>4?2:1))g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v>=1000?fmt(v/1000)+"k":v}</text>`;
-  const ev=Math.ceil(B.length/(W<520?5:8));
-  B.forEach((b,i)=>{const x=L+i*bw;if(b[key]!=null)g+=`<rect x="${x+bw*.15}" y="${Y(b[key])}" width="${bw*.7}" height="${T+ih-Y(b[key])}" rx="2" fill="${col}"><title>${esc(b.l)}: ${int(b[key])}</title></rect>`;
-    if(dot&&b[dot]!=null)g+=`<rect x="${x+bw*.1}" y="${Y(b[dot])-1.5}" width="${bw*.8}" height="3" fill="var(--ink)"/>`;
-    if((B.length-1-i)%ev===0)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(b.l)}</text>`});
-  svg.innerHTML=g;svg._p=B.map((b,i)=>b[key]==null?null:[L+i*bw+bw/2,Y(b[key]),b.l+": "+int(b[key])+(dot&&b[dot]!=null?" · gegessen "+int(b[dot]):"")]).filter(Boolean);
+  B.forEach((b,i)=>{const x=L+i*bw,bx=x+bw*.14,wd=bw*.72;
+    if(b[key]!=null){g+=`<g opacity="${i===sel?1:b.now?.45:.82}">`;
+      if(kcal){let y=0;[b.g,b.s,b.tr].forEach((v,k)=>{if(v>0)g+=`<rect x="${bx}" y="${Y(y+v)}" width="${wd}" height="${Y(y)-Y(y+v)}" style="fill:${GC[k]}"/>`;y+=v})}
+      else g+=`<rect x="${bx}" y="${Y(b.steps)}" width="${wd}" height="${T+ih-Y(b.steps)}" rx="2" style="fill:${b.steps>=STEPZ?"var(--blue)":"color-mix(in srgb,var(--blue) 45%,var(--pan))"}"/>`;
+      g+="</g>"}
+    if(kcal&&b.eat!=null)g+=`<rect x="${x+bw*.06}" y="${Y(b.eat)-1.5}" width="${bw*.88}" height="3" style="fill:var(--ink)"/>`;
+    if(i===sel)g+=`<rect x="${x+bw*.14}" y="${H-Bm+2}" width="${wd}" height="3" rx="1.5" style="fill:var(--ink)"/>`;
+    if((B.length-1-i)%ev===0)g+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle">${esc(b.l)}</text>`});
+  if(!kcal)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(STEPZ)}" y2="${Y(STEPZ)}" style="stroke:var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  svg.innerHTML=g;svg._x=[L,bw];
 }
 function renderG(){
   document.querySelectorAll("#gSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===gMode));
-  const B=buckets(),ae=B.some(b=>b.eat!=null);
-  $("#gK").textContent="";$("#gS").textContent="";
-  $("#gKl").style.display=ae?"":"none";
-  G=B;drawG();
+  G=buckets();gSel=G.length-1;$("#gKl").style.display=G.some(b=>b.burn!=null)?"":"none";drawG();
 }
-let G=[];function drawG(){if(!G.length)return;barSvg($("#gKc"),G,"burn","var(--red)","eat");barSvg($("#gSt"),G,"steps","var(--blue)")}
+let G=[],gSel=0;
+function drawG(){if(!G.length)return;const b=G[gSel];
+  const wann=gMode==="d"?(b.now?"heute":b.l):(gMode==="w"?"Ø/Tag, Wo. ab "+b.l:"Ø/Tag, "+b.l);
+  const big=(id,v,u,t)=>{const c=$("#"+id).closest(".card");let e=c.querySelector(".big");if(!e){c.querySelector(".fig2").insertAdjacentHTML("beforebegin",'<div class="big"></div>');e=c.querySelector(".big")}e.innerHTML=`<b>${v==null?"–":int(v)}<small>${u}</small></b><span>${esc(t)}</span>`};
+  big("gKc",b.burn,"kcal",wann+(b.eat==null?" · gegessen –":" · gegessen "+int(b.eat)+" · "+(b.df>0?"+":"−")+int(Math.abs(b.df))));
+  big("gSt",b.steps,"Schritte",wann);
+  barSvg($("#gKc"),G,"burn",gSel);barSvg($("#gSt"),G,"steps",gSel)}
+["gKc","gSt"].forEach(id=>$("#"+id).addEventListener("click",e=>{const s=e.currentTarget;if(!s._x)return;const i=Math.floor((e.clientX-s.getBoundingClientRect().left-s._x[0])/s._x[1]);if(i<0||i>=G.length)return;gSel=i;drawG()}));
 const roG=new ResizeObserver(drawG);roG.observe($("#gKc"));
 $("#gSeg").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;gMode=b.dataset.g;ls.set("kt.g",gMode);renderG()});
 

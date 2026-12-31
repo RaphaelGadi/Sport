@@ -73,7 +73,6 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 h2.sec{font-size:28px;margin:26px 0 6px}
 .food .fe{background:none;border:0;padding:0;min-height:44px;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .food{cursor:pointer}
-.msum{margin:0}
 .undo{display:flex;justify-content:space-between;align-items:center;background:var(--pan);border-radius:10px;padding:0 12px;margin:6px 0}
 .undo[hidden],#stepsRow[hidden],#aF[hidden]{display:none}
 .set button.i{background:none;border:0;padding:0;min-height:40px;cursor:pointer}
@@ -184,7 +183,6 @@ svg.ml,.fig2 svg{cursor:pointer}
 <div class="kt"><div><span>Verbrauch</span><b id="kBurn">–</b></div><div><span id="kGoalL">Ziel</span><b id="kGoal">–</b></div><div><span>Gegessen</span><b id="kEatN">–</b></div></div>
 </div>
 <div class="mac" id="kMac"></div>
-<div class="split" id="kSf"></div>
 <div class="row" id="stepsRow" style="margin-top:12px"><label class="fl" style="flex:0 1 12em">Schritte<input type="number" id="steps" inputmode="numeric" placeholder="z. B. 8000"></label><span class="ago" id="stepsSrc" style="align-self:end;padding-bottom:12px">händisch</span></div>
 <details style="margin-top:12px"><summary class="lnk" style="display:inline">So ist der Verbrauch gerechnet</summary><table id="kTab"></table><p class="mnote">Mifflin-St Jeor + 15 %, Schritte ca. 0,35 kcal pro 1.000 Schritte und kg, Training laut Uhr oder geschätzt.</p></details></div>
 <div class="card"><h2 class="sec">Gegessen</h2>
@@ -360,9 +358,9 @@ details.ses summary::-webkit-details-marker{display:none}
 <p class="mnote old" id="stM" role="status"></p><div id="stL"></div></div>
 </details>
 <div data-grp="c" class="seg seg3" id="gSeg" role="group" aria-label="Zeitraum"><button data-g="d">Tage</button><button data-g="w">Wochen</button><button data-g="m">Monate</button></div>
-<div data-grp="c" class="card"><h3 class="gh">Kalorienverbrauch <span id="gK"></span></h3><div class="fig2"><svg id="gKc" role="img" aria-label="Kalorienverbrauch"></svg></div>
-<div class="leg" id="gKl"><span><i style="background:var(--red)"></i>Verbrauch</span><span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>gegessen</span></div></div>
-<div data-grp="c" class="card"><h3 class="gh">Schritte <span id="gS"></span></h3><div class="fig2"><svg id="gSt" role="img" aria-label="Schritte"></svg></div></div>
+<div data-grp="c" class="card"><h3 class="gh">Kalorienverbrauch</h3><div class="fig2"><svg id="gKc" role="img" aria-label="Kalorienverbrauch"></svg></div>
+<div class="leg" id="gKl"><span><i style="background:color-mix(in srgb,var(--red) 40%,var(--pan))"></i>Grundumsatz</span><span><i style="background:var(--blue)"></i>Schritte</span><span><i style="background:var(--orange)"></i>Training</span><span><i style="background:var(--ink);height:3px;vertical-align:3px"></i>gegessen</span></div></div>
+<div data-grp="c" class="card"><h3 class="gh">Schritte</h3><div class="fig2"><svg id="gSt" role="img" aria-label="Schritte"></svg></div></div>
 </section>
 
 
@@ -621,7 +619,7 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 .kt span{font-size:13px;color:var(--mut)}
 .kt b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .mac{display:grid;gap:8px;margin-top:var(--g3)}
-.mac>div{display:grid;grid-template-columns:4em minmax(0,1fr) 7.5em;gap:10px;align-items:center}
+.mac>div{display:grid;grid-template-columns:6em minmax(0,1fr) 7.5em;gap:10px;align-items:center}
 .mac span{font-size:13px;color:var(--mut)}
 .mac .spb{height:8px}
 .mac b{text-align:right;font-size:15px}
