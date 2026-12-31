@@ -303,8 +303,8 @@ function renderT(){
   const a=all().filter(s=>s.id!==draft.id&&s.date<draft.date&&s.typ===draft.t);const lp=a[a.length-1];
   $("#ago").textContent=lp?"Letzte "+(draft.t==="core"?"Core-Einheit":"Krafteinheit")+": "+fdl(lp.date)+" ("+Math.round((pd(draft.date)-pd(lp.date))/864e5)+(Math.round((pd(draft.date)-pd(lp.date))/864e5)===1?" Tag davor)":" Tage davor)"):"";
   $("#exs").innerHTML=draft.items.map((it,i)=>{const l=lastOf(it.ex,draft.id),b=best(it.ex),u=unit(it.ex);
-    return `<div class="ex" data-i="${i}"><div class="exh"><h2><button class="exn" data-exn>${esc(it.ex)}</button></h2>${b.w?`<span class="pr">Best ${fmt(b.w)} kg</span>`:b.r?`<span class="pr">Best ${b.r} ${u}</span>`:""}</div>${musTxt(it.ex)}
-    <div class="last">${l?"Zuletzt "+esc(fd(l.date))+": "+esc(setTxt(l.sets)):"Noch kein Eintrag"}</div>
+    return `<div class="ex" data-i="${i}"><div class="exm"><div class="exi"><div class="exh"><h2><button class="exn" data-exn>${esc(it.ex)}</button></h2>${b.w?`<span class="pr">Best ${fmt(b.w)} kg</span>`:b.r?`<span class="pr">Best ${b.r} ${u}</span>`:""}</div>
+    <div class="last">${l?"Zuletzt "+esc(fd(l.date))+": "+esc(setTxt(l.sets)):"Noch kein Eintrag"}</div></div>${Object.keys(exMus(it.ex)).length?`<button type="button" class="exf" data-exf aria-label="${esc(it.ex)}: trainierte Muskeln">${musFig([it.ex])}</button>`:""}</div>
     <input type="text" class="note" data-note value="${esc(NOTES[it.ex]||"")}" placeholder="Notiz" maxlength="80" aria-label="Notiz zu ${esc(it.ex)}" autocomplete="off">
     ${it.sets.map((x,j)=>`<div class="set${x.d?" d":""}" data-j="${j}"><button class="i${x.a?" warm":""}" aria-pressed="${!!x.a}" aria-label="Satz ${j+1} als Aufwärmsatz">${x.a?"A":j+1}</button><input inputmode="decimal" aria-label="${esc(u)} Satz ${j+1}" data-k="r" value="${esc(x.r)}" placeholder="${esc(u)}"><small>×</small><input inputmode="decimal" aria-label="kg Satz ${j+1}" data-k="w" value="${esc(x.w??"")}" placeholder="kg"><button class="done" aria-label="Satz ${j+1} erledigt" aria-pressed="${x.d}">${IC.ck}</button></div>`).join("")}
     <div class="ft"><button class="lnk" data-a="add">+ Satz</button>${it.sets.length>1?'<button class="lnk" data-a="del">− Satz</button>':""}<button class="lnk" data-a="rm">Übung heute weglassen</button></div></div>`}).join("");
@@ -315,7 +315,7 @@ function renderT(){
   renderSug();renderKS();
 }
 $("#exs").addEventListener("input",e=>{const t=e.target;if(!t.dataset.k)return;const i=+t.closest(".ex").dataset.i,j=+t.closest(".set").dataset.j;const v=t.value.replace(",",".");draft.items[i].sets[j][t.dataset.k]=v===""?"":+v;draft.touched=today();keep()});
-$("#exs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-exn"))return exShow(b.textContent);const ex=b.closest(".ex"),i=+ex.dataset.i,it=draft.items[i];draft.touched=today();
+$("#exs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-exn"))return exShow(b.textContent);if(b.hasAttribute("data-exf"))return exShow(draft.items[+b.closest(".ex").dataset.i].ex);const ex=b.closest(".ex"),i=+ex.dataset.i,it=draft.items[i];draft.touched=today();
   if(b.classList.contains("i")){const s=it.sets[+b.closest(".set").dataset.j];s.a=!s.a;draft.touched=today();keep();renderT();return}
   if(b.classList.contains("done")){const j=+b.closest(".set").dataset.j,s=it.sets[j];s.d=!s.d;keep();renderT();return}
   if(b.dataset.a==="add"){const p=it.sets[it.sets.length-1]||{r:"",w:""};it.sets.push({r:p.r,w:p.w,d:false})}
@@ -368,7 +368,7 @@ function exShow(n){const id=exImg(n)||"";$("#exD").classList.remove("big");$("#e
     :p==="rdb"?(one?img(RDB+q+"-main.webp",0):["start","peak"].map((x,i)=>img(RDB+q+"-"+x+".webp",i)).join(""))
     :q?img(B+p+"/"+q+".jpg",0):p?[0,1].map(i=>img(B+p+"/"+i+".jpg",i)).join(""):"";
   $("#exDH").textContent=p==="svg"?{tib:"Rücken an die Wand, Fersen am Boden, Zehen hochziehen",cop:"Hüfte kontrolliert senken und heben"}[q]:"";
-  $("#exDM").innerHTML=Object.keys(exMus(n)).length?musFig([n])+musTxt(n):"";
+  $("#exDM").innerHTML=Object.keys(exMus(n)).length?musFig([n])+M_LEG+musTxt(n):"";
   $("#exD").showModal()}
 $("#exDX").addEventListener("click",()=>$("#exD").close());
 $("#exDA").addEventListener("click",()=>$("#exD").classList.toggle("big"));
@@ -408,7 +408,7 @@ function actShow(id,sid){
     const row=i=>{const bw=/pull ?up|klimm|chin/i.test(i.ex),old=vor.map(s=>s.items.find(x=>x.ex===i.ex)).find(x=>x&&work(x.sets).length),wt=bw||[...i.sets,...(old?.sets||[])].some(x=>x.w),
         top=S=>Math.max(0,...work(S).map(x=>wt?((x.w||0)+(bw?kg:0))*(1+x.r/30):x.r)),q=old&&top(old.sets)&&top(i.sets)?top(i.sets)/top(old.sets):null,z=q==null?"":q>1.01?'<b class="up">↑</b>':q<.99?'<b class="dn">↓</b>':'<b>=</b>';
       return`<div class="xr"><div class="xh"><strong>${esc(i.ex)}</strong>${z}</div>${musTxt(i.ex)}<div class="xs">${i.sets.map(x=>`<span${x.a?' class="a"':""}>${x.a?"A ":""}${x.w?fmt(x.w)+" kg × "+x.r:x.r+(unit(i.ex)==="Sek"?" s":" Wdh")}</span>`).join("")}</div></div>`};
-    h+=`<div class="dc">${musFig(it.map(i=>i.ex))}<p class="mnote mleg"><i class="mp"></i>Hauptmuskel<i class="ms"></i>hilft mit</p>${vGrid([["Übungen",it.length],["Tonnage",t?(t>=1000?fmt(t/1000)+" t":int(t)+" kg"):"–"],["kcal",kcalTxt(a,ses.typ==="core")],["Ø Puls",a&&a.hr?int(a.hr):"–"]])}</div><div class="dc">${it.map(row).join("")}<p class="mnote">↑ = ↓ gegenüber dem letzten Mal</p>${ses.imp?"":`<div class="acts"><button class="btn ghost" data-ed="${esc(ses.id)}">Bearbeiten</button><button class="btn ghost" data-dl="${esc(ses.id)}">Löschen</button></div>`}</div>`}
+    h+=`<div class="dc">${musFig(it.map(i=>i.ex))}${M_LEG}${vGrid([["Übungen",it.length],["Tonnage",t?(t>=1000?fmt(t/1000)+" t":int(t)+" kg"):"–"],["kcal",kcalTxt(a,ses.typ==="core")],["Ø Puls",a&&a.hr?int(a.hr):"–"]])}</div><div class="dc">${it.map(row).join("")}<p class="mnote">↑ = ↓ gegenüber dem letzten Mal</p>${ses.imp?"":`<div class="acts"><button class="btn ghost" data-ed="${esc(ses.id)}">Bearbeiten</button><button class="btn ghost" data-dl="${esc(ses.id)}">Löschen</button></div>`}</div>`}
   if(a)h+=actBody(a);
   const v=a&&ev(a),badge=[v?v.k:isZ2(a||{})?"Z2":"",a&&a.src==="hand"?"händisch":"",ses&&ses.imp?"Excel":"",ses&&ses.rpe?"RPE "+(+ses.rpe):""].filter(Boolean);
   const big=ses?[ses.items.reduce((x,i)=>x+i.sets.length,0),"Sätze"]:+a.km?[fmt(a.km),"km"]:[a.min?hms(+a.min):"–",""];
@@ -462,7 +462,7 @@ $("#acB").addEventListener("click",async e=>{const b=e.target.closest("[data-ed]
 
 /* ---------- Muskelgruppen ---------- */
 const MUS={brust:"Brust",vschulter:"Vordere Schulter",sschulter:"Seitliche Schulter",hschulter:"Hintere Schulter",bizeps:"Bizeps",trizeps:"Trizeps",unterarm:"Unterarme, Griff",bauch:"Gerader Bauch",schraeg:"Seitlicher Bauch",lat:"Latissimus",oruecken:"Oberer Rücken, Trapez",uruecken:"Unterer Rücken",gesaess:"Gesäß",quad:"Quadrizeps",beinb:"Beinbeuger",adduk:"Adduktoren",waden:"Waden"};
-const EXM=[[/cossack/i,{adduk:1,quad:.5,gesaess:.5}],[/bulgarian|split/i,{quad:1,gesaess:1,adduk:.5,unterarm:.25}],[/squat|kniebeuge/i,{quad:1,gesaess:.5,adduk:.5}],[/deadlift|kreuzheben|rdl/i,{beinb:1,gesaess:1,uruecken:.5,unterarm:.25}],[/glute|bridge|hip thrust/i,{gesaess:1,beinb:.5}],[/pull ?up|klimm|chin/i,{lat:1,bizeps:.5,oruecken:.5,unterarm:.25}],[/rudern|row/i,{oruecken:1,hschulter:.75,lat:.25,bizeps:.5,unterarm:.25}],[/bench|bankdr|liegest|push ?up|dips/i,{brust:1,trizeps:.5,vschulter:.5}],[/schulterdr|shoulder press|military|arnold|overhead/i,{vschulter:1,sschulter:.5,trizeps:.5,oruecken:.25}],[/seitheb|lateral/i,{sschulter:1}],[/face ?pull|reverse fly|butterfly reverse/i,{hschulter:1,oruecken:.5}],[/handtuch|leg curl|beinbeuger/i,{beinb:1,gesaess:.5}],[/curl/i,{bizeps:1,unterarm:.5}],[/french|trizeps|kickback|close grip/i,{trizeps:1}],[/copenhagen/i,{adduk:1,schraeg:1}],[/dead ?bug|crunch|plank|hollow/i,{bauch:1}],[/seitstütz/i,{schraeg:1,gesaess:.5}],[/russian|twist|pallof|side plank|seitst/i,{schraeg:1}],[/step.?up/i,{quad:1,gesaess:1}],[/lunge|ausfallschritt/i,{quad:1,gesaess:1,adduk:.5}],[/hip thrust/i,{gesaess:1,beinb:.5}],[/wall sit/i,{quad:1}],[/tibialis/i,{}],[/suitcase/i,{unterarm:1,schraeg:1,oruecken:.5}],[/superman/i,{uruecken:1,oruecken:.5,gesaess:.5}],[/unterarmstütz/i,{bauch:1,schraeg:.25}],[/dead ?hang/i,{unterarm:1,lat:.25}],[/bird ?dog/i,{uruecken:1,bauch:.5,gesaess:.5}],[/y-t-w/i,{hschulter:1,oruecken:.5}],[/farmer|carry/i,{unterarm:1,oruecken:1,schraeg:.5}],[/wade|calf/i,{waden:1}]];
+const EXM=[[/cossack/i,{adduk:1,quad:.5,gesaess:.5}],[/bulgarian|split/i,{quad:1,gesaess:1,adduk:.5,beinb:.25,unterarm:.25}],[/squat|kniebeuge/i,{quad:1,gesaess:1,adduk:.5,uruecken:.25}],[/deadlift|kreuzheben|rdl/i,{beinb:1,gesaess:1,uruecken:.5,adduk:.25,unterarm:.25}],[/glute|bridge|hip thrust/i,{gesaess:1,beinb:.5}],[/pull ?up|klimm|chin/i,{lat:1,bizeps:.5,oruecken:.5,unterarm:.25}],[/rudern|row/i,{oruecken:1,hschulter:.75,lat:.5,bizeps:.5,unterarm:.25}],[/bench|bankdr|liegest|push ?up|dips/i,{brust:1,trizeps:.5,vschulter:.5}],[/schulterdr|shoulder press|military|arnold|overhead/i,{vschulter:1,sschulter:.5,trizeps:.5,oruecken:.25}],[/seitheb|lateral/i,{sschulter:1,oruecken:.25}],[/face ?pull|reverse fly|butterfly reverse/i,{hschulter:1,oruecken:.5}],[/handtuch|leg curl|beinbeuger/i,{beinb:1,gesaess:.5}],[/curl/i,{bizeps:1,unterarm:.5}],[/french|trizeps|kickback|close grip/i,{trizeps:1}],[/copenhagen/i,{adduk:1,schraeg:.5,bauch:.25}],[/side plank/i,{schraeg:1,gesaess:.5}],[/dead ?bug/i,{bauch:1,schraeg:.5}],[/unterarmstütz/i,{bauch:1,schraeg:.25}],[/crunch|plank|hollow/i,{bauch:1}],[/seitstütz/i,{schraeg:1,gesaess:.5}],[/russian|twist|pallof|side plank|seitst/i,{schraeg:1}],[/step.?up/i,{quad:1,gesaess:1}],[/lunge|ausfallschritt/i,{quad:1,gesaess:1,adduk:.5,beinb:.25}],[/hip thrust/i,{gesaess:1,beinb:.5}],[/wall sit/i,{quad:1}],[/tibialis/i,{}],[/suitcase/i,{unterarm:1,schraeg:1,oruecken:.5}],[/superman/i,{uruecken:1,oruecken:.5,gesaess:.5}],[/unterarmstütz/i,{bauch:1,schraeg:.25}],[/dead ?hang/i,{unterarm:1,lat:.25}],[/bird ?dog/i,{uruecken:1,bauch:.5,gesaess:.5}],[/y-t-w/i,{hschulter:1,oruecken:.5}],[/farmer|carry/i,{unterarm:1,oruecken:1,schraeg:.5}],[/wade|calf/i,{waden:1}]];
 const exMus=n=>{for(const[re,m]of EXM)if(re.test(n))return m;return{}};
 const NEED={oruecken:10,hschulter:8,uruecken:6,schraeg:8,bauch:8,gesaess:10,beinb:10,adduk:8,lat:10,unterarm:6,quad:10,brust:10,vschulter:8,waden:8,trizeps:8,bizeps:8,sschulter:8};
 const EX={oruecken:"Rudern",hschulter:"Y-T-W-Heben",uruecken:"Single Leg Deadlift",schraeg:"Copenhagen Plank",bauch:"Dead Bug",gesaess:"Single Leg Glute Bridge",beinb:"Single Leg Deadlift",adduk:"Copenhagen Plank",lat:"Pullups",unterarm:"Dead Hang",quad:"Squat",brust:"Bench Press",vschulter:"Schulterdrücken",waden:"Wadenheben einbeinig",bizeps:"Bizeps Curls",trizeps:"French Press",sschulter:"Seitheben"};
@@ -510,12 +510,14 @@ const BODY={
   adduk:"M97 250C94 254 92 262 93 272L95 290C97 278 99 262 97 250Z",
   waden:"M76 335C71 346 71 366 78 379C82 377 84 367 84 357C84 346 81 338 76 335ZM86 335C93 342 96 361 89 377C85 373 84 363 84 355C84 346 85 340 86 335Z"}
 };
-// Hauptmuskel ab 0,75, darunter „hilft mit“
+// Stufen: ab 0,75 stark, ab 0,5 mittel, darunter leicht
+const mStf=f=>f>=.75?"mp":f>=.5?"mm":"ms";
+const M_LEG='<p class="mnote mleg"><i class="mp"></i>stark<i class="mm"></i>mittel<i class="ms"></i>leicht</p>';
 const musOf=names=>{const F={};names.forEach(n=>{for(const[k,f]of Object.entries(exMus(n)))F[k]=Math.max(F[k]||0,f)});return F};
 const musTxt=n=>{const F=Object.entries(musOf([n])),t=L=>L.map(([k])=>MUS[k]).join(" · "),p=F.filter(x=>x[1]>=.75),s=F.filter(x=>x[1]<.75);
   return F.length?`<span class="mxt">${t(p)}${s.length?`<small>${t(s)}</small>`:""}</span>`:""};
 function musFig(names){const F=musOf(names),two=x=>x+`<g transform="translate(200,0) scale(-1,1)">${x}</g>`;
-  const fig=(S,dx)=>{const{deko,...G}=S;return`<g transform="translate(${dx},0)">${two(`<path class="sil" d="${BODY.sil}"/>`)}<circle class="sil" cx="100" cy="34" r="19"/>${two(`<path class="deko" d="${deko}"/>`)}${Object.entries(G).map(([k,d])=>two(`<path class="${!F[k]?"deko":F[k]>=.75?"mp":"ms"}" d="${d}"><title>${MUS[k]}</title></path>`)).join("")}</g>`};
+  const fig=(S,dx)=>{const{deko,...G}=S;return`<g transform="translate(${dx},0)">${two(`<path class="sil" d="${BODY.sil}"/>`)}<circle class="sil" cx="100" cy="34" r="19"/>${two(`<path class="deko" d="${deko}"/>`)}${Object.entries(G).map(([k,d])=>two(`<path class="${F[k]?mStf(F[k]):"deko"}" d="${d}"><title>${MUS[k]}</title></path>`)).join("")}</g>`};
   return`<svg class="body mfig" viewBox="0 0 430 448" role="img" aria-label="Trainierte Muskeln">${fig(BODY.front,0)}${fig(BODY.back,230)}</svg>`}
 function renderM(){
   document.querySelectorAll("#mSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===$("#mPer").value));
@@ -612,8 +614,8 @@ $("#gSeg").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(
 /* ---------- Vorschläge Core & Ergänzung ---------- */
 const LIB=[
  {t:"core",n:"Seitstütz mit Beinheben",u:"Wdh",r:12,s:"2 × 12 pro Seite, oberes Bein langsam heben",m:{schraeg:1,gesaess:.5},e:"Seitliche Hüfte hält das Becken beim Laufen stabil, weniger Knieprobleme"},
- {t:"core",n:"Copenhagen Plank",u:"Wdh",r:10,s:"2 × 8–12 pro Seite, oberes Bein auf Sofa oder Sessel",m:{adduk:1,schraeg:1},e:"Adduktoren und Rumpf stabilisieren Becken und Leiste beim Laufen"},
- {t:"core",n:"Dead Bug",u:"Wdh",r:10,s:"3 × 10 pro Seite, langsam",m:{bauch:1},e:"Rumpf bleibt beim Laufen ruhig, auf dem Rad weniger Rückenschmerzen in der Sitzposition"},
+ {t:"core",n:"Copenhagen Plank",u:"Wdh",r:10,s:"2 × 8–12 pro Seite, oberes Bein auf Sofa oder Sessel",m:{adduk:1,schraeg:.5},e:"Adduktoren und Rumpf stabilisieren Becken und Leiste beim Laufen"},
+ {t:"core",n:"Dead Bug",u:"Wdh",r:10,s:"3 × 10 pro Seite, langsam",m:{bauch:1,schraeg:.5},e:"Rumpf bleibt beim Laufen ruhig, auf dem Rad weniger Rückenschmerzen in der Sitzposition"},
  {t:"core",n:"Bird Dog",u:"Wdh",r:10,s:"2 × 10 pro Seite, 2 s halten",m:{uruecken:1,bauch:.5,gesaess:.5},e:"Überkreuz-Stabilität wie beim Laufschritt"},
  {t:"core",n:"Superman",u:"Wdh",r:12,s:"2 × 10–12, Arme und Beine heben, 2 s halten",m:{uruecken:1,oruecken:.5,gesaess:.5},e:"Rückenstrecker halten lange Radtouren in gebeugter Haltung aus"},
  {t:"core",n:"Seitstütz",u:"Sek",r:40,s:"2 × 30–45 s pro Seite",m:{schraeg:1,gesaess:.25},e:"Seitliche Rumpfstabilität für Laufen und Rad"},
