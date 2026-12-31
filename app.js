@@ -263,9 +263,8 @@ const eCard=e=>`<button type="button" class="ac" data-ai="${esc(e.a?.id||"")}" d
 // Liste mit Monatsüberschrift und km-Summe (über alle Einträge, nicht nur die gezeigten)
 function eList(L,n){const km={};L.forEach(e=>{const k=e.date.slice(0,7);km[k]=(km[k]||0)+(+e.a?.km||0)});let mo="";
   return L.slice(0,n).map(e=>{const k=e.date.slice(0,7);const h=k!==mo?`<h4 class="amo"><span>${esc(pd(e.date).toLocaleDateString("de-AT",{month:"long",year:"numeric"}))}</span><span>${km[k]?fmt(km[k])+" km":""}</span></h4>`:"";mo=k;return h+eCard(e)}).join("")}
-let allN=8;
-function renderAct(){const L=entries();$("#allActs").innerHTML=eList(L,allN)||'<p class="ago">Noch keine Aktivitäten.</p>';$("#allMore").hidden=L.length<=allN}
-$("#allMore").addEventListener("click",()=>{allN+=20;renderAct()});
+let allN=5;
+$("#allMore").addEventListener("click",()=>{allN+=20;renderV()});
 
 /* ---------- Ausdauer ---------- */
 const ev=(a=>{const M=new Map;return a=>{if(!M.has(a))M.set(a,runEval(a));return M.get(a)}})();
@@ -421,16 +420,16 @@ function actBody(a){
   if(sel.length)h+=`<div class="dc dsel">${sel.join("")}</div>`;
   h+=a.src==="hand"?`<button class="lnk" data-ad="${esc(a.id)}" data-dd="${esc(a.date)}">Aktivität löschen</button>`:`<button class="lnk" data-ah="${esc(a.id)}">Aktivität löschen</button>`;
   return h}
-for(const l of ["#aTab","#allActs","#list"])$(l).addEventListener("click",e=>{const r=e.target.closest(".ac");if(r)actShow(r.dataset.ai,r.dataset.se)});
+for(const l of ["#aTab","#list"])$(l).addEventListener("click",e=>{const r=e.target.closest(".ac");if(r)actShow(r.dataset.ai,r.dataset.se)});
 $("#acX").addEventListener("click",()=>$("#acD").close());
 $("#acD").addEventListener("click",e=>{if(e.target.id==="acD")$("#acD").close()});
 
 /* ---------- Verlauf ---------- */
 function renderV(){
-  const S=entries().filter(e=>e.s).slice(0,5);
-  $("#list").innerHTML=eList(S,5)||'<p class="ago">Noch keine Einheiten.</p>';
-  renderAct();
-  renderM();renderG();
+  const S=entries().filter(e=>e.s);
+  $("#allMore").hidden=S.length<=allN;
+  $("#list").innerHTML=eList(S,allN)||'<p class="ago">Noch keine Einheiten.</p>';
+  renderM();renderG();renderTon();
 }
 $("#tg").addEventListener("change",e=>{TARGET=+e.target.value;savePlan()});
 function runRate(from,to){const n=acts().filter(a=>a.type==="Lauf"&&a.date>from&&a.date<=to).length,w=Math.max(1,(pd(to)-pd(from))/864e5)/7;return n/w}
@@ -908,10 +907,10 @@ const roF=new ResizeObserver(()=>{renderFit();renderZ()});["vVo2","vHrr","hiC","
 
 // Verlauf: Linie mit Punkten und Fläche, Zeitraum je Diagramm; ab 6 M Wochenmittel
 const RNG=[["30 T",30],["3 M",91],["6 M",182],["1 J",365]],TR={};
-const TC={vVo2:"#f0a23c",vHrr:"#2383e2",vRhr:"#e5604d",vHrv:"#3b82f6",vSl:"#6a5ae0",vResp:"#0f9d8a",vTemp:"#d9730d",vSpo:"#2a9fd6",kgc:"#0f7b6c",vBed:"#6a5ae0",vWake:"#d9730d",vBal:"#0f7b6c",vShr:"#e5604d",vDip:"#2383e2"};
+const TC={vVo2:"#f0a23c",vHrr:"#2383e2",vRhr:"#e5604d",vHrv:"#3b82f6",vSl:"#6a5ae0",vResp:"#0f9d8a",vTemp:"#d9730d",vSpo:"#2a9fd6",kgc:"#0f7b6c",vBal:"#0f7b6c",vShr:"#e5604d",vDip:"#2383e2"};
 // Minuten seit 12:00 als Uhrzeit
 const clk=v=>{const m=(Math.round(v)+720)%1440;return String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
-const FM={vBed:clk,vWake:clk,vBal:v=>(v>0?"+":"")+d1(v)};
+const FM={vBal:v=>(v>0?"+":"")+d1(v)};
 const d1=v=>v.toLocaleString("de-AT",{maximumFractionDigits:1});
 // Zonen im Diagramm: Grenzen aufsteigend, dazu Wort und Farbe je Abschnitt von unten
 function zones(id){const c=["red","orange","green","blue"],up=b=>({b,l:RTW.map((w,i)=>[w,c[i]])});
@@ -926,6 +925,40 @@ function rngBtns(id,n){const fig=$("#"+id).parentElement;
   if(!fig.parentElement.querySelector(`.rng [data-c="${id}"]`))fig.insertAdjacentHTML("afterend",`<div class="seg rng" role="group" aria-label="Zeitraum">${RNG.map(([l,d])=>`<button data-r="${d}" data-c="${id}">${l}</button>`).join("")}</div>`);
   document.querySelectorAll(`[data-c="${id}"]`).forEach(b=>b.setAttribute("aria-pressed",+b.dataset.r===n))}
 function paceTrend(id,R,empty){TR[id]=[R,empty,paceTrend];const n=ls.get("kt.rng",{})[id]||365;rngBtns(id,n);paceChart($("#"+id),R.filter(x=>x.date>addD(today(),-n)),empty)}
+const STEP={vVo2:2,vRhr:5,vShr:5,vHrr:5,vDip:5,vHrv:10,vSl:1,vBal:2,vResp:1,vTemp:.5,vSpo:1,kgc:.5,vTimes:60};
+// Achse auf Vielfachen des Schritts, höchstens 6 Abschnitte
+function axis(mn,mx,s){let lo,hi;for(;;s*=2){lo=Math.floor(mn/s+1e-9)*s;hi=Math.ceil(mx/s-1e-9)*s;if(hi-lo<2*s){hi+=s;if(hi-lo<2*s)lo-=s}if((hi-lo)/s<=6+1e-9)return[lo,hi,s]}}
+// Schlafzeiten: je Nacht ein Balken von Einschlafen bis Aufwachen
+function times(id,R){TR[id]=[R,null,times];const t=today(),svg=$("#"+id),c=svg.closest(".card"),fig=svg.parentElement,n=ls.get("kt.rng",{})[id]||30;
+  if(!c.querySelector(".big"))fig.insertAdjacentHTML("beforebegin",'<div class="big"></div>');
+  rngBtns(id,n);svg._p=null;
+  let K=R.filter(k=>k[0]>addD(t,-n));const last=K[K.length-1],av=i=>K.reduce((s,k)=>s+k[i],0)/K.length;
+  c.querySelector(".big").innerHTML=`<b>${last&&last[0]===t?clk(last[1])+" – "+clk(last[2]):"–"}</b>${K.length?`<span>Ø ${clk(av(1))} – ${clk(av(2))}</span>`:""}`;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Keine Daten im Zeitraum</text>`;return}
+  if(n>91){const w={};K.forEach(k=>(w[monday(k[0])]=w[monday(k[0])]||[]).push(k));K=Object.keys(w).sort().map(d=>[d,...[1,2].map(i=>w[d].reduce((s,k)=>s+k[i],0)/w[d].length)])}
+  const[lo,hi,st]=axis(Math.min(...K.map(k=>k[1])),Math.max(...K.map(k=>k[2])),STEP[id]),L=8,Rr=40,T=10,B=22,iw=W-L-Rr,ih=H-T-B;
+  const bw=iw/(n>91?n/7:n),X=d=>L+Math.min(iw-bw,Math.max(0,(+pd(d)-+pd(addD(t,1-n)))/864e5/n*iw)),Y=v=>T+(v-lo)/(hi-lo)*ih;
+  let g="";for(let v=lo;v<=hi+st/2;v+=st)g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${clk(v)}</text>`;
+  K.forEach(k=>g+=`<rect x="${X(k[0])+bw*.15}" y="${Y(k[1])}" width="${Math.max(1.5,bw*.7)}" height="${Math.max(1,Y(k[2])-Y(k[1]))}" rx="2" style="fill:#6a5ae0;opacity:${k[0]===t?1:.7}"/>`);
+  [0,1,2,3].forEach(i=>{const d=addD(t,Math.round((1-n)*(3-i)/3));g+=`<text x="${L+iw*i/3}" y="${H-5}" text-anchor="${i?i<3?"middle":"end":"start"}">${esc(pd(d).toLocaleDateString("de-AT",{day:"numeric",month:"short"}))}</text>`});
+  svg.innerHTML=g;svg._p=K.map(k=>[X(k[0])+bw/2,Y(k[1]),(n>91?"Wo. ":"")+fd(k[0])+": "+clk(k[1])+" – "+clk(k[2])])}
+// Tonnage je Kalenderwoche, 16 Wochen
+let tonSel=15;
+function renderTon(){const svg=$("#vTon"),c=svg.closest(".card"),kg=+(kgNow()?.v||prof().kg)||62,S=all(),mon=monday(today());
+  const B=[...Array(16)].map((_,i)=>{const a=addD(mon,7*(i-15)),L=S.filter(s=>s.date>=a&&s.date<addD(a,7));return{a,v:L.reduce((x,s)=>x+tonnage(s,kg),0)/1000}});
+  if(!c.querySelector(".big"))svg.parentElement.insertAdjacentHTML("beforebegin",'<div class="big"></div>');
+  const b=B[tonSel];c.querySelector(".big").innerHTML=`<b>${b.v?fmt(b.v):"–"}<small>t</small></b><span>${tonSel===15?"diese Woche":"Wo. ab "+esc(fd(b.a))}</span>`;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const mx=Math.max(...B.map(x=>x.v));if(!mx){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Noch keine Daten</text>`;return}
+  const[,hi,st]=axis(0,mx,1),L=34,R=6,T=10,Bm=22,bw=(W-L-R)/16,Y=v=>T+(hi-v)/hi*(H-T-Bm),P=x=>{const d=pd(x);return d.getDate()+"."+(d.getMonth()+1)+"."};
+  let g="";for(let v=0;v<=hi+st/2;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  B.forEach((x,i)=>{if(x.v)g+=`<rect x="${L+i*bw+bw*.15}" y="${Y(x.v)}" width="${bw*.7}" height="${Y(0)-Y(x.v)}" rx="2" style="fill:var(--blue);opacity:${i===tonSel?1:i===15?.45:.75}"/>`;
+    if(i===tonSel)g+=`<rect x="${L+i*bw+bw*.15}" y="${H-Bm+2}" width="${bw*.7}" height="3" rx="1.5" style="fill:var(--ink)"/>`;
+    if((15-i)%(W<520?4:2)===0)g+=`<text x="${L+i*bw+bw/2}" y="${H-4}" text-anchor="middle">${P(x.a)}</text>`});
+  svg.innerHTML=g;svg._x=[L,bw]}
+$("#vTon").addEventListener("click",e=>{const s=e.currentTarget;if(!s._x)return;const i=Math.floor((e.clientX-s.getBoundingClientRect().left-s._x[0])/s._x[1]);if(i<0||i>15)return;tonSel=i;renderTon()});
+new ResizeObserver(renderTon).observe($("#vTon"));
 function trend(id,K,u){TR[id]=[K,u];$("#"+id)._p=null;
   const t=today(),svg=$("#"+id),c=svg.closest(".card"),fig=svg.parentElement,n=ls.get("kt.rng",{})[id]||91;
   if(!c.querySelector(".big"))fig.insertAdjacentHTML("beforebegin",'<div class="big"></div>');
@@ -934,18 +967,23 @@ function trend(id,K,u){TR[id]=[K,u];$("#"+id)._p=null;
   const last=K[K.length-1],col=TC[id];
   const F=FM[id]||d1;
   const unr=/^(vVo2|vHrr|kgc)$/.test(id),kopf=last&&(unr||last[0]===t);
-  c.querySelector(".big").innerHTML=kopf?`<b>${F(last[1])}<small>${esc(u)}</small></b>${unr?`<span>${esc(fd(last[0]))}</span>`:""}`:"<b>–</b>";
+  const R=K.map(k=>k[1]);
+  let sub=R.length?`<span>Tief ${F(Math.min(...R))} · Ø ${F(R.reduce((s,v)=>s+v,0)/R.length)} · Hoch ${F(Math.max(...R))}</span>`:"";
+  if(id==="kgc"){const m=(a,b)=>{const L=TR.kgc[0].filter(x=>x[0]>addD(t,-a)&&x[0]<=addD(t,-b));return L.length?L.reduce((s,x)=>s+x[1],0)/L.length:null},x=m(7,0),y=m(35,28),q=x!=null&&y!=null?(x-y)/4:null;
+    sub+=`<span>${q==null?"–":(q>0?"+":"")+q.toLocaleString("de-AT",{maximumFractionDigits:2})} kg/Woche (4 Wo.)</span>`}
+  c.querySelector(".big").innerHTML=(kopf?`<b>${F(last[1])}<small>${esc(u)}</small></b>${unr?`<span>${esc(fd(last[0]))}</span>`:""}`:"<b>–</b>")+sub;
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Keine Daten im Zeitraum</text>`;return}
   if(n>91){const w={};K.forEach(([d,v])=>(w[monday(d)]=w[monday(d)]||[]).push(v));K=Object.keys(w).sort().map(d=>[d,w[d].reduce((a,b)=>a+b,0)/w[d].length])}
   const vs=K.map(k=>k[1]),Z=zones(id);let mn=Math.min(...vs),mx=Math.max(...vs);
   if(Z){const a=Z.b.find(v=>v>mx),b=[...Z.b].reverse().find(v=>v<mn);if(a!=null)mx=a;if(b!=null)mn=b}
-  const pad=(mx-mn)*.15||1,lo=mn-pad,hi=mx+pad,L=8,Rr=40,T=18,B=22,iw=W-L-Rr,ih=H-T-B;
+  if(id==="vBal"){mn=Math.min(mn,0);mx=Math.max(mx,0)}
+  const[lo,hi,st]=axis(mn,mx,STEP[id]),L=8,Rr=40,T=18,B=22,iw=W-L-Rr,ih=H-T-B;
   const t0=+pd(addD(t,1-n)),t1=+pd(t),X=d=>L+Math.max(0,(+pd(d)-t0)/(t1-t0))*iw,Y=v=>T+(hi-v)/(hi-lo)*ih;
   let g=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
   if(Z)Z.l.forEach(([w,c],i)=>{const a=Math.max(lo,i?Z.b[i-1]:lo),b=Math.min(hi,i<Z.b.length?Z.b[i]:hi);if(b<=a)return;const y=Y(b),h=Y(a)-y;
     g+=`<rect x="0" y="${y}" width="${W}" height="${h}" style="fill:var(--${c});opacity:.09"/>`+(h>=13?`<text x="2" y="${y+11}" style="fill:var(--${c});font-size:11px;font-weight:600">${w}</text>`:"")});
-  [hi,(hi+lo)/2,lo].forEach(v=>g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${F(v)}</text>`);
+  for(let v=lo;v<=hi+st/2;v+=st)(g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${id==="vBal"&&!v?"var(--mut)":"var(--line)"}"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${F(v)}</text>`);
   const P=K.map(k=>[X(k[0]),Y(k[1])]),line=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(""),e=P[P.length-1],r=P.length>45?2.2:4;
   g+=`<path d="${line}L${e[0]},${H-B}L${P[0][0]},${H-B}Z" fill="url(#g${id})"/><path d="${line}" fill="none" stroke="${col}" stroke-width="${r<4?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`;
   if(id==="kgc"&&n<=91){const all7=TR[id][0];g+=`<path d="${K.map((k,i)=>{const w=all7.filter(x=>x[0]<=k[0]&&x[0]>addD(k[0],-7));return(i?"L":"M")+P[i][0].toFixed(1)+","+Y(w.reduce((s,x)=>s+x[1],0)/w.length).toFixed(1)}).join("")}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`}
@@ -955,13 +993,12 @@ function trend(id,K,u){TR[id]=[K,u];$("#"+id)._p=null;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-r][data-c]");if(!b)return;const r=ls.get("kt.rng",{}),c=b.dataset.c,[x,y,f]=TR[c];r[c]=+b.dataset.r;ls.set("kt.rng",r);(f||trend)(c,x,y)});
 const VIT=[["vRhr","rhr",""],["vHrv","hrv"," ms"],["vSl","sl"," h"],["vResp","resp",""],["vTemp","temp"," °C"],["vSpo","spo2"," %"],["vShr","shr"," bpm"],["vDip","dip"," %"]];
 function renderKg(){const K=HL.kgs||[];$("#kgcd").style.display=K.length?"":"none";if(K.length)trend("kgc",K," kg")}
-function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort(),has=["resp","temp","spo2"].filter(k=>ks.some(d=>V[d][k]));["resp","temp","spo2"].forEach(k=>$("#"+k+"C").style.display=has.includes(k)?"":"none");$("#mehr").style.display=has.length?"":"none";VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u));
+function renderVit(){const V=HL.vit||{},ks=Object.keys(V).sort(),has=["resp","temp","spo2"].filter(k=>ks.some(d=>V[d][k]));["resp","temp","spo2"].forEach(k=>$("#"+k+"C").style.display=has.includes(k)?"":"none");VIT.forEach(([id,k,u])=>trend(id,ks.filter(d=>V[d][k]).map(d=>[d,+V[d][k]]),u));
   ["shr","dip"].forEach(k=>$("#"+k+"C").style.display=ks.some(d=>V[d][k]!=null)?"":"none");
-  trend("vBed",ks.filter(d=>V[d].bed!=null).map(d=>[d,+V[d].bed])," Uhr");
-  trend("vWake",ks.filter(d=>V[d].bed!=null&&V[d].inbed).map(d=>[d,+V[d].bed+V[d].inbed*60])," Uhr");
+  times("vTimes",ks.filter(d=>V[d].bed!=null&&V[d].inbed).map(d=>[d,+V[d].bed,+V[d].bed+V[d].inbed*60]));
   // Schlafbilanz: Summe der letzten 7 Nächte gegenüber 8 h, ab 4 Nächten
   trend("vBal",ks.map(d=>{const L=ks.filter(x=>x<=d&&x>addD(d,-7)&&V[x].sl);return V[d].sl&&L.length>=4?[d,L.reduce((s,x)=>s+(V[x].sl-8),0)]:null}).filter(Boolean)," h")}
-const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl","vResp","vTemp","vSpo","vBed","vWake","vBal","vShr","vDip"].forEach(i=>roK.observe($("#"+i)));
+const roK=new ResizeObserver(()=>{renderKg();renderVit()});["kgc","vRhr","vHrv","vSl","vResp","vTemp","vSpo","vTimes","vBal","vShr","vDip"].forEach(i=>roK.observe($("#"+i)));
 function renderO(){
   const mon=monday(today()),t=today();let kd=0,pts=0;
   $("#wkT").textContent="KW "+kw(pd(mon));

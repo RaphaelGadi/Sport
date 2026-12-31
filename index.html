@@ -221,7 +221,7 @@ svg.ml,.fig2 svg{cursor:pointer}
 
 
 <details class="pdet"><summary>Alle Krafteinheiten</summary>
-<div id="list"></div></details>
+<div id="list"></div><button class="lnk" id="allMore" hidden>Mehr anzeigen</button></details>
 </section>
 
 <style>
@@ -277,7 +277,7 @@ svg.ml,.fig2 svg{cursor:pointer}
 .seg3{grid-template-columns:repeat(3,1fr)}
 .gh{font-size:22px;margin:18px 0 4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 .gh span{font-family:var(--sans);font-size:15px;font-weight:500;color:var(--mut)}
-.fig2{position:relative;height:200px}
+.fig2{position:relative;height:240px}
 .fig2>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig2 text{font:12px var(--sans);fill:var(--mut)}
 .mr{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
@@ -330,23 +330,20 @@ details.ses summary::-webkit-details-marker{display:none}
 <h1 class="pt">Statistik</h1>
 <div class="seg seg5" id="stSeg" role="group" aria-label="Bereich"><button data-sp="h">Herz</button><button data-sp="s">Schlaf</button><button data-sp="k">Körper</button><button data-sp="t">Training</button><button data-sp="c">Kalorien</button></div>
 
-<div data-grp="h" class="card"><h3 class="gh">VO2max <span></span></h3><div class="fig2"><svg id="vVo2" role="img" aria-label="VO2max"></svg></div></div>
 <div data-grp="h" class="card"><h3 class="gh">Ruhepuls <span></span></h3><div class="fig2"><svg id="vRhr" role="img" aria-label="Ruhepuls 90 Tage"></svg></div></div>
 <div data-grp="h" class="card"><h3 class="gh">HRV <span></span></h3><div class="fig2"><svg id="vHrv" role="img" aria-label="HRV 90 Tage"></svg></div></div>
-<div data-grp="h" class="card" id=shrC><h3 class="gh">Schlafpuls <span></span></h3><div class="fig2"><svg id="vShr" role="img" aria-label="Schlafpuls"></svg></div></div>
+<div data-grp="h" class="card"><h3 class="gh">VO2max <span></span></h3><div class="fig2"><svg id="vVo2" role="img" aria-label="VO2max"></svg></div></div>
 <div data-grp="h" class="card"><h3 class="gh">Pulsabfall 60 s <span></span></h3><div class="fig2"><svg id="vHrr" role="img" aria-label="Pulsabfall 60 s"></svg></div><p class="mnote">nach dem Training · höher = fitter</p></div>
-<div data-grp="s" class="card"><h3 class="gh">Schlaf <span></span></h3><div class="fig2"><svg id="vSl" role="img" aria-label="Schlaf 90 Tage"></svg></div></div>
+<div data-grp="h" class="card" id=shrC><h3 class="gh">Schlafpuls <span></span></h3><div class="fig2"><svg id="vShr" role="img" aria-label="Schlafpuls"></svg></div></div>
+<div data-grp="h" class="card" id=dipC><h3 class="gh">Pulsabfall im Schlaf <span></span></h3><div class="fig2"><svg id="vDip" role="img" aria-label="Pulsabfall im Schlaf"></svg></div><p class="mnote">gegenüber den wachen Stunden</p></div>
+<div data-grp="s" class="card"><h3 class="gh">Schlafdauer <span></span></h3><div class="fig2"><svg id="vSl" role="img" aria-label="Schlaf 90 Tage"></svg></div></div>
 <div data-grp="s" class="card"><h3 class="gh">Schlafbilanz <span></span></h3><div class="fig2"><svg id="vBal" role="img" aria-label="Schlafbilanz"></svg></div><p class="mnote">7 Nächte, Ziel je 8 h</p></div>
-<div data-grp="s" class="card"><h3 class="gh">Einschlafzeit <span></span></h3><div class="fig2"><svg id="vBed" role="img" aria-label="Einschlafzeit"></svg></div></div>
-<div data-grp="s" class="card"><h3 class="gh">Aufwachzeit <span></span></h3><div class="fig2"><svg id="vWake" role="img" aria-label="Aufwachzeit"></svg></div></div>
-<div data-grp="s" class="card" id=dipC><h3 class="gh">Pulsabfall im Schlaf <span></span></h3><div class="fig2"><svg id="vDip" role="img" aria-label="Pulsabfall im Schlaf"></svg></div><p class="mnote">gegenüber den wachen Stunden</p></div>
+<div data-grp="s" class="card"><h3 class="gh">Schlafzeiten <span></span></h3><div class="fig2"><svg id="vTimes" role="img" aria-label="Schlafzeiten von bis"></svg></div></div>
 <div data-grp="k" class="card" id="kgcd" style="display:none"><h3 class="gh">Gewicht <span></span></h3><div class="fig2"><svg id="kgc" role="img" aria-label="Gewicht mit 7-Tage-Schnitt"></svg></div></div>
-<details class="pdet" data-grp="k" id="mehr"><summary>Weitere Werte</summary>
-<div class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
-<div class="card" id=tempC><h3 class="gh">Hauttemperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Hauttemperatur"></svg></div></div>
-<div class="card" id=spo2C><h3 class="gh">SpO2 <span></span></h3><div class="fig2"><svg id="vSpo" role="img" aria-label="Blutsauerstoff"></svg></div></div>
-</details>
-<div data-grp="t" class="card"><h3 class="gh">Aktivitäten</h3><div id="allActs"></div><button class="lnk" id="allMore" hidden>Mehr anzeigen</button></div>
+<div data-grp="k" class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
+<div data-grp="k" class="card" id=tempC><h3 class="gh">Hauttemperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Hauttemperatur"></svg></div></div>
+<div data-grp="k" class="card" id=spo2C><h3 class="gh">SpO2 <span></span></h3><div class="fig2"><svg id="vSpo" role="img" aria-label="Blutsauerstoff"></svg></div></div>
+<div data-grp="t" class="card"><h3 class="gh">Kraft pro Woche <span>Tonnage</span></h3><div class="fig2"><svg id="vTon" role="img" aria-label="Tonnage pro Woche"></svg></div></div>
 <div data-grp="t" class="card"><h3 class="gh" style="margin-top:0">Jahresbilanz <span id="motY"></span></h3><div id="mot"></div>
 <h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
 <div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
