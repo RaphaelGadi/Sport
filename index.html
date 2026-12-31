@@ -55,7 +55,14 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),li
 .kpi b{display:block;font-family:var(--cond);font-size:clamp(28px,7vw,38px);line-height:1;white-space:nowrap}
 .kpi span{font-size:14px;color:var(--mut)}
 table{border-collapse:collapse;width:100%;font-size:15px}
-.wrt{font-variant-numeric:tabular-nums}.wrt th{font-size:13px;font-weight:500;color:var(--mut)}.wrt td{overflow-wrap:anywhere}.wrt th.n{text-align:right}.wrt small{display:block;color:var(--mut)}
+.rcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rct{background:var(--pan);border-radius:14px;padding:12px;min-width:0;font-variant-numeric:tabular-nums}
+.rct span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.rct span i{width:8px;height:8px;border-radius:4px}
+.rct b{display:block;font-size:24px;line-height:1.2;margin-top:4px;white-space:nowrap}
+.rct em{display:block;font-style:normal;font-size:13px;min-height:1.4em;white-space:nowrap}
+.rct small{display:block;font-size:12px;color:var(--mut);margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+@media(min-width:701px){.rcg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--mut);font-size:14px}
 td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -343,9 +350,8 @@ details.ses summary::-webkit-details-marker{display:none}
 <div data-grp="k" class="card" id=respC><h3 class="gh">Atemfrequenz <span></span></h3><div class="fig2"><svg id="vResp" role="img" aria-label="Atemfrequenz"></svg></div></div>
 <div data-grp="k" class="card" id=tempC><h3 class="gh">Hauttemperatur <span></span></h3><div class="fig2"><svg id="vTemp" role="img" aria-label="Hauttemperatur"></svg></div></div>
 <div data-grp="k" class="card" id=spo2C><h3 class="gh">SpO2 <span></span></h3><div class="fig2"><svg id="vSpo" role="img" aria-label="Blutsauerstoff"></svg></div></div>
-<div data-grp="t" class="card"><div class="dnav" style="margin:0 0 8px"><button class="ib" id="wrP" aria-label="Woche zurück">‹</button><h3 class="gh" id="wrT" style="margin:0;flex:1;text-align:center"></h3><button class="ib" id="wrN" aria-label="Woche vor">›</button></div><table class="wrt" id="wr"></table></div>
-<div data-grp="t" class="card"><h3 class="gh">Kraftfortschritt <span>bester Satz</span></h3><table class="wrt" id="kf"></table></div>
-<div data-grp="t" class="card"><h3 class="gh" style="margin-top:0">Jahr <span id="motY"></span></h3><table class="wrt" id="sp"></table><div id="mot"></div>
+<div data-grp="t" class="card"><div class="dnav" style="margin:0 0 8px"><button class="ib" id="wrP" aria-label="Woche zurück">‹</button><h3 class="gh" id="wrT" style="margin:0;flex:1;text-align:center"></h3><button class="ib" id="wrN" aria-label="Woche vor">›</button></div><div class="rcg" id="wr"></div></div>
+<div data-grp="t" class="card"><h3 class="gh" style="margin-top:0">Jahr <span id="motY"></span></h3><div class="rcg" id="sp"></div><div id="mot"></div>
 <h3 class="gh yh">Trainingstage <span id="calT"></span></h3><div class="cal" id="cal"></div>
 <div class="leg" style="margin-top:10px"><span><i class="ck"></i>Kraft</span><span><i class="cl"></i>Lauf</span><span><i class="cg"></i>Gehen</span><span><i class="co"></i>Andere</span><span><i class="cm"></i>Mehrere</span></div></div>
 <details class="pdet" data-grp="t"><summary>Krank / Urlaub</summary>
@@ -629,7 +635,9 @@ input[type=date]::-webkit-date-and-time-value{margin:0;min-height:1.3em;line-hei
 .whob .mnote{margin:6px 0 0}
 .whot{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
 .whot b{font-size:18px}.whot span{font-size:13px;color:var(--mut)}
-.yh{margin-top:var(--g3)}
+.yh{margin-top:24px}
+#mot .whob{margin-top:8px}
+@media(max-width:700px){.rcg>:last-child:nth-child(odd){grid-column:1/-1}}@media(min-width:701px){#wr>:nth-child(4n+3):last-child{grid-column:span 2}}#verlauf .yh{margin-top:24px}
 .spio{height:8px;border-radius:4px;background:color-mix(in srgb,var(--blue) 20%,var(--pan));overflow:hidden;margin-top:8px}
 .spio i{display:block;height:100%;background:var(--c,var(--blue))}
 .spl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}

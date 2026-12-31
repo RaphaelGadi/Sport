@@ -429,7 +429,7 @@ function renderV(){
   const S=entries().filter(e=>e.s);
   $("#allMore").hidden=S.length<=allN;
   $("#list").innerHTML=eList(S,allN)||'<p class="ago">Noch keine Einheiten.</p>';
-  renderM();renderG();renderWR();renderKF();
+  renderM();renderG();renderWR();
 }
 $("#tg").addEventListener("change",e=>{TARGET=+e.target.value;savePlan()});
 function runRate(from,to){const n=acts().filter(a=>a.type==="Lauf"&&a.date>from&&a.date<=to).length,w=Math.max(1,(pd(to)-pd(from))/864e5)/7;return n/w}
@@ -648,33 +648,28 @@ function renderSp(){
   Object.entries(T).forEach(([k,o])=>R.push({n:k==="Lauf"?"Laufen":k,c:o.c,km:o.km,min:o.min,in:o.in}));
   const L=R.filter(r=>r.c).sort((a,b)=>b.c-a.c);
   renderCal(y,S,A);
-  $("#sp").innerHTML=L.length?'<thead><tr><th></th><th class="n">Anzahl</th><th class="n">je Wo.</th><th class="n">km</th><th class="n">h</th></tr></thead><tbody>'+L.map(r=>`<tr><td>${esc(r.n)}${r.in&&r.km>r.in?`<small> ${int(r.in)} km indoor</small>`:""}</td><td class="n">${r.c}</td><td class="n">${fmt(r.c/wk)}</td><td class="n">${r.km?int(r.km):"–"}</td><td class="n">${r.min?int(r.min/60):"–"}</td></tr>`).join("")+"</tbody>":""
+  const COL={Kraft:"var(--red)",Core:"var(--orange)",Laufen:"var(--blue)",Gehen:"color-mix(in srgb,var(--blue) 50%,var(--pan))"};
+  $("#sp").innerHTML=L.map(r=>stt(r.n,r.km?int(r.km)+" km":r.c+" ×",[r.km?r.c+" ×":fmt(r.c/wk)+" pro Woche",r.min?int(r.min/60)+" h":""].filter(Boolean).join(" · "),r.in&&r.km>r.in?int(r.in)+" km indoor":"",COL[r.n]||"var(--mut)")).join("")
 }
 
 /* ---------- Wochenrückblick ---------- */
+const stt=(l,v,s,f,col)=>`<div class="rct"><span>${col?`<i style="background:${col}"></i>`:""}${esc(l)}</span><b>${v}</b><em>${s||""}</em>${f?`<small>${f}</small>`:""}</div>`;
 let wrOff=0;
 const clock=m=>Math.floor(Math.round(m)/60)+":"+String(Math.round(m)%60).padStart(2,"0")+" h";
 function wrData(a,n){const D=[...Array(n)].map((_,i)=>addD(a,i)),end=D[n-1],V=HL.vit||{},A=acts().filter(x=>x.date>=a&&x.date<=end),S=all().filter(s=>s.date>=a&&s.date<=end&&s.typ!=="core");
-  const av=L=>L.length?L.reduce((s,v)=>s+v,0)/L.length:null,sp=T=>{const L=A.filter(T),km=L.reduce((s,x)=>s+(+x.km||0),0),min=L.reduce((s,x)=>s+(+x.min||0),0);return L.length?[L.length+" ×",km?fmt(km)+" km":"",min?clock(min):""].filter(Boolean).join(" · "):"–"};
+  const av=L=>L.length?L.reduce((s,v)=>s+v,0)/L.length:null;
+  const sp=(name,T,col)=>{const L=A.filter(T),km=L.reduce((s,x)=>s+(+x.km||0),0),min=L.reduce((s,x)=>s+(+x.min||0),0);return[name,km?fmt(km)+" km":L.length?L.length+" ×":"–",L.length?[km?L.length+" ×":"",min?clock(min):""].filter(Boolean).join(" · "):"",col]};
   const kd=new Set([...S.map(s=>s.date),...A.filter(x=>x.type==="Kraft").map(x=>x.date)]).size,sets=S.reduce((t,s)=>t+s.items.reduce((u,i)=>u+work(i.sets).length,0),0);
   const C=D.map(calc),E=C.filter(c=>c.eat),st=av(C.filter(c=>c.st!=null).map(c=>c.st)),sl=av(D.map(d=>+V[d]?.sl).filter(v=>v>0)),kg=av((HL.kgs||[]).filter(k=>k[0]>=a&&k[0]<=end).map(k=>+k[1]));
   const core=new Set([...all().filter(s=>s.typ==="core"&&s.date>=a&&s.date<=end).map(s=>s.date),...A.filter(x=>x.type==="Core").map(x=>x.date)]).size;
-  return[["Kraft",kd?kd+" ×"+(sets?" · "+sets+" Sätze":""):"–"],["Laufen",sp(x=>x.type==="Lauf")],["Gehen",sp(x=>x.type==="Gehen")],["Andere",[sp(x=>!/^(Lauf|Gehen|Kraft|Core)$/.test(x.type)),core?"Core "+core+" ×":""].filter(v=>v&&v!=="–").join(" · ")||"–"],
-    ["Ø Schritte",st==null?"–":int(st)],["Ø Schlaf",sl==null?"–":fmt(sl)+" h"],["Ø kcal",E.length?int(av(E.map(c=>c.eat))):"–"],["Ø Eiweiß",E.length?int(av(E.map(c=>c.prot)))+" g":"–"],["Ø Gewicht",kg==null?"–":fmt(kg)+" kg"]]}
+  const rest=sp("Andere",x=>!/^(Lauf|Gehen|Kraft|Core)$/.test(x.type),"var(--mut)");
+  return[["Kraft",kd?kd+" ×":"–",sets?sets+" Sätze":"","var(--red)"],sp("Laufen",x=>x.type==="Lauf","var(--blue)"),sp("Gehen",x=>x.type==="Gehen","color-mix(in srgb,var(--blue) 50%,var(--pan))"),
+    ["Schritte",st==null?"–":int(st),st==null?"":"pro Tag"],["Schlaf",sl==null?"–":fmt(sl)+" h",sl==null?"":"pro Nacht"],["Gegessen",E.length?int(av(E.map(c=>c.eat)))+" kcal":"–",E.length?int(av(E.map(c=>c.prot)))+" g Eiweiß":""],["Gewicht",kg==null?"–":fmt(kg)+" kg",kg==null?"":"Schnitt"],
+    core?["Core",core+" ×","","var(--orange)"]:null,rest[1]!=="–"?rest:null]}
 function renderWR(){const t=today(),mon=addD(monday(t),-7*wrOff),n=wrOff?7:(pd(t).getDay()+6)%7+1,A=wrData(mon,n),B=wrData(addD(mon,-7),n);
   $("#wrT").textContent="KW "+kw(pd(mon));$("#wrN").disabled=!wrOff;
-  $("#wr").innerHTML=`<thead><tr><th></th><th>${wrOff?"Woche":"bis heute"}</th><th>Vorwoche</th></tr></thead><tbody>`+A.map(([l,v],i)=>[l,v,B[i][1]]).filter(([l,v,p])=>l!=="Andere"||v!=="–"||p!=="–").map(([l,v,p])=>`<tr><td>${l}</td><td>${v}</td><td>${p}</td></tr>`).join("")+"</tbody>"}
+  $("#wr").innerHTML=A.map((r,i)=>r&&stt(r[0],r[1],r[2],"Vorwoche "+(B[i]?B[i][1]:"–"),r[3])).filter(Boolean).join("")}
 $("#wrP").addEventListener("click",()=>{wrOff++;renderWR()});$("#wrN").addEventListener("click",()=>{if(wrOff){wrOff--;renderWR()}});
-
-/* ---------- Kraftfortschritt ---------- */
-// bester Satz je Übung: letzte 4 Wochen gegen Woche 9–12 davor, Maximalgewicht nach Epley
-function renderKF(){const t=today(),kg=+(kgNow()?.v||prof().kg)||62,S=all(),now=S.filter(s=>s.date>addD(t,-28)),old=S.filter(s=>s.date<=addD(t,-56)&&s.date>addD(t,-84));
-  const sets=(L,n)=>L.flatMap(s=>s.items.filter(i=>i.ex===n).flatMap(i=>work(i.sets)));
-  const R=[...new Set(now.flatMap(s=>s.items.map(i=>i.ex)))].sort((a,b)=>a.localeCompare(b,"de")).map(n=>{const N=sets(now,n),O=sets(old,n),bw=/pull ?up|klimm|chin/i.test(n),wt=bw||[...N,...O].some(x=>x.w);
-    const val=x=>wt?((x.w||0)+(bw?kg:0))*(1+x.r/30):x.r,top=L=>L.reduce((m,x)=>!m||val(x)>val(m)?x:m,null),x=top(N),y=top(O);if(!x)return"";
-    const txt=s=>!s?"–":s.w?fmt(s.w)+" kg × "+s.r:s.r+" "+unit(n),q=y&&val(y)?val(x)/val(y):null,[z,c]=q==null?["",""]:q>1.01?["↑","var(--green)"]:q<.99?["↓","var(--red)"]:["=","var(--mut)"];
-    return`<tr><td>${esc(n)}</td><td>${txt(x)}</td><td>${txt(y)}</td><td class="n" style="color:${c};font-weight:700">${z}</td></tr>`}).join("");
-  $("#kf").innerHTML=R?`<thead><tr><th></th><th>jetzt</th><th>vor 8 Wo.</th><th></th></tr></thead><tbody>${R}</tbody>`:'<tbody><tr><td>–</td></tr></tbody>'}
 
 /* ---------- Motivation ---------- */
 function weekStats(mon){const end=addD(mon,6),S=all().filter(s=>s.date>=mon&&s.date<=end),A=acts().filter(a=>a.date>=mon&&a.date<=end);
@@ -697,8 +692,7 @@ function renderMot(){
   const hasYearAer=acts().some(a=>a.date.startsWith(y)&&a.type!=="Kraft"&&a.min);let wy=0,wh=0,ws=0;for(let m=monday(y+"-01-01");m<=mon;m=addD(m,7)){if(m===mon&&cur.act<2)break;const st=weekStats(m);if(away(m)&&!(hasYearAer?st.who:st.str>=target()))continue;wy++;if(st.who)wh++;if(st.str>=target())ws++}
   const hasAer=acts().some(a=>a.date.startsWith(y)&&a.type!=="Kraft"&&a.min);
   $("#motY").textContent=y;
-  $("#mot").innerHTML=`<div class="motg"><div class="mt"><b>${streak}</b><span>Wochen in Serie</span></div></div>`
-    +(wy?`<div class="whob"><div class="whot"><b>${hasAer?wh:ws}/${wy} Wochen</b><span>${hasAer?"Kraft + Ausdauer erfüllt":target()+" Krafttage erfüllt"}</span></div><div class="spio"><i style="width:${(hasAer?wh:ws)/wy*100}%;background:var(--green)"></i></div></div>`:"")
+  $("#mot").innerHTML=(wy?`<div class="whob"><div class="whot"><b>${hasAer?wh:ws}/${wy} Wochen</b><span>${hasAer?"Kraft + Ausdauer erfüllt":target()+" Krafttage erfüllt"} · ${streak} in Serie</span></div><div class="spio"><i style="width:${(hasAer?wh:ws)/wy*100}%;background:var(--green)"></i></div></div>`:"")
 }
 
 /* ---------- Übersicht: Wochenblatt, Woche, Zone 2 ---------- */
@@ -943,7 +937,7 @@ function times(id,R){TR[id]=[R,null,times];const t=today(),svg=$("#"+id),c=svg.c
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Keine Daten im Zeitraum</text>`;return}
   if(n>91){const w={};K.forEach(k=>(w[monday(k[0])]=w[monday(k[0])]||[]).push(k));K=Object.keys(w).sort().map(d=>[d,...[1,2].map(i=>w[d].reduce((s,k)=>s+k[i],0)/w[d].length)])}
-  const[lo,hi,st]=axis(Math.min(...K.map(k=>k[1])),Math.max(...K.map(k=>k[2])),STEP[id],12),L=8,Rr=40,T=10,B=22,iw=W-L-Rr,ih=H-T-B;
+  const[lo,hi,st]=axis(Math.min(...K.map(k=>k[1])),Math.max(...K.map(k=>k[2])),STEP[id],12),L=8,Rr=40,T=18,B=22,iw=W-L-Rr,ih=H-T-B;
   const bw=iw/(n>91?n/7:n),X=d=>L+Math.min(iw-bw,Math.max(0,(+pd(d)-+pd(addD(t,1-n)))/864e5/n*iw)),Y=v=>T+(v-lo)/(hi-lo)*ih;
   let g="";for(let v=lo;v<=hi+st/2;v+=st)g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)-4}" text-anchor="end">${clk(v)}</text>`;
   K.forEach(k=>g+=`<rect x="${X(k[0])+bw*.15}" y="${Y(k[1])}" width="${Math.max(1.5,bw*.7)}" height="${Math.max(1,Y(k[2])-Y(k[1]))}" rx="2" style="fill:#6a5ae0;opacity:${k[0]===t?1:.7}"/>`);
@@ -957,11 +951,11 @@ function trend(id,K,u){TR[id]=[K,u];$("#"+id)._p=null;
   const last=K[K.length-1],col=TC[id];
   const F=FM[id]||d1;
   const unr=/^(vVo2|vHrr|kgc)$/.test(id),kopf=last&&(unr||last[0]===t);
-  const R=K.map(k=>k[1]);
+  const R=K.map(k=>k[1]);let wk="";
   let sub=R.length?`<span>Tief ${F(Math.min(...R))} · Ø ${F(R.reduce((s,v)=>s+v,0)/R.length)} · Hoch ${F(Math.max(...R))}</span>`:"";
   if(id==="kgc"){const m=(a,b)=>{const L=TR.kgc[0].filter(x=>x[0]>addD(t,-a)&&x[0]<=addD(t,-b));return L.length?L.reduce((s,x)=>s+x[1],0)/L.length:null},x=m(7,0),y=m(35,28),q=x!=null&&y!=null?(x-y)/4:null;
-    sub+=`<span>${q==null?"–":(q>0?"+":"")+q.toLocaleString("de-AT",{maximumFractionDigits:2})} kg/Woche (4 Wo.)</span>`}
-  c.querySelector(".big").innerHTML=(kopf?`<b>${F(last[1])}<small>${esc(u)}</small></b>${unr?`<span>${esc(fd(last[0]))}</span>`:""}`:"<b>–</b>")+sub;
+    wk=" · "+(q==null?"–":(q>0?"+":"")+q.toLocaleString("de-AT",{maximumFractionDigits:2}))+" kg/Woche"}
+  c.querySelector(".big").innerHTML=(kopf?`<b>${F(last[1])}<small>${esc(u)}</small></b>${unr?`<span>${esc(fd(last[0]))+wk}</span>`:""}`:"<b>–</b>")+sub;
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   if(!K.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Keine Daten im Zeitraum</text>`;return}
   if(n>91){const w={};K.forEach(([d,v])=>(w[monday(d)]=w[monday(d)]||[]).push(v));K=Object.keys(w).sort().map(d=>[d,w[d].reduce((a,b)=>a+b,0)/w[d].length])}
